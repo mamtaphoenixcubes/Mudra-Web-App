@@ -201,10 +201,44 @@ import favourites from "./icons/favourites.png";
 import Home from "./icons/Home.png";
 import Consistency from "./icons/Consistency.png";
 import Share from "./icons/Share.png";
-import LogoYoga from "./Image/LogoYoga.png"
+import LogoYoga from "./Image/LogoYoga.png";
+import Luminous from "./Image/Luminous.png";
+import Hand from "./Image/Hand.png";
+import Petal from "./Image/Petal.png";
+import Petalleftfirst1 from "./Image/Petalleftfirst1.png";
+import Petalleftfirst2 from "./Image/Petalleftfirst2.png";
+import Petalleftfirst3 from "./Image/Petalleftfirst3.png";
+import Petalrightfirst1 from "./Image/Petalrightfirst1.png";
+import Petalrightfirst2 from "./Image/Petalrightfirst2.png";
+import Petalrightfirst3 from "./Image/Petalrightfirst3.png";
+import Petalrightfirst4 from "./Image/Petalrightfirst4.png";
+import SunriseLotus from "./Image/SunriseLotus.png";
+import MeditationBanner from "./Image/MeditationBanner.png";
+import LavenderLotus from "./Image/LavenderLotus.png";
+import YogaWellnessBanner from "./Image/YogaWellnessBanner.png";
+import Appscanner from "./Image/Appscanner.png";
+import Background from "./Image/Background.png";
+import EtherealBackground from "./Image/EtherealBackground.png";
 
 export const IMAGES = {
   hero,
+  Background,
+  EtherealBackground,
+  Luminous,
+  Hand,
+  Petal,
+  Appscanner,
+  SunriseLotus,
+  MeditationBanner,
+  LavenderLotus,
+  YogaWellnessBanner,
+  Petalleftfirst1,
+  Petalleftfirst2,
+  Petalleftfirst3,
+  Petalrightfirst1,
+  Petalrightfirst2,
+  Petalrightfirst3,
+  Petalrightfirst4,
   YogaNidra,
   Mudras,
   Elements,

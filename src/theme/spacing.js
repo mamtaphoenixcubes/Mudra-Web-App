@@ -155,7 +155,7 @@ export const spacing = {
   cardMbGap: "gap-4 sm:gap-5 md:gap-6 lg:gap-10 xl:gap-10 2xl:gap-12",
   cardMinH: "min-h-[90px] sm:min-h-[90px] md:min-h-[110px] lg:min-h-[140px] xl:min-h-[160px] 2xl:min-h-[300px]",
   cardGapSm: "gap-3 sm:gap-4 md:gap-5",
-  checklistGap: "gap-1 sm:gap-4 md:gap-5 lg:gap-8 xl:gap-10",
+  checklistGap: "gap-1 sm:gap-4 md:gap-15 lg:gap-8 xl:gap-10",
   checklistItemGap: "gap-0.5 sm:gap-2 md:gap-1 lg:gap-3",
   buttonGroupGap: "gap-2 sm:gap-3 md:gap-2",
 
