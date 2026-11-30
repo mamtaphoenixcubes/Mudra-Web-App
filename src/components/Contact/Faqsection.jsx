@@ -253,7 +253,7 @@ export default function FAQSection() {
                     }}
                   >
                     {/* Thumbnail */}
-                    <motion.div
+                    {/* <motion.div
                       className="w-14 h-10 sm:w-16 sm:h-11 md:w-20 md:h-[52px] lg:w-24 lg:h-[60px] rounded-lg shrink-0 overflow-hidden"
                       style={{
                         backgroundColor: dark ? "#374151" : "#e5e7eb",
@@ -283,7 +283,7 @@ export default function FAQSection() {
                           }}
                         />
                       )}
-                    </motion.div>
+                    </motion.div> */}
 
                     {/* Question */}
                     <motion.span

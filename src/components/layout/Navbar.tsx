@@ -10,7 +10,7 @@ import { useState, useRef, useEffect } from "react";
 import { spacing, typography, btn } from "../../theme";
 import { useTheme } from "../../context/ThemeContext";
 import { elementsService } from "../../services/apiService";
-
+import useAuthStore from "../../store/useAuthStore";
 // ─── Types ─────────────────────────────────────────────────────────────────────
 interface User {
   name: string;
@@ -46,7 +46,10 @@ const HOW_IT_WORKS_SUBMENU: NavItem[] = [
   { label: "What are Mudras", path: "/WhatareMudras" },
   { label: "What is Yoga Nidra", path: "/whatisyoganidra" },
 ];
-
+const ABOUT_SUBMENU: NavItem[] = [
+  { label: "About Us", path: "/about" },
+  { label: "About Author", path: "/AboutUs" },
+];
 interface ProfileDropdownProps {
   user: User;
   onClose: () => void;
@@ -148,11 +151,11 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 const FEATURE_SUBMENU: NavItem[] = [
-  { label: "Asanas", path: "/Asanas" },
-  { label: "Meditation", path: "/Meditation" },
-  { label: "Pranayam", path: "/Pranayam" },
   { label: "Yoga Mudra", path: "/MudraLibrary" },
   { label: "Yoga Nidra", path: "/YogaNidraLibrary" },
+  { label: "Meditation", path: "/Meditation" },
+  { label: "Pranayam", path: "/Pranayam" },
+  { label: "Asanas", path: "/Asanas" },
 ];
 
 const STATIC_PAGES = [
@@ -189,9 +192,9 @@ function MorePagesDropdown({ dark, textColor }: MorePagesDropdownProps) {
   return (
     <div className="relative" ref={ref}>
       <button
-        onClick={() => setOpen((p) => !p)}
         className="flex items-center gap-1 font-semibold text-[0.95rem] sm:text-[1rem] md:text-[1rem] lg:text-[1rem] xl:text-[1.05rem] 2xl:text-[1.1rem] hover:opacity-100 transition-opacity cursor-pointer py-1.5 focus:outline-none"
         style={{ color: textColor, opacity: 0.9 }}
+        onClick={() => setOpen((p) => !p)}
       >
         <span>Explore Pages</span>
         <svg
@@ -209,7 +212,7 @@ function MorePagesDropdown({ dark, textColor }: MorePagesDropdownProps) {
 
       {open && (
         <div
-          className={`absolute left-0 mt-3 w-64 rounded-2xl shadow-xl border z-50 overflow-hidden max-h-[350px] overflow-y-auto ${
+          className={`absolute left-0 top-full mt-0 w-64 rounded-2xl shadow-xl border z-50 overflow-hidden max-h-[350px] overflow-y-auto ${
             dark ? "bg-gray-800 border-gray-700" : "bg-white border-gray-100"
           }`}
           style={{ animation: "dropdownIn 0.18s ease" }}
@@ -266,10 +269,14 @@ function FeaturesDropdown({ dark }: { dark: boolean }) {
   }, []);
 
   return (
-    <div className="relative flex items-center gap-0.5" ref={ref}>
+    <div
+      className="relative flex items-center gap-0.5"
+      ref={ref}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         className={`${typography.navLink} whitespace-nowrap border-b-2 transition-all duration-200 text-[0.95rem] lg:text-[0.95rem] xl:text-[1.05rem] 2xl:text-[1.15rem] ${
           isActive
@@ -286,7 +293,6 @@ function FeaturesDropdown({ dark }: { dark: boolean }) {
       </button>
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
         aria-label="Toggle Features submenu"
         aria-expanded={open}
         className="rounded p-1 text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9A85FE]"
@@ -305,7 +311,7 @@ function FeaturesDropdown({ dark }: { dark: boolean }) {
       </button>
       {open && (
         <div
-          className={`absolute left-0 top-full mt-6 w-44 overflow-hidden rounded-2xl border py-2 shadow-xl z-50 ${
+          className={`absolute left-0 top-full mt-0 w-44 overflow-hidden rounded-2xl border py-2 shadow-xl z-50 ${
             dark ? "bg-gray-800 border-gray-700" : "bg-white border-gray-100"
           }`}
         >
@@ -324,6 +330,97 @@ function FeaturesDropdown({ dark }: { dark: boolean }) {
     </div>
   );
 }
+
+function AboutDropdown({ dark }: { dark: boolean }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  const isActive = ABOUT_SUBMENU.some(
+    (item) => pathname === item.path
+  );
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return () =>
+      document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
+
+  return (
+    <div
+      className="relative flex items-center gap-0.5"
+      ref={ref}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        className={`${typography.navLink} whitespace-nowrap border-b-2 transition-all duration-200 text-[0.95rem] lg:text-[0.95rem] xl:text-[1.05rem] 2xl:text-[1.15rem] ${
+          isActive
+            ? "border-[#9A85FE]"
+            : "border-transparent hover:border-[#9A85FE]"
+        }`}
+        style={{
+          color: NAV_ACCENT,
+          paddingBottom: "4px",
+        }}
+      >
+        About
+      </button>
+
+      <button
+        type="button"
+        aria-label="Toggle About submenu"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className="rounded p-1 text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15"
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          className={`transition-transform duration-200 ${
+            open ? "rotate-180" : ""
+          }`}
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+
+      {open && (
+        <div
+          className={`absolute left-0 top-full mt-0 w-48 overflow-hidden rounded-2xl border py-2 shadow-xl z-50 ${
+            dark
+              ? "bg-gray-800 border-gray-700"
+              : "bg-white border-gray-100"
+          }`}
+        >
+          {ABOUT_SUBMENU.map((item) => (
+            <Link
+              key={item.path}
+              href={item.path}
+              onClick={() => setOpen(false)}
+              className="block px-4 py-2.5 text-[0.95rem] xl:text-[1.05rem] font-medium text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 interface ElementItem {
   id: number;
   documentId: string;
@@ -332,13 +429,29 @@ interface ElementItem {
   IsActive: boolean;
 }
 
+
 function ElementsDropdown({ dark }: { dark: boolean }) {
   const [open, setOpen] = useState(false);
   const [showFiveElementsSubmenu, setShowFiveElementsSubmenu] = useState(false);
   const [elements, setElements] = useState<ElementItem[]>([]);
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+const router = useRouter();
+const { isLoggedIn } = useAuthStore();
 
+const handleElementClick = (documentId: string) => {
+  const targetUrl = `/ElementDetailTemplate?id=${documentId}`;
+
+  setOpen(false);
+  setShowFiveElementsSubmenu(false);
+
+  if (!isLoggedIn) {
+    router.push(`/Login?redirectTo=${encodeURIComponent(targetUrl)}`);
+    return;
+  }
+
+  router.push(targetUrl);
+};
   useEffect(() => {
     const fetchElements = async () => {
       try {
@@ -368,7 +481,6 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
     };
 
     document.addEventListener("mousedown", handleOutsideClick);
-
     return () =>
       document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
@@ -379,11 +491,23 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
     { id: "element-tracker", label: "Element Tracker", path: "/FiveElements" },
   ];
 
+  const toggleDropdown = () => {
+    setOpen((prev) => !prev);
+    setShowFiveElementsSubmenu(false);
+  };
+
   return (
-    <div className="relative flex items-center gap-0.5" ref={ref}>
+    <div
+      className="relative flex items-center gap-0.5"
+      ref={ref}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => {
+        setOpen(false);
+        setShowFiveElementsSubmenu(false);
+      }}
+    >
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         className={`${typography.navLink} whitespace-nowrap border-b-2 transition-all duration-200 text-[0.95rem] lg:text-[0.95rem] xl:text-[1.05rem] 2xl:text-[1.15rem] ${
           pathname === "/FiveElements"
@@ -400,9 +524,9 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
 
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
         aria-label="Toggle Elements submenu"
         aria-expanded={open}
+        onClick={toggleDropdown}
         className="rounded p-1 text-[#9A85FE] transition-colors hover:bg-[#F1EDFF]"
       >
         <svg
@@ -422,7 +546,7 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
 
       {open && (
         <div
-          className={`absolute left-0 top-full mt-6 w-56 overflow-hidden rounded-2xl border py-2 shadow-xl z-50 ${
+          className={`absolute left-0 top-full w-56 overflow-hidden rounded-2xl border py-2 shadow-xl z-[100] ${
             dark
               ? "bg-gray-800 border-gray-700"
               : "bg-white border-gray-100"
@@ -434,7 +558,7 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setShowFiveElementsSubmenu((value) => !value)}
+                  onClick={() => setShowFiveElementsSubmenu(true)}
                   className="flex w-full items-center justify-between px-4 py-2.5 text-left text-[0.95rem] xl:text-[1.05rem] font-medium text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15"
                 >
                   <span>{item.label}</span>
@@ -445,7 +569,6 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2.5"
-                    className="transition-transform duration-200"
                   >
                     <polyline points="9 6 15 12 9 18" />
                   </svg>
@@ -481,16 +604,16 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
                 <span>Five Elements</span>
               </button>
 
-              {elements.map((element) => (
-                <Link
-                  key={element.documentId}
-                  href={`/ElementDetailTemplate?id=${element.documentId}`}
-                  onClick={() => setOpen(false)}
-                  className="block px-4 py-2.5 text-[0.95rem] xl:text-[1.05rem] font-medium text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15"
-                >
-                  {element.Name}
-                </Link>
-              ))}
+             {elements.map((element) => (
+              <button
+                key={element.documentId}
+                type="button"
+                onClick={() => handleElementClick(element.documentId)}
+                className="block w-full text-left px-4 py-2.5 text-[0.95rem] xl:text-[1.05rem] font-medium text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15"
+              >
+                {element.Name}
+              </button>
+            ))}
             </div>
           )}
         </div>
@@ -498,6 +621,7 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
     </div>
   );
 }
+
 function HowItWorksDropdown({
   dark,
   onNavigate,
@@ -520,10 +644,14 @@ function HowItWorksDropdown({
   }, []);
 
   return (
-    <div className="relative flex items-center gap-0.5" ref={ref}>
+    <div
+      className="relative flex items-center gap-0.5"
+      ref={ref}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         className={`${typography.navLink} whitespace-nowrap border-b-2 transition-all duration-200 text-[0.95rem] lg:text-[0.95rem] xl:text-[1.05rem] 2xl:text-[1.15rem] ${
           isActive
@@ -540,7 +668,6 @@ function HowItWorksDropdown({
       </button>
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
         aria-label="Toggle How It Works submenu"
         aria-expanded={open}
         className="rounded p-1 text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9A85FE]"
@@ -559,7 +686,7 @@ function HowItWorksDropdown({
       </button>
       {open && (
         <div
-          className={`absolute left-0 top-full mt-3 w-56 overflow-hidden rounded-2xl border py-2 shadow-xl z-50 ${
+          className={`absolute left-0 top-full mt-0 w-56 overflow-hidden rounded-2xl border py-2 shadow-xl z-50 ${
             dark ? "bg-gray-800 border-gray-700" : "bg-white border-gray-100"
           }`}
         >
@@ -709,7 +836,7 @@ function ProfileDropdown({
           strokeLinejoin="round"
         >
           <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          <path d="M19.4 15a1.65 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
         </svg>
       ),
       label: "Settings",
@@ -1060,8 +1187,10 @@ function NavbarContent() {
           {/* Nav links */}
           <div className="flex min-w-0 items-center gap-2 lg:gap-4">
             <div className="flex min-w-0 items-center gap-1 lg:gap-3">
-           {NAV_ITEMS.map((item) =>
-              item.label === "How It Works" ? (
+          {NAV_ITEMS.map((item) =>
+              item.label === "About" ? (
+                <AboutDropdown key={item.label} dark={dark} />
+              ) : item.label === "How It Works" ? (
                 <HowItWorksDropdown key={item.label} dark={dark} />
               ) : item.label === "Features" ? (
                 <FeaturesDropdown key={item.label} dark={dark} />
@@ -1292,45 +1421,6 @@ function NavbarContent() {
                   />
                 )
               )}
-
-              <div className="flex flex-col border-t border-gray-150 dark:border-gray-800 pt-2">
-                <button
-                  onClick={() => setMobileExploreOpen(!mobileExploreOpen)}
-                  className="flex items-center justify-between py-2 text-[1.1rem] sm:text-[1.15rem] md:text-[1.2rem] font-semibold transition-colors focus:outline-none"
-                  style={{ color: NAV_ACCENT }}
-                >
-                  <span>Explore Pages</span>
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    className={`transition-transform duration-200 ${mobileExploreOpen ? "rotate-180" : ""}`}
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
-                {mobileExploreOpen && (
-                  <div className="flex flex-col pl-4 mt-1 gap-2 border-l border-gray-200 dark:border-gray-700 ml-1">
-                    {STATIC_PAGES.map((page) => (
-                      <Link
-                        key={page.label}
-                        href={page.path}
-                        onClick={() => {
-                          setIsMenuOpen(false);
-                          setMobileExploreOpen(false);
-                        }}
-                        className="py-1.5 text-[0.875rem] sm:text-[0.9rem] md:text-[0.9rem] font-semibold hover:opacity-100 transition-opacity block"
-                        style={{ color: NAV_ACCENT, opacity: 0.9 }}
-                      >
-                        {page.label}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
 
               {isLoggedIn && user && (
                 <div className="border-t border-gray-200 dark:border-gray-800 pt-3">

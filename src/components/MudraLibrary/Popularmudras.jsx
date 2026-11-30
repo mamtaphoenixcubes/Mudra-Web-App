@@ -74,7 +74,7 @@ export default function PopularMudras() {
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, amount: 0.05 });
  const { user } = useAuthStore();
-  const profileDocId = user?.id || user?.profileDocId || (typeof user?.id === "string" && user.id.length > 5 ? user.id : null) || "nh0p1vtynpr7mge2orest5mt";
+  const profileDocId = user?.id || user?.profileDocId || (typeof user?.id === "string" && user.id.length > 5 ? user.id : null) || "";
  
   const router = useRouter();
   const { isLoggedIn } = useAuthStore();

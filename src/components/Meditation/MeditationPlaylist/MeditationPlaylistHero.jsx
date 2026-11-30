@@ -1253,6 +1253,7 @@ export default function MeditationPlaylistHero({
   }
 
   const handleLike = async () => {
+    alert("Like feature is currently disabled for testing purposes.");
     const prevState = liked;
     const nextState = !liked;
     try {

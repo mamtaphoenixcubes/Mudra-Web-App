@@ -158,25 +158,25 @@ export default function AsanasMeditation() {
           </button>
         </div>
 
-    <AsanasPlayHero
-  sessionData={asana}
-  asana={asana}
-  selectedMedia={selectedMedia}
-  selectedMediaId={selectedMedia?.documentId || selectedMedia?.id}
-  mediaType={selectedMedia?.mediaType}
-  playerKind={selectedMedia?.playerKind || activeTab}
-  type="asanas"
-  durationParam={durationSeconds}
-  mode="timer"
-  currentTrackIndex={currentTrackIndex}
-  setCurrentTrackIndex={setCurrentTrackIndex}
-  playing={playing}
-  setPlaying={setPlaying}
-  current={current}
-  setCurrent={setCurrent}
-  totalSecs={totalSecs}
-  setTotalSecs={setTotalSecs}
-/>
+            <AsanasPlayHero
+          sessionData={asana}
+          asana={asana}
+          selectedMedia={selectedMedia}
+          selectedMediaId={selectedMedia?.documentId || selectedMedia?.id}
+          mediaType={selectedMedia?.mediaType}
+          playerKind={selectedMedia?.playerKind || activeTab}
+          type="asanas"
+          durationParam={durationSeconds}
+          mode="timer"
+          currentTrackIndex={currentTrackIndex}
+          setCurrentTrackIndex={setCurrentTrackIndex}
+          playing={playing}
+          setPlaying={setPlaying}
+          current={current}
+          setCurrent={setCurrent}
+          totalSecs={totalSecs}
+          setTotalSecs={setTotalSecs}
+        />
 
         <hr className="w-full border-t border-gray-200" />
 

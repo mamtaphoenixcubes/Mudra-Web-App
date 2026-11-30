@@ -3,10 +3,11 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
-import { useRouter } from "next/navigation";
 import { typography, spacing } from "../../theme";
 import { IMAGES } from "../../assets/assets";
 import { useTheme } from "../../context/ThemeContext";
+import useAuthStore from "../../store/useAuthStore";
+import { useRouter } from "next/navigation";
 
 
 
@@ -17,8 +18,7 @@ function VDivider({ dark }) {
   }} />;
 }
 
-function ElementCard({ el, dark, textColor, index, isInView }) {
-  const router = useRouter();
+function ElementCard({ el, dark, textColor, index, isInView, onCardClick }) {
   // Split text for animations
   const nameChars = el.name.split("");
   const fingerWords = el.finger.split(" ");
@@ -88,9 +88,7 @@ const descWords = descText.split(" ");
 
   return (
     <motion.div
-      onClick={() =>
-        router.push(`/ElementDetailTemplate?id=${el.documentId}`)
-      }
+      onClick={() => onCardClick(el.documentId)}
       className="flex flex-col items-center text-center w-full cursor-pointer"
       variants={cardVariants}
       initial="hidden"
@@ -220,7 +218,9 @@ const descWords = descText.split(" ");
 
 export default function FingerMapping({ elements = [], loading }) {
   const { dark, textColor } = useTheme();
+  const router = useRouter();
   const sectionRef = useRef(null);
+  const { isLoggedIn } = useAuthStore();
   const isInView = useInView(sectionRef, {
     once: true,
     amount: 0.15,
@@ -244,6 +244,16 @@ const formattedElements = elements.map((item) => ({
   color: "#9C27B0",
 }));
 
+  const handleCardClick = (id) => {
+    const targetUrl = `/ElementDetailTemplate?id=${id}`;
+
+    if (!isLoggedIn) {
+      router.push(`/Login?redirectTo=${encodeURIComponent(targetUrl)}`);
+      return;
+    }
+
+    router.push(targetUrl);
+  };
   // Letter animation for label
   const letterVariants = {
     hidden: { opacity: 0, y: 20, rotateX: -10 },
@@ -416,6 +426,7 @@ const formattedElements = elements.map((item) => ({
                   textColor={textColor}
                   index={i}
                   isInView={isInView}
+                    onCardClick={handleCardClick}
                 />
               </div>
 
@@ -435,6 +446,7 @@ const formattedElements = elements.map((item) => ({
                   textColor={textColor}
                   index={0}
                   isInView={isInView}
+                    onCardClick={handleCardClick}
                 />
               </div>
 
@@ -452,6 +464,7 @@ const formattedElements = elements.map((item) => ({
                   textColor={textColor}
                   index={1}
                   isInView={isInView}
+                    onCardClick={handleCardClick}
                 />
               </div>
             </div>
@@ -466,6 +479,7 @@ const formattedElements = elements.map((item) => ({
                   textColor={textColor}
                   index={2}
                   isInView={isInView}
+                    onCardClick={handleCardClick}
                 />
               </div>
 
@@ -483,6 +497,7 @@ const formattedElements = elements.map((item) => ({
                   textColor={textColor}
                   index={3}
                   isInView={isInView}
+                    onCardClick={handleCardClick}
                 />
               </div>
             </div>
@@ -496,6 +511,7 @@ const formattedElements = elements.map((item) => ({
                 textColor={textColor}
                 index={4}
                 isInView={isInView}
+                  onCardClick={handleCardClick}
               />
             </div>
           )}

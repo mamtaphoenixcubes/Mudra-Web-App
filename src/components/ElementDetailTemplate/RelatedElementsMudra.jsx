@@ -423,7 +423,7 @@ setMudrasList(mapped);
         <SectionHeader
       title={
           <>
-            Popular {type ? type.charAt(0).toUpperCase() + type.slice(1) : "Mudras"}
+            {type ? type.charAt(0).toUpperCase() + type.slice(1) : "Mudras"} To Balanace {title} Elements
           </>
         }      
          subtitle={`Browse a selection of commonly used and effective ${type || "mudras"}.`}

@@ -1,47 +1,14 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { typography, spacing, btn, card } from "../../theme";
 import { IMAGES } from "../../assets/assets";
 import { useTheme } from "../../context/ThemeContext";
 
-// ── Data ───────────────────────────────────────────────────────
-const INITIAL_SAVED_MUDRAS = [
-    {
-        id: "gyan",
-        name: "Gyan Mudra",
-        subtitle: "Enhances focus and clarity",
-        duration: "10 min",
-        imgKey: "gyanMudra",
-        bg: "bg-benefit-1",
-    },
-    {
-        id: "anjali",
-        name: "Anjali Mudra",
-        subtitle: "Cultivates gratitude and calm",
-        duration: "8 min",
-        imgKey: "DhyanaMudra",
-        bg: "bg-benefit-2",
-    },
-    {
-        id: "prithvi",
-        name: "Prithvi Mudra",
-        subtitle: "Grounding and stability",
-        duration: "15 min",
-        imgKey: "EarthIcon",
-        bg: "bg-benefit-3",
-    },
-    {
-        id: "surya",
-        name: "Surya Mudra",
-        subtitle: "Boosts energy and warmth",
-        duration: "12 min",
-        imgKey: "suryaMudra",
-        bg: "bg-benefit-5",
-    },
-];
+
 
 const INITIAL_SAVED_NIDRAS = [
     {
@@ -134,49 +101,80 @@ function TabPill({ label, iconKey, active, onClick, dark, textColor }) {
 }
 
 // ── Saved mudra card ─────────────────────────────────────────
+const IMAGE_BASE_URL =
+  process.env.NEXT_PUBLIC_IMAGE_BASE_URL ||
+  process.env.NEXT_PUBLIC_IMAGE_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "";
+
+const getMudraImageUrl = (url) => {
+  if (!url) return IMAGES.gyanMudra;
+
+  if (url.startsWith("http")) return url;
+
+  return `${IMAGE_BASE_URL.replace(/\/$/, "")}${url}`;
+};
 function SavedMudraCard({ mudra, dark, textColor, onUnsave, index }) {
-    return (
-        <motion.div
-            className={`${mudra.bg} relative shrink-0 w-[132px] rounded-2xl p-3 flex flex-col items-center text-center`}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ duration: 0.35, delay: index * 0.05 }}
-        >
-            <button
-                onClick={() => onUnsave(mudra.id)}
-                aria-label={`Remove ${mudra.name} from saved`}
-                className="absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: "rgba(255,255,255,0.7)", color: "#111827" }}
-            >
-                <BookmarkIcon filled className="w-3.5 h-3.5" />
-            </button>
+  return (
+    <motion.div
+      className="bg-benefit-1 relative shrink-0 w-[132px] rounded-2xl p-3 flex flex-col items-center text-center"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.9 }}
+      transition={{ duration: 0.35, delay: index * 0.05 }}
+    >
+      <button
+        onClick={() => onUnsave(mudra.documentId)}
+        aria-label={`Remove ${mudra.name} from saved`}
+        className="absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center"
+        style={{
+          backgroundColor: "rgba(255,255,255,0.7)",
+          color: "#111827",
+        }}
+      >
+        <BookmarkIcon filled className="w-3.5 h-3.5" />
+      </button>
 
-            <div className="w-14 h-14 rounded-full overflow-hidden mb-2 shadow-sm" style={{ backgroundColor: "#ffffff" }}>
-                <Image
-                    src={IMAGES[mudra.imgKey]}
-                    alt={mudra.name}
-                    width={56}
-                    height={56}
-                    className="w-full h-full object-cover"
-                />
-            </div>
+      <div
+        className="w-14 h-14 rounded-full overflow-hidden mb-2 shadow-sm"
+        style={{ backgroundColor: "#ffffff" }}
+      >
+        <img
+          src={getMudraImageUrl(mudra.thumbnail?.url)}
+          alt={mudra.name}
+          className="w-full h-full object-cover"
+        />
+      </div>
 
-            <h3 className="text-[12px] font-semibold leading-tight" style={{ color: "var(--gray-900)" }}>
-                {mudra.name}
-            </h3>
-            <p className="text-[10px] leading-snug mt-0.5" style={{ color: "var(--gray-600)" }}>
-                {mudra.subtitle}
-            </p>
-            <span
-                className="mt-2 text-[10px] font-medium px-2 py-0.5 rounded-full"
-                style={{ backgroundColor: "rgba(255,255,255,0.6)", color: "var(--gray-700)" }}
-            >
-                {mudra.duration}
-            </span>
-        </motion.div>
-    );
+      <h3
+        className="text-[12px] font-semibold leading-tight"
+        style={{ color: "var(--gray-900)" }}
+      >
+        {mudra.name}
+      </h3>
+
+      <p
+        className="text-[10px] leading-snug mt-0.5"
+        style={{ color: "var(--gray-600)" }}
+      >
+        {mudra.type}
+      </p>
+
+      <span
+        className="mt-2 text-[10px] font-medium px-2 py-0.5 rounded-full"
+        style={{
+          backgroundColor: "rgba(255,255,255,0.6)",
+          color: "var(--gray-700)",
+        }}
+      >
+        {mudra.durationPickerCard?.defaultDuration
+          ? `${mudra.durationPickerCard.defaultDuration} min`
+          : mudra.duration}
+      </span>
+    </motion.div>
+  );
 }
+
 
 // ── Saved Nidra card ─────────────────────────────────────────
 function SavedNidraCard({ nidra, dark, textColor, onUnsave, index }) {
@@ -222,7 +220,26 @@ function SavedNidraCard({ nidra, dark, textColor, onUnsave, index }) {
 
 // ── Saved session row ────────────────────────────────────────
 function SavedSessionRow({ session, dark, textColor, onUnsave, index }) {
+    const router = useRouter();
     const [menuOpen, setMenuOpen] = useState(false);
+    const imageUrl = getMediaImageUrl(session);
+    const title = session.title || session.name || "Untitled session";
+    const duration = getSessionDuration(session);
+
+    const handlePlay = () => {
+        if (!session._mudraId) return;
+        const routes = {
+            nidras: "/YogaNidraSessionDetail",
+            meditations: "/MeditationDetail",
+            pranayamas: "/PranaymSessionDetail",
+            asanas: "/AsanasSessionDetail",
+        };
+        if (session._category && routes[session._category]) {
+            router.push(`${routes[session._category]}?id=${session._mudraId}`);
+            return;
+        }
+        router.push(`/PlaySession?id=${session._mudraId}&type=mudra`);
+    };
 
     return (
         <motion.div
@@ -233,32 +250,35 @@ function SavedSessionRow({ session, dark, textColor, onUnsave, index }) {
             exit={{ opacity: 0, x: -12 }}
             transition={{ duration: 0.3, delay: index * 0.04 }}
         >
-            <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0" style={{ backgroundColor: dark ? "var(--gray-700)" : "var(--gray-100)" }}>
-                <Image
-                    src={IMAGES[session.imgKey]}
-                    alt={session.title}
-                    width={56}
-                    height={56}
-                    className="w-full h-full object-cover"
-                />
-            </div>
+            <button
+                type="button"
+                onClick={handlePlay}
+                className="w-14 h-14 rounded-xl overflow-hidden shrink-0 flex items-center justify-center"
+                style={{ backgroundColor: dark ? "var(--gray-700)" : "var(--gray-100)" }}
+                aria-label={`Play ${title}`}
+            >
+                {imageUrl ? (
+                    <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
+                ) : (
+                    <span className="text-[18px]" style={{ color: textColor }}>
+                        {session._key === "video" ? "▶" : "♫"}
+                    </span>
+                )}
+            </button>
 
-            <div className="min-w-0 flex-1">
+            <button type="button" onClick={handlePlay} className="min-w-0 flex-1 text-left">
                 <h4 className="text-[13px] font-semibold truncate" style={{ color: textColor }}>
-                    {session.title}
+                    {title}
                 </h4>
-                <p className="text-[11px] mt-0.5" style={{ color: dark ? "var(--gray-500)" : "var(--gray-400)" }}>
-                    {session.duration} • {session.category}
+                <p className="text-[11px] mt-0.5 capitalize" style={{ color: dark ? "var(--gray-500)" : "var(--gray-400)" }}>
+                    {session._key} • {session._kind}{duration ? ` • ${duration}` : ""}
                 </p>
-                <p className="text-[11px] mt-1 leading-snug" style={{ color: dark ? "var(--gray-400)" : "var(--gray-600)" }}>
-                    {session.desc}
-                </p>
-            </div>
+            </button>
 
             <div className="flex flex-col items-center gap-2 shrink-0 self-start pt-1">
                 <button
-                    onClick={() => onUnsave(session.id)}
-                    aria-label={`Remove ${session.title} from saved`}
+                    onClick={() => onUnsave(session._mudraId)}
+                    aria-label={`Remove ${title} from saved`}
                     style={{ color: textColor }}
                 >
                     <BookmarkIcon filled className="w-4 h-4" />
@@ -280,17 +300,14 @@ function SavedSessionRow({ session, dark, textColor, onUnsave, index }) {
                                 <button
                                     className="w-full text-left px-3 py-2 hover:bg-black/5"
                                     style={{ color: textColor }}
-                                    onClick={() => setMenuOpen(false)}
+                                    onClick={() => { handlePlay(); setMenuOpen(false); }}
                                 >
                                     Play session
                                 </button>
                                 <button
                                     className="w-full text-left px-3 py-2 hover:bg-black/5"
                                     style={{ color: textColor }}
-                                    onClick={() => {
-                                        onUnsave(session.id);
-                                        setMenuOpen(false);
-                                    }}
+                                    onClick={() => { onUnsave(session._mudraId); setMenuOpen(false); }}
                                 >
                                     Remove
                                 </button>
@@ -303,13 +320,184 @@ function SavedSessionRow({ session, dark, textColor, onUnsave, index }) {
     );
 }
 
+// ── Shared helpers ───────────────────────────────────────────
+const getMediaImageUrl = (item) => {
+  const nidraThumbnail =
+    item?.NidraIntroCard?.ThumbnailImage?.[0]?.url ||
+    item?.NidraIntroCard?.ThumbnailImage?.url;
+
+  const url =
+    item?.thumbnail?.url ||
+    item?.ThumbnailImage?.[0]?.url ||
+    item?.ThumbnailImage?.url ||
+    nidraThumbnail ||
+    item?.coverImage?.url ||
+    item?.image?.url ||
+    item?.audios?.[0]?.thumbnail?.url ||
+    item?.videos?.[0]?.thumbnail?.url;
+
+  if (!url) return null;
+  if (url.startsWith("http") || url.startsWith("data:")) return url;
+  return `${IMAGE_BASE_URL.replace(/\/$/, "")}${url}`;
+};
+
+const getSessionDuration = (item) => {
+  const configuredDuration = item?.Duration ?? item?.durationPickerCard?.defaultDuration;
+  if (configuredDuration !== null && configuredDuration !== undefined && configuredDuration !== "") {
+    const numericDuration = Number(configuredDuration);
+    if (!Number.isNaN(numericDuration)) return `${numericDuration} min`;
+  }
+
+  const seconds =
+    item?.durationInSeconds ??
+    item?.duration ??
+    item?.audios?.[0]?.durationInSeconds ??
+    item?.videos?.[0]?.durationInSeconds;
+
+  if (seconds !== null && seconds !== undefined && seconds !== "") {
+    const numericSeconds = Number(seconds);
+    if (!Number.isNaN(numericSeconds)) {
+      const minutes = Math.floor(numericSeconds / 60);
+      const remainingSeconds = numericSeconds % 60;
+      return minutes > 0
+        ? `${minutes} min${remainingSeconds ? ` ${remainingSeconds} sec` : ""}`
+        : `${remainingSeconds} sec`;
+    }
+  }
+
+  const trackCount = item?.audios?.length ?? item?.videos?.length;
+  return trackCount ? `${trackCount} tracks` : "";
+};
+
+const extractSavedSessions = (savedGroups = {}) => {
+  const result = {
+    audioSingles: [],
+    audioPlaylists: [],
+    videoSingles: [],
+    videoPlaylists: [],
+  };
+  const seen = new Set();
+
+  const categoryConfigs = [
+    ["mudras", "Mudra", savedGroups.mudras],
+    ["nidras", "Nidra", savedGroups.nidras],
+    ["meditations", "Meditation", savedGroups.meditations],
+    ["pranayamas", "Pranayama", savedGroups.pranayamas],
+    ["asanas", "Asana", savedGroups.asanas],
+  ];
+
+  categoryConfigs.forEach(([category, categoryLabel, parents]) => {
+    (Array.isArray(parents) ? parents : []).forEach((parent) => {
+      const parentId = parent.documentId || parent.id;
+
+      const addItems = (items, key, kind, collection) => {
+        (Array.isArray(items) ? items : []).forEach((item) => {
+          const itemId = item.documentId || item.id;
+          const uniqueKey = `${category}-${kind}-${itemId || item.title || item.name}`;
+          if (seen.has(uniqueKey)) return;
+          seen.add(uniqueKey);
+
+          result[collection].push({
+            ...item,
+            _kind: kind,
+            _mudraId: parentId,
+            _key: key,
+            _category: category,
+            _categoryLabel: categoryLabel,
+          });
+        });
+      };
+
+      addItems(parent.audioSingleSessions || parent.AudioSingleSessions || parent.audioSingles, "audio", "single", "audioSingles");
+      addItems(parent.audio_playlists || parent.AudioPlaylist || parent.AudioPlaylists || parent.audioPlaylists, "audio", "playlist", "audioPlaylists");
+      addItems(parent.videoSingleSessions || parent.VideoSingleSessions || parent.videoSingles, "video", "single", "videoSingles");
+      addItems(parent.video_playlists || parent.VideoPlaylist || parent.VideoPlaylists || parent.videoPlaylists, "video", "playlist", "videoPlaylists");
+    });
+  });
+
+  return result;
+};
+
+// ── Shared saved-practice card ───────────────────────────────
+function SavedPracticeCard({ item, kind, dark, textColor, onUnsave, index }) {
+  const title = item.title || item.name || item.Name || item.NidraIntroCard?.Name || `Untitled ${kind}`;
+  const imageUrl = getMediaImageUrl(item);
+  const duration = getSessionDuration(item);
+
+  return (
+    <motion.div
+      className="relative bg-benefit-2 rounded-2xl p-4 flex flex-col items-center text-center"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.9 }}
+      transition={{ duration: 0.35, delay: index * 0.05 }}
+    >
+      <button
+        onClick={() => onUnsave(item.documentId || item.id)}
+        aria-label={`Remove ${title} from saved`}
+        className="absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center"
+        style={{ backgroundColor: "rgba(255,255,255,0.7)", color: "#111827" }}
+      >
+        <BookmarkIcon filled className="w-3.5 h-3.5" />
+      </button>
+
+      <div className="w-14 h-14 rounded-full overflow-hidden mb-2 shadow-sm" style={{ backgroundColor: "#ffffff" }}>
+        {imageUrl ? (
+          <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
+        ) : (
+          <span className="w-full h-full flex items-center justify-center text-[18px]" style={{ color: textColor }}>♫</span>
+        )}
+      </div>
+
+      <h3 className="text-[12px] font-semibold leading-tight" style={{ color: "var(--gray-900)" }}>{title}</h3>
+      <p className="text-[10px] leading-snug mt-0.5" style={{ color: "var(--gray-600)" }}>
+        {item.type || item.category || item.Category?.Name || item.Level || kind}{duration ? ` • ${duration}` : ""}
+      </p>
+      {item.desc || item.description || item.ShortDescription || item.NidraIntroCard?.ShortDescription ? (
+        <p className="text-[9px] leading-snug mt-1" style={{ color: "var(--gray-500)" }}>
+          {item.desc || item.description || item.ShortDescription || item.NidraIntroCard?.ShortDescription}
+        </p>
+      ) : null}
+    </motion.div>
+  );
+}
+
 // ── Main component ───────────────────────────────────────────
-export default function SavedFavourites() {
+export default function SavedFavourites({
+    mudra = [],
+    nidra = [],
+    meditation = [],
+    pranayama = [],
+    asana = [],
+}) {
+    
     const { dark, textColor } = useTheme();
     const [activeTab, setActiveTab] = useState("mudras");
-    const [savedMudras, setSavedMudras] = useState(INITIAL_SAVED_MUDRAS);
-    const [savedNidras, setSavedNidras] = useState(INITIAL_SAVED_NIDRAS);
-    const [savedSessions, setSavedSessions] = useState(INITIAL_SAVED_SESSIONS);
+    const [savedMudras, setSavedMudras] = useState([]);
+    const [savedNidras, setSavedNidras] = useState([]);
+    const [savedMeditations, setSavedMeditations] = useState([]);
+    const [savedPranayamas, setSavedPranayamas] = useState([]);
+    const [savedAsanas, setSavedAsanas] = useState([]);
+
+    useEffect(() => {
+        setSavedMudras(Array.isArray(mudra) ? mudra : []);
+        setSavedNidras(Array.isArray(nidra) ? nidra : []);
+        setSavedMeditations(Array.isArray(meditation) ? meditation : []);
+        setSavedPranayamas(Array.isArray(pranayama) ? pranayama : []);
+        setSavedAsanas(Array.isArray(asana) ? asana : []);
+    }, [mudra, nidra, meditation, pranayama, asana]);
+
+    const savedSessions = useMemo(
+        () => extractSavedSessions({
+            mudras: savedMudras,
+            nidras: savedNidras,
+            meditations: savedMeditations,
+            pranayamas: savedPranayamas,
+            asanas: savedAsanas,
+        }),
+        [savedMudras, savedNidras, savedMeditations, savedPranayamas, savedAsanas]
+    );
+
     const [activeDot, setActiveDot] = useState(0);
     const [needsScroll, setNeedsScroll] = useState(false);
     const scrollRef = useRef(null);
@@ -342,6 +530,46 @@ export default function SavedFavourites() {
         setActiveDot(Math.min(dot, savedMudras.length - 1));
     };
 
+    const mediaSections = [
+        {
+            label: "Audio",
+            icon: "♫",
+            groups: [
+                { label: "Single", items: savedSessions.audioSingles },
+                { label: "Playlist", items: savedSessions.audioPlaylists },
+            ],
+        },
+        {
+            label: "Video",
+            icon: "▶",
+            groups: [
+                { label: "Single", items: savedSessions.videoSingles },
+                { label: "Playlist", items: savedSessions.videoPlaylists },
+            ],
+        },
+    ];
+
+    const practiceTabs = [
+        { key: "nidras", label: "Nidras", items: savedNidras, kind: "Nidra", setItems: setSavedNidras },
+        { key: "meditations", label: "Meditations", items: savedMeditations, kind: "Meditation", setItems: setSavedMeditations },
+        { key: "pranayamas", label: "Pranayama", items: savedPranayamas, kind: "Pranayama", setItems: setSavedPranayamas },
+        { key: "asanas", label: "Asanas", items: savedAsanas, kind: "Asana", setItems: setSavedAsanas },
+    ];
+
+    const removePracticeOwner = (category, id) => {
+        const setters = {
+            mudras: setSavedMudras,
+            nidras: setSavedNidras,
+            meditations: setSavedMeditations,
+            pranayamas: setSavedPranayamas,
+            asanas: setSavedAsanas,
+        };
+        const setItems = setters[category];
+        if (setItems) {
+            setItems((prev) => prev.filter((item) => (item.documentId || item.id) !== id));
+        }
+    };
+
     return (
         <section
             className={`${spacing.sectionPaddingX} py-6 md:py-10`}
@@ -354,27 +582,16 @@ export default function SavedFavourites() {
                 </h1>
 
                 {/* ── Tabs ── */}
-                <div className="flex gap-2 justify-center mx-auto max-w-sm">
-                    <TabPill
-                        label="Mudras"
-                        iconKey="ActivityHeart"
-                        active={activeTab === "mudras"}
-                        onClick={() => handleTabClick("mudras")}
-                        dark={dark}
-                        textColor={textColor}
-                    />
-                    <TabPill
-                        label="Nidras"
-                        iconKey="PlayCircle"
-                        active={activeTab === "nidras"}
-                        onClick={() => handleTabClick("nidras")}
-                        dark={dark}
-                        textColor={textColor}
-                    />
+                <div className="flex gap-2 justify-center mx-auto max-w-lg overflow-x-auto scrollbar-hide pb-1">
+                    <TabPill label="Mudras" iconKey="ActivityHeart" active={activeTab === "mudras"} onClick={() => handleTabClick("mudras")} dark={dark} textColor={textColor} />
+                    <TabPill label="Nidras" iconKey="PlayCircle" active={activeTab === "nidras"} onClick={() => handleTabClick("nidras")} dark={dark} textColor={textColor} />
+                    <TabPill label="Meditation" iconKey="PlayCircle" active={activeTab === "meditations"} onClick={() => handleTabClick("meditations")} dark={dark} textColor={textColor} />
+                    <TabPill label="Pranayama" iconKey="ActivityHeart" active={activeTab === "pranayamas"} onClick={() => handleTabClick("pranayamas")} dark={dark} textColor={textColor} />
+                    <TabPill label="Asanas" iconKey="ActivityHeart" active={activeTab === "asanas"} onClick={() => handleTabClick("asanas")} dark={dark} textColor={textColor} />
                 </div>
 
                 <p className="text-[12px] text-center leading-relaxed mt-4 mb-6" style={{ color: dark ? "var(--gray-400)" : "var(--gray-500)" }}>
-                    All your favourite mudras, nidras and sessions in one place for easy access.
+                    All your favourite mudras, nidras, meditation, pranayama, asanas and sessions in one place for easy access.
                 </p>
 
                 {/* ── Saved Mudras Section ── */}
@@ -419,7 +636,7 @@ export default function SavedFavourites() {
                                         >
                                             {savedMudras.map((m, i) => (
                                                 <div 
-                                                    key={m.id} 
+                                                    key={m.documentId} 
                                                     style={{ 
                                                         scrollSnapAlign: needsScroll ? "start" : "none",
                                                         flexShrink: needsScroll ? 0 : 1,
@@ -430,7 +647,7 @@ export default function SavedFavourites() {
                                                         dark={dark}
                                                         textColor={textColor}
                                                         index={i}
-                                                        onUnsave={(id) => setSavedMudras((prev) => prev.filter((x) => x.id !== id))}
+                                                        onUnsave={(id) => setSavedMudras((prev) => prev.filter((x) => x.documentId !== id))}
                                                     />
                                                 </div>
                                             ))}
@@ -457,11 +674,11 @@ export default function SavedFavourites() {
                     )}
                 </AnimatePresence>
 
-                {/* ── Saved Nidras Section ── */}
+                {/* ── Saved Practice Sections ── */}
                 <AnimatePresence mode="wait">
-                    {activeTab === "nidras" && (
+                    {practiceTabs.map((tab) => activeTab === tab.key ? (
                         <motion.div
-                            key="nidras"
+                            key={tab.key}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -20 }}
@@ -470,68 +687,104 @@ export default function SavedFavourites() {
                         >
                             <div className="flex items-center justify-between mb-3">
                                 <h2 className="text-[15px] font-semibold" style={{ color: textColor }}>
-                                    Saved Nidras
+                                    Saved {tab.label}
                                 </h2>
-                                <button 
-                                    className="text-[12px] font-medium transition-opacity hover:opacity-70" 
-                                    style={{ color: dark ? "var(--gray-400)" : "var(--gray-500)" }}
-                                >
+                                <button className="text-[12px] font-medium transition-opacity hover:opacity-70" style={{ color: dark ? "var(--gray-400)" : "var(--gray-500)" }}>
                                     View All
                                 </button>
                             </div>
 
-                            {savedNidras.length === 0 ? (
+                            {tab.items.length === 0 ? (
                                 <p className="text-[12px] py-6 text-center" style={{ color: dark ? "var(--gray-500)" : "var(--gray-400)" }}>
-                                    No saved nidras yet.
+                                    No saved {tab.label.toLowerCase()} yet.
                                 </p>
                             ) : (
                                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                                    {savedNidras.map((n, i) => (
-                                        <SavedNidraCard
-                                            key={n.id}
-                                            nidra={n}
+                                    {tab.items.map((item, i) => (
+                                        <SavedPracticeCard
+                                            key={item.documentId || item.id || i}
+                                            item={item}
+                                            kind={tab.kind}
                                             dark={dark}
                                             textColor={textColor}
                                             index={i}
-                                            onUnsave={(id) => setSavedNidras((prev) => prev.filter((x) => x.id !== id))}
+                                            onUnsave={(id) => tab.setItems((prev) => prev.filter((x) => (x.documentId || x.id) !== id))}
                                         />
                                     ))}
                                 </div>
                             )}
                         </motion.div>
-                    )}
+                    ) : null)}
                 </AnimatePresence>
 
                 {/* ── Sessions Section (shown with both tabs) ── */}
                 <div className="mt-9">
-                    <div className="flex items-center justify-between mb-1">
+                    <div className="flex items-center justify-between mb-3">
                         <h2 className="text-[15px] font-semibold" style={{ color: textColor }}>
                             Saved Sessions
                         </h2>
-                        <button 
-                            className="text-[12px] font-medium transition-opacity hover:opacity-70" 
+                        <button
+                            className="text-[12px] font-medium transition-opacity hover:opacity-70"
                             style={{ color: dark ? "var(--gray-400)" : "var(--gray-500)" }}
                         >
                             View All
                         </button>
                     </div>
 
-                    {savedSessions.length === 0 ? (
+                    {mediaSections.every((section) => section.groups.every((group) => group.items.length === 0)) ? (
                         <p className="text-[12px] py-6 text-center" style={{ color: dark ? "var(--gray-500)" : "var(--gray-400)" }}>
                             No saved sessions yet.
                         </p>
                     ) : (
-                        <div>
-                            {savedSessions.map((s, i) => (
-                                <SavedSessionRow
-                                    key={s.id}
-                                    session={s}
-                                    dark={dark}
-                                    textColor={textColor}
-                                    index={i}
-                                    onUnsave={(id) => setSavedSessions((prev) => prev.filter((x) => x.id !== id))}
-                                />
-                            ))}
+                        <div className="space-y-5">
+                            {mediaSections.map((section) => {
+                                const availableGroups = section.groups.filter((group) => group.items.length > 0);
+                                if (availableGroups.length === 0) return null;
+
+                                return (
+                                    <div
+                                        key={section.label}
+                                        className="rounded-2xl p-3"
+                                        style={{
+                                            backgroundColor: dark ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.55)",
+                                            border: `1px solid ${dark ? "var(--gray-700)" : "var(--gray-100)"}`,
+                                        }}
+                                    >
+                                        <div className="flex items-center gap-2 mb-2">
+                                            <span
+                                                className="w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-semibold"
+                                                style={{ backgroundColor: dark ? "rgba(154,133,254,0.18)" : "var(--holistic-bg)", color: textColor }}
+                                            >
+                                                {section.icon}
+                                            </span>
+                                            <h3 className="text-[14px] font-semibold" style={{ color: textColor }}>
+                                                {section.label}
+                                            </h3>
+                                        </div>
+
+                                        {availableGroups.map((group) => (
+                                            <div key={group.label} className="mt-2">
+                                                <p
+                                                    className="text-[11px] font-semibold uppercase tracking-wide mb-1"
+                                                    style={{ color: dark ? "var(--gray-400)" : "var(--gray-500)" }}
+                                                >
+                                                    {group.label}
+                                                </p>
+                                                {group.items.map((session, i) => (
+                                                    <SavedSessionRow
+                                                        key={`${session._kind}-${session.documentId || session.id || session.title}-${i}`}
+                                                        session={session}
+                                                        dark={dark}
+                                                        textColor={textColor}
+                                                        index={i}
+                                                        onUnsave={(id) => removePracticeOwner(session._category, id)}
+                                                    />
+                                                ))}
+                                            </div>
+                                        ))}
+                                    </div>
+                                );
+                            })}
                         </div>
                     )}
                 </div>

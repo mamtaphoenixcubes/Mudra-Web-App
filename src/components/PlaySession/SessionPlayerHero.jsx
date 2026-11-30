@@ -305,6 +305,157 @@ const buildSessionCompleteUrl = (
 };
 
 
+function WhatsAppIcon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.173-1.289.173-1.413-.074-.124-.272-.223-.57-.347" />
+    </svg>
+  );
+}
+
+function FacebookIcon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+    </svg>
+  );
+}
+
+function InstagramIcon({ size = 18 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="2" y="2" width="20" height="20" rx="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+    </svg>
+  );
+}
+
+function ShareModal({ open, onClose, title, shareUrl, onCopy }) {
+  if (!open) return null;
+
+  const handleWhatsApp = () => {
+    const message = `Check out "${title}" on Mudras`;
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(`${message}\n${shareUrl}`)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  const handleFacebook = () => {
+    window.open(
+      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  const handleInstagram = async () => {
+    await onCopy();
+    window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center px-4"
+      role="dialog"
+      aria-modal="true"
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close share modal"
+        className="absolute inset-0 w-full h-full"
+        style={{
+          backgroundColor: "rgba(0,0,0,0.38)",
+          backdropFilter: "blur(7px)",
+        }}
+      />
+
+      <div className="relative z-10 w-full max-w-[386px] rounded-[17px] bg-white shadow-[0_20px_60px_rgba(0,0,0,0.22)] px-5 py-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-[18px] font-semibold text-[#182234]">
+              Share {title}
+            </h2>
+            <p className="mt-1 text-[12px] text-[#7D8491]">
+              Share this session with your friends
+            </p>
+          </div>
+
+          <button onClick={onClose} aria-label="Close">
+            <X size={17} className="text-[#7B8492]" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5 mt-5">
+          <button
+            onClick={handleWhatsApp}
+            className="h-[64px] rounded-[11px] border border-[#E3E6EB] flex items-center gap-3 px-3.5 text-left hover:bg-[#FAFAFA]"
+          >
+            <span className="w-9 h-9 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
+              <WhatsAppIcon />
+            </span>
+            <span>
+              <span className="block text-[13px] font-medium text-[#182234]">WhatsApp</span>
+              <span className="block text-[9px] text-[#8A919D]">Share link</span>
+            </span>
+          </button>
+
+          <button
+            onClick={handleFacebook}
+            className="h-[64px] rounded-[11px] border border-[#E3E6EB] flex items-center gap-3 px-3.5 text-left hover:bg-[#FAFAFA]"
+          >
+            <span className="w-9 h-9 rounded-full bg-[#E4EEFF] text-[#1877F2] flex items-center justify-center">
+              <FacebookIcon />
+            </span>
+            <span>
+              <span className="block text-[13px] font-medium text-[#182234]">Facebook</span>
+              <span className="block text-[9px] text-[#8A919D]">Share link</span>
+            </span>
+          </button>
+
+          <button
+            onClick={handleInstagram}
+            className="h-[64px] rounded-[11px] border border-[#E3E6EB] flex items-center gap-3 px-3.5 text-left hover:bg-[#FAFAFA]"
+          >
+            <span className="w-9 h-9 rounded-full bg-[#FCE7F3] text-[#E1306C] flex items-center justify-center">
+              <InstagramIcon />
+            </span>
+            <span>
+              <span className="block text-[13px] font-medium text-[#182234]">Instagram</span>
+              <span className="block text-[9px] text-[#8A919D]">Copy & open</span>
+            </span>
+          </button>
+
+          <button
+            onClick={onCopy}
+            className="h-[64px] rounded-[11px] border border-[#E3E6EB] flex items-center gap-3 px-3.5 text-left hover:bg-[#FAFAFA]"
+          >
+            <span className="w-9 h-9 rounded-full bg-[#F1E8FF] text-[#9333EA] flex items-center justify-center">
+              <Share2 size={17} />
+            </span>
+            <span>
+              <span className="block text-[13px] font-medium text-[#182234]">Copy Link</span>
+              <span className="block text-[9px] text-[#8A919D]">Copy website URL</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Session Player ─────────────────────────────────────────────────────────
 export default function SessionPlayer({
   sessionData = null,
@@ -439,7 +590,7 @@ console.log(heroImgUrl,"heroImgUrlheroImgUrl");
   const [sleepRemaining, setSleepRemaining] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
-
+  const [shareModalOpen, setShareModalOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
   const [playlistOpen, setPlaylistOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -804,13 +955,13 @@ useEffect(() => {
   const progress = totalSecs > 0 ? (current / totalSecs) * 100 : 0;
 
   function handleScrub(e) {
-    const pct = Number(e.target.value);
-    const newTime = (pct / 100) * totalSecs;
-    setCurrent(newTime);
-    const activeEl = isVideoMode ? videoRef.current : audioRef.current;
-    if (activeEl) {
-      activeEl.currentTime = newTime;
-    }
+    // const pct = Number(e.target.value);
+    // const newTime = (pct / 100) * totalSecs;
+    // setCurrent(newTime);
+    // const activeEl = isVideoMode ? videoRef.current : audioRef.current;
+    // if (activeEl) {
+    //   activeEl.currentTime = newTime;
+    // }
   }
 const handlePlayPause = () => {
   if (playing) {
@@ -991,54 +1142,26 @@ const handlePlayPause = () => {
     }
   }
 
-  async function handleShare() {
-    const currentId = actualData?.documentId || actualData?.id || "ui2phqjaaqub5r1k38gkppko";
-    try {
-      if (isMudra) {
-        await mudraService.incrementMudraShare(currentId, profileDocId);
-      } else {
-        await yogaNidraService.shareYogaNidra(currentId, profileDocId);
-      }
-    } catch (sErr) {
-      console.warn("Failed to track share:", sErr);
-    }
+async function handleShare() {
+  const currentId =
+    actualData?.documentId ||
+    actualData?.id ||
+    "ui2phqjaaqub5r1k38gkppko";
 
-    const shareData = {
-      title: heroName,
-      text: isMudra ? `Practice "${heroName}" on Mudras — ${categoryName}` : `Listen to "${heroName}" on Mudras — ${categoryName}`,
-      url: typeof window !== "undefined" ? window.location.href : "",
-    };
-
-    if (navigator.share) {
-      try {
-        await navigator.share(shareData);
-        showToast("Shared successfully!");
-        return;
-      } catch {
-        // user cancelled or fallback
-      }
+  // Track share in backend
+  try {
+    if (isMudra) {
+      await mudraService.incrementMudraShare(currentId, profileDocId);
+    } else {
+      await yogaNidraService.shareYogaNidra(currentId, profileDocId);
     }
-
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(shareData.url);
-        showToast("Link copied to clipboard!");
-      } else {
-        const textarea = document.createElement("textarea");
-        textarea.value = shareData.url;
-        textarea.style.position = "fixed";
-        document.body.appendChild(textarea);
-        textarea.focus();
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-        showToast("Link copied to clipboard!");
-      }
-    } catch (err) {
-      console.error("Copy failed:", err);
-      showToast("Failed to copy link.");
-    }
+  } catch (sErr) {
+    console.warn("Failed to track share:", sErr);
   }
+
+  // Open custom share modal
+  setShareModalOpen(true);
+}
 
   const handlePrev = () => {
     if (playlistTracks.length > 1) {
@@ -1251,15 +1374,15 @@ const handlePlayPause = () => {
                     width: `${progress}%`,
                   }}
                 />
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={progress || 0}
-                  onChange={handleScrub}
-                  className="absolute inset-0 w-full h-1.5 opacity-0 cursor-pointer"
-                  aria-label="Seek"
-                />
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={progress || 0}
+                onChange={handleScrub}
+                className="absolute inset-0 w-full h-1.5 opacity-0 cursor-pointer"
+                aria-label="Seek"
+              />
                 <div
                   className="absolute w-3.5 h-3.5 rounded-full shadow-md pointer-events-none"
                   style={{
@@ -1281,13 +1404,16 @@ const handlePlayPause = () => {
             {/* Transport controls */}
             <div className="flex items-center justify-center px-2 md:px-0 lg:justify-center gap-3 md:gap-5 lg:gap-9">
               <button
-                onClick={() => setShuffle((s) => !s)}
-                aria-label="Shuffle"
-                style={{ color: shuffle ? "#9A85FE" : dark ? "#6b7280" : "#B7B0A0" }}
-                className="hover:scale-110 transition-transform"
-              >
-                <Shuffle size={20} />
-              </button>
+            onClick={() => setShuffle((s) => !s)}
+            aria-label="Shuffle"
+            title="Shuffle"
+            style={{
+              color: shuffle ? "#9A85FE" : dark ? "#6b7280" : "#B7B0A0",
+            }}
+            className="hover:scale-110 transition-transform"
+          >
+            <Shuffle size={20} />
+          </button>
               <button
                 onClick={handlePrev}
                 aria-label="Previous"
@@ -1316,14 +1442,17 @@ const handlePlayPause = () => {
               >
                 <SkipForward size={24} fill="currentColor" />
               </button>
-              <button
-                onClick={() => setRepeat((r) => !r)}
-                aria-label="Repeat"
-                style={{ color: repeat ? "#9A85FE" : dark ? "#6b7280" : "#B7B0A0" }}
-                className="hover:scale-110 transition-transform"
-              >
-                <Repeat size={20} />
-              </button>
+             <button
+              onClick={() => setRepeat((r) => !r)}
+              aria-label="Repeat"
+              title="Repeat"
+              style={{
+                color: repeat ? "#9A85FE" : dark ? "#6b7280" : "#B7B0A0",
+              }}
+              className="hover:scale-110 transition-transform"
+            >
+              <Repeat size={20} />
+            </button>
             </div>
 
             {/* Action grid */}
@@ -1351,13 +1480,13 @@ const handlePlayPause = () => {
                 )}
               </div>
 
-              {/* Divider */}
-              <div
+              
+              {/* <div
                 className="w-px h-9 md:h-10 flex-shrink-0"
                 style={{ backgroundColor: dark ? "#374151" : "#C9DCE3" }}
               />
 
-              {/* Sleep Timer */}
+              
               <div className="relative flex-1 min-w-0 flex flex-col items-center">
                 <ActionButton
                   icon={<Timer className="w-4 h-4 md:w-[15px] md:h-[15px] lg:w-[18px] lg:h-[18px]" />}
@@ -1377,11 +1506,11 @@ const handlePlayPause = () => {
                 )}
               </div>
 
-              {/* Divider */}
+              
               <div
                 className="w-px h-9 md:h-10 flex-shrink-0"
                 style={{ backgroundColor: dark ? "#374151" : "#C9DCE3" }}
-              />
+              /> */}
 
               {/* Download */}
               <div className="flex-1 min-w-0 flex flex-col items-center">
@@ -1477,7 +1606,47 @@ const handlePlayPause = () => {
           textColor={textColor}
         />
       )}
+{shareModalOpen && (
+  <ShareModal
+    open={shareModalOpen}
+    onClose={() => setShareModalOpen(false)}
+    title={heroName || (isMudra ? "Mudra" : "Yoga Nidra")}
+    shareUrl={
+      typeof window !== "undefined"
+        ? window.location.href
+        : ""
+    }
+    onCopy={async () => {
+      const url =
+        typeof window !== "undefined"
+          ? window.location.href
+          : "";
 
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(url);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = url;
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+
+          document.execCommand("copy");
+          document.body.removeChild(textarea);
+        }
+
+        showToast("Link copied to clipboard!");
+      } catch (err) {
+        console.error("Copy failed:", err);
+        showToast("Failed to copy link.");
+      }
+    }}
+  />
+)}
       {toastMessage && (
         <div className="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-50 bg-black/85 backdrop-blur-md text-white text-[13px] md:text-[14px] px-6 py-3 rounded-full border border-white/10 shadow-lg transition-opacity duration-300">
           {toastMessage}

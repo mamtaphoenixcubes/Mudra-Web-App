@@ -51,6 +51,8 @@ import HathaYoga from "./Image/HathaYoga.png";
 import Satyananda from "./Image/Satyananda.png";
 import TantraNyasa from "./Image/TantraNyasa.png";
 import AncientWisdom from "./Image/AncientWisdom.png";
+import Simple from "./Image/Simple.png";  
+import Ancient from "./Image/Ancient.png";
 import Holistic from "./icons/Holistic.png";
 import Increases from "./icons/Increases.png";
 import EmergingResearch from "./icons/EmergingResearch.png";
@@ -439,5 +441,7 @@ export const IMAGES = {
   Home,
   Consistency,
   Share,
-  LogoYoga
+  LogoYoga,
+  Simple,
+  Ancient
 };

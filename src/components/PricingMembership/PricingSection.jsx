@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef } from "react";
@@ -8,6 +7,7 @@ import { Check } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import SiteContainer from "../../common/SiteContainer";
 import RazorpayPayment from "../RazorpayPayment";
+import StripePayment from "../StripePayment";
 import { useAuthStore } from "../../store/useAuthStore";
 
 export default function PricingSection({
@@ -29,22 +29,31 @@ export default function PricingSection({
     const popularPlan = plans.find((plan) => plan.IsPopular);
     return popularPlan?.documentId || plans[0]?.documentId || null;
   });
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [checkoutPlan, setCheckoutPlan] = useState(null);
+  const [gatewayTab, setGatewayTab] = useState("razorpay");
   const profileDocumentId =
     user?.profileDocumentId ||
     user?.profileDocId ||
     user?.id ||
     null;
 
-  const handlePlanCheckout = (plan) => {
-    if (!profileDocumentId || !plan?.documentId) return;
+const handlePlanCheckout = (plan) => {
+  if (!plan?.documentId) return;
 
-    setSelected(plan.documentId);
-    setCheckoutPlan({
-      profileDocumentId,
-      subscriptionPlanDocumentId: plan.documentId,
-    });
-  };
+  setSelected(plan.documentId);
+
+  setCheckoutPlan({
+    profileDocumentId,
+    subscriptionPlanDocumentId: plan.documentId,
+    planName: plan.Name,
+    price: plan.Price,
+    currency: plan.Currency,
+  });
+
+  setGatewayTab("razorpay");
+  setIsPaymentModalOpen(true);
+};
 
   // Currency formatter
   const formatPrice = (price, currency = "INR") => {
@@ -205,7 +214,7 @@ export default function PricingSection({
               return (
                 <motion.div
                   key={plan.documentId}
-                  onClick={() => setSelected(plan.documentId)}
+                  onClick={() => handlePlanCheckout(plan)}
                   className={`${card.radius} border p-6 md:p-3 lg:p-6 flex flex-col relative cursor-pointer transition-colors shrink-0 w-[80%] sm:w-[45%] md:w-auto snap-center ${
                     isSelected
                       ? "border-primary"
@@ -354,15 +363,6 @@ export default function PricingSection({
 
                   {/* CTA Button */}
                   <div className="mt-auto">
-                    {checkoutPlan?.subscriptionPlanDocumentId === plan.documentId && (
-                      <RazorpayPayment
-                        profileDocumentId={checkoutPlan.profileDocumentId}
-                        subscriptionPlanDocumentId={checkoutPlan.subscriptionPlanDocumentId}
-                        autoPay
-                        renderButton={false}
-                      />
-                    )}
-
                     <button
                       type="button"
                       className="w-full py-2.5 md:py-1.5 lg:py-2.5 rounded-lg text-sm md:text-[10px] lg:text-sm font-medium transition-colors cursor-pointer"
@@ -395,6 +395,8 @@ export default function PricingSection({
                     >
                       {getButtonText(plan)}
                     </button>
+
+                  
                   </div>
                 </motion.div>
               );
@@ -402,6 +404,149 @@ export default function PricingSection({
           </motion.div>
         )}
       </SiteContainer>
+
+{/* Payment Selection Modal */}
+{isPaymentModalOpen && checkoutPlan && (
+  <div
+    className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+    onClick={() => setIsPaymentModalOpen(false)}
+  >
+    <motion.div
+      initial={{ opacity: 0, scale: 0.9, y: 20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.9 }}
+      transition={{ duration: 0.25 }}
+      onClick={(e) => e.stopPropagation()}
+      className={`relative w-full max-w-md rounded-2xl p-6 shadow-2xl ${
+        dark ? "bg-gray-900 text-white" : "bg-white text-gray-900"
+      }`}
+    >
+      {/* Close Button */}
+      <button
+        type="button"
+        onClick={() => setIsPaymentModalOpen(false)}
+        className="absolute right-4 top-4 text-2xl text-gray-500 hover:text-red-500"
+      >
+        &times;
+      </button>
+
+      {/* Modal Header */}
+      <div className="text-center mb-6">
+        <h2 className="text-xl font-bold">
+          Choose Payment Method
+        </h2>
+
+        <p className="text-sm text-gray-500 mt-2">
+          Select your preferred payment gateway to continue.
+        </p>
+      </div>
+
+      {/* Selected Plan */}
+      <div className="rounded-xl p-4 mb-6 bg-[#9A85FE]/10 border border-[#9A85FE]/30">
+        <p className="text-sm text-gray-500">
+          Selected Subscription
+        </p>
+
+        <div className="flex justify-between items-center mt-2">
+          <span className="font-semibold">
+            {checkoutPlan.planName}
+          </span>
+
+          <span className="text-lg font-bold text-[#9A85FE]">
+            {formatPrice(
+              checkoutPlan.price,
+              checkoutPlan.currency
+            )}
+          </span>
+        </div>
+      </div>
+
+      {/* Payment Methods */}
+      <div className="grid grid-cols-2 gap-4 mb-6">
+
+        {/* Razorpay */}
+        <button
+          type="button"
+          onClick={() => setGatewayTab("razorpay")}
+          className={`rounded-xl border-2 p-4 flex flex-col items-center gap-2 transition-all ${
+            gatewayTab === "razorpay"
+              ? "border-[#9A85FE] bg-[#9A85FE]/10"
+              : "border-gray-200 hover:border-[#9A85FE]"
+          }`}
+        >
+          <span className="text-lg font-bold text-blue-600">
+            Razorpay
+          </span>
+
+          <span className="text-xs text-gray-500">
+            Pay with Razorpay
+          </span>
+
+          {gatewayTab === "razorpay" && (
+            <span className="text-xs font-semibold text-[#9A85FE]">
+              Selected
+            </span>
+          )}
+        </button>
+
+        {/* Stripe */}
+        <button
+          type="button"
+          onClick={() => setGatewayTab("stripe")}
+          className={`rounded-xl border-2 p-4 flex flex-col items-center gap-2 transition-all ${
+            gatewayTab === "stripe"
+              ? "border-[#635BFF] bg-[#635BFF]/10"
+              : "border-gray-200 hover:border-[#635BFF]"
+          }`}
+        >
+          <span className="text-lg font-bold text-[#635BFF]">
+            Stripe
+          </span>
+
+          <span className="text-xs text-gray-500">
+            Pay with Stripe
+          </span>
+
+          {gatewayTab === "stripe" && (
+            <span className="text-xs font-semibold text-[#635BFF]">
+              Selected
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* Payment Action */}
+      {!checkoutPlan.profileDocumentId ? (
+        <p className="text-center text-sm text-red-500">
+          Please log in to continue with payment.
+        </p>
+      ) : gatewayTab === "razorpay" ? (
+        <RazorpayPayment
+          profileDocumentId={checkoutPlan.profileDocumentId}
+          subscriptionPlanDocumentId={
+            checkoutPlan.subscriptionPlanDocumentId
+          }
+          buttonText="Continue with Razorpay"
+          className="w-full py-3 rounded-xl text-sm font-semibold text-white bg-[#9A85FE] hover:bg-[#8870ed]"
+        />
+      ) : (
+        <StripePayment
+          profileDocumentId={checkoutPlan.profileDocumentId}
+          subscriptionPlanDocumentId={
+            checkoutPlan.subscriptionPlanDocumentId
+          }
+          buttonText="Continue with Stripe"
+          className="w-full py-3 rounded-xl text-sm font-semibold text-white bg-[#635BFF] hover:bg-[#5048e5]"
+        />
+      )}
+
+      <p className="text-center text-xs text-gray-500 mt-4">
+        Secure payment processing
+      </p>
+    </motion.div>
+  </div>
+)}
+
     </motion.section>
   );
 }

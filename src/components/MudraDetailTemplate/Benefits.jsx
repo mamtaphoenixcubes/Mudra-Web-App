@@ -134,25 +134,26 @@ export default function Benefits({ mudra }) {
   const IMAGE_BASE_URL =
     process.env.NEXT_PUBLIC_IMAGE_BASE_URL ||
     "http://192.168.1.14:1337";
+console.log(mudra,"mudrasssss");
 
-  const apiBenefits =
-    mudra?.web?.Benefits?.map((benefit, index) => ({
-      title: benefit.Title,
-      description: benefit.Description,
-      bg:
-        benefit.CardBg ||
-        [
-          "bg-[#FEF9C3]",
-          "bg-[#F3E8FF]",
-          "bg-[#BFDDF2]",
-          "bg-[#FCE7F3]",
-          "bg-[#DCFCE7]",
-        ][index % 5],
-      image: benefit.Icon?.url
-        ? `${IMAGE_BASE_URL}${benefit.Icon.url}`
+ const apiBenefits = Array.isArray(mudra?.web?.Benefits)
+  ? mudra.web.Benefits.map((benefit, index) => ({
+      title: benefit?.title || "",
+      description: benefit?.description || "",
+      bg: [
+        "bg-[#FEF9C3]",
+        "bg-[#F3E8FF]",
+        "bg-[#BFDDF2]",
+        "bg-[#FCE7F3]",
+        "bg-[#DCFCE7]",
+      ][index % 5],
+      image: benefit?.icon?.url
+        ? `${IMAGE_BASE_URL}${benefit.icon.url}`
         : IMAGES.Mind,
-      isRemote: !!benefit.Icon?.url,
-    })) || [];
+      isRemote: !!benefit?.icon?.url,
+    }))
+  : [];
+
 
   const benefits =
     apiBenefits.length > 0 ? apiBenefits : staticBenefits;

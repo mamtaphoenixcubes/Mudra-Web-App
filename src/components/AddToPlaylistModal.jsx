@@ -18,7 +18,7 @@ export default function AddToPlaylistModal({
   const [searchQuery, setSearchQuery] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [newPlaylistTitle, setNewPlaylistTitle] = useState("");
-  const [creatingLoading, setCreatingLoading] = useState(false);
+  const [creatingLoading, setCreatingLoading] = useState(false); 
 
   // Local Toast Notification
   const [toast, setToast] = useState(null);

@@ -95,15 +95,12 @@ getAllMudras: async (authId, element = null, params = {}) => {
 
   try {
     
-    // First try fetching using authenticated user ID
-    if (authId) {
-    console.log(`Fetching mudras for authId: ${authId}`);
-
       const response = await api.get(`/webmudras?profileDocumentId=${authId}`, config);
       return response.data;
-    }
+  
   } catch (error) {
     console.warn("Direct fetch failed. Trying alternative Mudra APIs...");
+    throw error;
   }
 },
 
@@ -236,8 +233,6 @@ export const asanaService = {
   };
 
   try {
-    if (authId) {
-      console.log(`Fetching Asanas for authId: ${authId}`);
 
       const response = await api.get(
         `${MOBILE_API_BASE_URL}/asanas?profileDocumentId=${authId}`,
@@ -245,10 +240,7 @@ export const asanaService = {
       );
 
       return response.data;
-    }
-
-    const response = await api.get(`${MOBILE_API_BASE_URL}/asanas`, config);
-    return response.data;
+  
   } catch (error) {
     console.warn("Direct Asana fetch failed. Trying fallback...");
 
@@ -350,8 +342,6 @@ getAllMeditations: async (authId, params = {}) => {
   };
 
   try {
-    if (authId) {
-      console.log(`Fetching Meditations for authId: ${authId}`);
 
       const response = await api.get(
         `/meditations?profileDocumentId=${authId}`,
@@ -359,10 +349,7 @@ getAllMeditations: async (authId, params = {}) => {
       );
 
       return response.data;
-    }
-
-    const response = await api.get("/meditations", config);
-    return response.data;
+  
   } catch (error) {
     console.warn("Direct Meditation fetch failed. Trying fallback...");
 
@@ -512,18 +499,13 @@ export const pranayamService = {
       console.log(`Fetching Pranayams for authId: ${authId}`);
 
   try {
-    if (authId) {
-
       const response = await api.get(
         `${MOBILE_API_BASE_URL}/pranayams?profileDocumentId=${authId}`,
         config
       );
 
       return response.data;
-    }
-
-
-    return response.data;
+  
   } catch (error) {
     console.warn("Direct Pranayama fetch failed. Trying fallback...");
 
@@ -654,19 +636,13 @@ export const yogaNidraService = {
   };
 
   try {
-    if (authId) {
-      console.log(`Fetching Yoga Nidras for authId: ${authId}`);
-
       const response = await api.get(
         `/yoga-nidras?profileDocumentId=${authId}`,
         config
       );
 
       return response.data;
-    }
-
-    const response = await api.get("/yoga-nidras", config);
-    return response.data;
+  
   } catch (error) {
     console.warn("Direct Yoga Nidra fetch failed. Trying fallback...");
 

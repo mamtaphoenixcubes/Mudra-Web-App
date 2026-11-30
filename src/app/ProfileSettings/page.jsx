@@ -289,6 +289,7 @@ function RemindersSection() {
 const PREF_ITEMS = [
   { id: "theme",            icon: "moon",     title: "Theme",               subtitle: "Light",                 type: "nav",    modal: "theme"    },
   { id: "sound",            icon: "sound",    title: "Sound & Music",       subtitle: "Ambient sound on",      type: "nav",    modal: "sound"    },
+  { id: "savedFavorites",   icon: "heart",    title: "Saved / Favorites",   subtitle: "Your bookmarked practices", type: "nav", modal: "savedFavorites" },
   { id: "language",         icon: "globe",    title: "Language",            subtitle: "English",               type: "nav",    modal: "language" },
   { id: "sessionReminders", icon: "clock",    title: "Session Reminders",   subtitle: "Remind before session", type: "toggle", defaultEnabled: true  },
   { id: "autoNext",         icon: "play",     title: "Auto Next Session",   subtitle: "Automatically play next", type: "toggle", defaultEnabled: false },
@@ -379,6 +380,7 @@ function PickerModal({ isOpen, onClose, config, selected, onSelect }) {
 
 const PREF_ICONS = {
   moon:     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>,
+  heart: (<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>),
   sound:    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>,
   globe:    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"/></svg>,
   clock:    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
@@ -388,6 +390,7 @@ const PREF_ICONS = {
 
 function PreferencesSection() {
   const { dark, rawMode, setRawMode, textColor } = useTheme();
+  const router = useRouter();
   const [toggles, setToggles] = useState(() =>
     Object.fromEntries(PREF_ITEMS.filter(i => i.type === "toggle").map(i => [i.id, i.defaultEnabled]))
   );
@@ -408,6 +411,9 @@ function PreferencesSection() {
     if (id === "theme")    setThemeOpen(true);
     if (id === "sound")    setSoundOpen(true);
     if (id === "language") setLangOpen(true);
+     if (id === "savedFavorites") {
+    router.push("/Savedfavourites");
+  }
   };
 
   return (
@@ -492,6 +498,11 @@ function MoreSection({ onLogOut }) {
       icon: <InfoIcon />,
       label: "About Mudras",
     },
+       {
+      id: "faq",
+      icon: <HelpIcon />,
+      label: "FAQ",
+    },
     {
       id: "help",
       icon: <HelpIcon />,
@@ -526,6 +537,14 @@ function MoreSection({ onLogOut }) {
     }
      if (item?.id === "disclaimer") {
       router.push("/DisclaimerPage");
+      return;
+    }
+    if (item?.id === "about") {
+      router.push("/about");
+      return;
+    }
+    if (item?.id === "faq") {
+      router.push("/FAQ");
       return;
     }
 
@@ -741,7 +760,7 @@ function ProfileContent({ onEditProfile, onLogOut }) {
           </div>
         </div>
         <motion.button
-          onClick={onEditProfile}
+          onClick={() => router.push("/Editprofilepage")}
           className="flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-xl transition-all border"
           style={{ color: textColor, borderColor: textColor + "50" }}
           whileHover={{

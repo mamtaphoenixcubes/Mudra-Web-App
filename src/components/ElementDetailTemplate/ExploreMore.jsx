@@ -197,7 +197,9 @@ const filteredExploreLinks = exploreLinks.filter(
     }),
   };
 
-  const headingText = "Explore More";
+  const headingText = type
+  ? `Practices to Balance the ${title} Elements`
+  : `${title} Balancing Practices`;
   const headingChars = headingText.split("");
 
   const containerVariants = {

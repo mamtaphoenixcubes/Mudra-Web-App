@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { IMAGES } from "../../assets/assets";
-import { mudraService } from "../../services/apiService";
 import { spacing, typography } from "../../theme";
 import { useTheme } from "../../context/ThemeContext";
-
+import useAuthStore from "../../store/useAuthStore";
+import { useRouter } from "next/navigation";
 const IMAGE_BASE_URL = process.env.NEXT_PUBLIC_IMAGE_BASE_URL || "http://192.168.1.14:1337";
 
 const FALLBACK_MUDRAS = [
@@ -38,7 +38,7 @@ const FALLBACK_MUDRAS = [
 ];
 
 const getBgForMudraType = (title, index) => {
-  const t = title.toLowerCase();
+  const t = title?.toLowerCase?.() || "";
   if (t.includes("hasta")) return "#FEF9C3";
   if (t.includes("kaya")) return "#F3E8FF";
   if (t.includes("mana")) return "#E0F2FE";
@@ -48,7 +48,7 @@ const getBgForMudraType = (title, index) => {
 };
 
 const getLocalIconForMudraType = (title) => {
-  const t = title.toLowerCase();
+  const t = title?.toLowerCase?.() || "";
   if (t.includes("hasta")) return IMAGES.HastaMudras;
   if (t.includes("kaya")) return IMAGES.KayaMudras;
   if (t.includes("mana")) return IMAGES.ManaMudras;
@@ -56,12 +56,52 @@ const getLocalIconForMudraType = (title) => {
   return IMAGES.HastaMudras;
 };
 
-export default function MudrasExpress() {
+export default function MudrasExpress({ mudraDetails = [] }) {
   const sectionRef = useRef(null);
+ const router = useRouter();
+const { isLoggedIn } = useAuthStore();
+
+const handleCardClick = (id) => {
+  if (!id) return;
+
+  if (!isLoggedIn) {
+    router.push(`/Login?redirectTo=/MudraDetailTemplate?id=${id}`);
+  } else {
+    router.push(`/MudraDetailTemplate?id=${id}`);
+  }
+};
   const isInView = useInView(sectionRef, { once: true, amount: 0.3 });
   const { dark, textColor } = useTheme();
-  const [mudraTypes, setMudraTypes] = useState(FALLBACK_MUDRAS);
-  const [loading, setLoading] = useState(true);
+  const mudraTypes = useMemo(() => {
+    if (!Array.isArray(mudraDetails) || mudraDetails.length === 0) {
+      return FALLBACK_MUDRAS;
+    }
+
+    return mudraDetails.slice(0, 4).map((item, index) => {
+      const title = item.title || item.name || "Mudra";
+      const description =
+        item.description ||
+        item.web?.IntroCardWeb?.Description ||
+        "Explore this mudra and its benefits.";
+
+      const iconPath =
+        item.icon?.url ||
+        item.web?.IntroCardWeb?.IntrocardImage?.url ||
+        item.thumbnail?.url ||
+        item.image?.url ||
+        (Array.isArray(item.image) ? item.image[0]?.url : null);
+
+     return {
+  id: item.documentId || item.id,
+  title,
+  description,
+  cardBg: getBgForMudraType(title, index),
+  iconUrl: iconPath ? `${IMAGE_BASE_URL}${iconPath}` : null,
+  icon: getLocalIconForMudraType(title),
+  isRemote: !!iconPath,
+};
+    });
+  }, [mudraDetails]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -85,44 +125,6 @@ export default function MudrasExpress() {
       }
     }
   };
-
-  useEffect(() => {
-    async function fetchMudraTypes() {
-      try {
-        setLoading(true);
-        const data = await mudraService.getTypeOfMudras();
-        if (data.success && data.data && Array.isArray(data.data.data)) {
-          const mapped = data.data.data.map((item, index) => {
-            const cardBg = getBgForMudraType(item.title, index);
-            const iconUrl = item.icon?.url 
-              ? `${IMAGE_BASE_URL}${item.icon.url}`
-              : null;
-            return {
-              title: item.title,
-              description: item.description,
-              cardBg: cardBg,
-              iconUrl: iconUrl,
-              icon: getLocalIconForMudraType(item.title),
-              isRemote: !!item.icon?.url
-            };
-          });
-          setMudraTypes(mapped);
-        }
-      } catch (err) {
-        console.warn("Error fetching type-of-mudras from API, using fallback data:", err);
-        // Keep using FALLBACK_MUDRAS
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchMudraTypes();
-  }, []);
-
-  // Show loading state or fallback data
-  if (loading) {
-    // You can add a loading spinner here if needed
-    // For now, we'll show the fallback data immediately
-  }
 
   return (
     <motion.section
@@ -168,11 +170,12 @@ export default function MudrasExpress() {
         >
           {mudraTypes.map((item, i) => (
             <motion.div
-              key={i}
-              className="rounded-2xl p-6 flex flex-col items-center text-center shadow-xs hover:shadow-md transition-all"
+              key={item.title || i}
+               onClick={() => handleCardClick(item.id)}
+              className="rounded-2xl p-6 flex flex-col items-center text-center shadow-xs hover:shadow-md transition-all cursor-pointer"
               style={{ 
-                backgroundColor: dark ? item.cardBg : item.cardBg,
-                border: dark ? "1px solid #none" : "none"
+                backgroundColor: item.cardBg,
+                border: dark ? "1px solid transparent" : "none"
               }}
               variants={itemVariants}
               whileHover={{
@@ -192,7 +195,7 @@ export default function MudrasExpress() {
                 }}
               >
                 {item.isRemote && item.iconUrl ? (
-                  <img
+                  <Image
                     src={item.iconUrl}
                     alt={item.title}
                     width={28}

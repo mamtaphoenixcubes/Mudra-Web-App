@@ -128,6 +128,13 @@ export default function Footer() {
                 <Send size={15} />
               </button>
             </form>
+            <Link
+              href="/NewsletterSubscribe"
+              className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-white/70"
+            >
+              Explore Our Newsletter
+              <span aria-hidden="true">→</span>
+            </Link>
             <div className="flex items-center gap-3">
               {[
                 { icon: FaFacebook, label: "Facebook" },
