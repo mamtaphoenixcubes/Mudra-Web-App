@@ -11,7 +11,7 @@ const categories = [
     bg: "#FFF0E9",
     iconBg: "#FFE0CD",
     color: "#FF873F",
-    link: "/mudras",
+    link: "/MudraLibrary",
   },
   {
     title: "Yoga Nidra",
@@ -20,7 +20,7 @@ const categories = [
     bg: "#F2EBFF",
     iconBg: "#E3D5FF",
     color: "#9565F5",
-    link: "/yoga-nidra",
+    link: "/YogaNidraLibrary",
   },
   {
     title: "Pranayam",
@@ -29,7 +29,7 @@ const categories = [
     bg: "#EAF9E8",
     iconBg: "#D5F4D0",
     color: "#36C94A",
-    link: "/pranayam",
+    link: "/Pranayam",
   },
   {
     title: "Asanas",
@@ -47,7 +47,7 @@ const categories = [
     bg: "#F7EAFF",
     iconBg: "#EAD5FF",
     color: "#A56BF3",
-    link: "/meditation",
+    link: "/Meditation",
   },
 ];
 

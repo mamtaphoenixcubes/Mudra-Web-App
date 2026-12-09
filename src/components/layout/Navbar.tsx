@@ -131,9 +131,7 @@ const useAuth = () => {
   }, []);
 
   const logout = () => {
-    localStorage.removeItem("isLoggedIn");
-    localStorage.removeItem("user");
-    localStorage.removeItem("userPreferences");
+    useAuthStore.getState().logout();
     setIsLoggedIn(false);
     setUser(null);
   };

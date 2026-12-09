@@ -1,33 +1,20 @@
 "use client";
 
 import { Check, ChevronRight } from "lucide-react";
-import { useState, useRef } from "react";
+import { useMemo, useRef } from "react";
 import Image from "next/image";
 import { motion, useInView } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { spacing, typography } from "../../theme";
+import { spacing } from "../../theme";
 import { useTheme } from "../../context/ThemeContext";
 import { IMAGES } from "../../assets/assets";
 
-// ─── Config ─────────────────────────────────────────────────────────────────
-const WEEK_DAYS = [
-  { id: "mon", letter: "M", completed: true },
-  { id: "tue", letter: "T", completed: true },
-  { id: "wed", letter: "W", completed: true },
-  { id: "thu", letter: "T", completed: true },
-  { id: "fri", letter: "F", completed: true },
-  { id: "sat", letter: "S", completed: false },
-  { id: "sun", letter: "S", completed: false },
-];
-
 // ─── Day Circle ─────────────────────────────────────────────────────────────
-function DayCircle({ day, dark, textColor, onToggle, isInView }) {
+function DayCircle({ day, dark, textColor, isInView }) {
   return (
     <motion.div 
-      className="flex flex-col items-center gap-1.5 cursor-pointer"
+      className="flex flex-col items-center gap-1.5"
       whileHover={{ scale: 1.1 }}
-      whileTap={{ scale: 0.9 }}
-      onClick={() => onToggle(day.id)}
     >
       <span className="text-xs font-medium" style={{ color: textColor }}>
         {day.letter}
@@ -35,12 +22,12 @@ function DayCircle({ day, dark, textColor, onToggle, isInView }) {
       <motion.span
         className="w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all duration-300"
         style={{
-          borderColor: dark ? "#4b5563" : "#374151",
+          borderColor: day.isToday ? "#9A85FE" : dark ? "#4b5563" : "#374151",
           backgroundColor: day.completed ? "#9A85FE" : "transparent",
           boxShadow: day.completed ? "0 0 20px rgba(154, 133, 254, 0.3)" : "none",
         }}
       >
-        {day.completed && (
+        {day.completed ? (
           <motion.div
             initial={{ scale: 0, rotate: -90 }}
             animate={isInView ? { scale: 1, rotate: 0 } : { scale: 0, rotate: -90 }}
@@ -48,6 +35,10 @@ function DayCircle({ day, dark, textColor, onToggle, isInView }) {
           >
             <Check size={15} strokeWidth={2.5} style={{ color: "#ffffff" }} />
           </motion.div>
+        ) : (
+          <span className="text-[10px] font-medium" style={{ color: textColor }}>
+            {day.dateNumber}
+          </span>
         )}
       </motion.span>
     </motion.div>
@@ -55,44 +46,60 @@ function DayCircle({ day, dark, textColor, onToggle, isInView }) {
 }
 
 // ─── Consistency ────────────────────────────────────────────────────────────
-export default function Consistency() {
+export default function Consistency({ consistent }) {
   const { dark, textColor } = useTheme();
-  const [weekDays, setWeekDays] = useState(WEEK_DAYS);
   const router = useRouter();
-  
-  // Create ref for the component
+
   const consistencyRef = useRef(null);
   const cardRef = useRef(null);
-  
-  // Check if sections are in view
+
   const consistencyInView = useInView(consistencyRef, { once: true, margin: "-50px" });
   const cardInView = useInView(cardRef, { once: true, margin: "-50px" });
 
-  // Calculate streak count from completed days
-  const streakCount = weekDays.filter(day => day.completed).length;
-  
-  // Check if all days are completed
-  const allCompleted = weekDays.every(day => day.completed === true);
+  const streakCount = Number(consistent?.currentStreak ?? 0);
+  const calendarData = consistent?.calendar || {};
+  const calendarEntries = useMemo(
+    () => (Array.isArray(calendarData.calendar) ? calendarData.calendar : []),
+    [calendarData.calendar]
+  );
+  const today = calendarData.today || new Date().toISOString().split("T")[0];
 
-  // Toggle day completion
-  const handleToggleDay = (dayId) => {
-    setWeekDays(prevDays =>
-      prevDays.map(day =>
-        day.id === dayId ? { ...day, completed: !day.completed } : day
-      )
+  const weekDays = useMemo(() => {
+    const todayDate = new Date(`${today}T00:00:00`);
+    const dayOfWeek = todayDate.getDay();
+    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const monday = new Date(todayDate);
+    monday.setDate(todayDate.getDate() + mondayOffset);
+
+    const entriesByDate = new Map(
+      calendarEntries.map((entry) => [entry.date, entry])
     );
-  };
 
-  // Toggle all days to completed or missed
-  const toggleAllDays = (completed) => {
-    setWeekDays(prevDays =>
-      prevDays.map(day => ({ ...day, completed }))
-    );
-  };
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(monday);
+      date.setDate(monday.getDate() + index);
+      const dateString = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      const entry = entriesByDate.get(dateString);
 
-  // Handle navigation to DailyStreak
+      return {
+        id: dateString,
+        letter: date.toLocaleDateString("en-US", { weekday: "narrow" }),
+        dateNumber: date.getDate(),
+        date: dateString,
+        completed: Boolean(entry?.completed),
+        isToday: dateString === today,
+        sessions: entry?.sessions || [],
+      };
+    });
+  }, [today, calendarEntries]);
+
+  const monthLabel = useMemo(() => {
+    const todayDate = new Date(`${today}T00:00:00`);
+    return todayDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  }, [today]);
+
   const handleViewCalendar = () => {
-    router.push('/DailyStreak');
+    router.push("/DailyStreak");
   };
 
   return (
@@ -115,7 +122,7 @@ export default function Consistency() {
         >
           2. Consistency
         </motion.h3>
-        <motion.button
+        {/* <motion.button
           initial={{ opacity: 0, x: 20 }}
           animate={consistencyInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }}
           transition={{ duration: 0.4, delay: 0.1 }}
@@ -127,7 +134,7 @@ export default function Consistency() {
         >
           View Calendar
           <ChevronRight size={13} className="inline-block ml-0.5 -mt-0.5" />
-        </motion.button>
+        </motion.button> */}
       </div>
 
       {/* Card */}
@@ -220,9 +227,14 @@ export default function Consistency() {
           animate={cardInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }}
           transition={{ delay: 0.2, duration: 0.4 }}
         >
-          <p className="text-[13px] sm:text-[14px] font-semibold text-center sm:text-left mb-3" style={{ color: textColor }}>
-            Your Practice This Week
-          </p>
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-[13px] sm:text-[14px] font-semibold text-center sm:text-left" style={{ color: textColor }}>
+              Your Practice This Week
+            </p>
+            <p className="text-[11px] sm:text-[12px] font-medium" style={{ color: dark ? "#9ca3af" : "#6b7280" }}>
+              {monthLabel}
+            </p>
+          </div>
 
           <div className="flex items-center justify-between gap-1 sm:gap-2 max-w-xs mx-auto sm:mx-0">
             {weekDays.map((day, index) => (
@@ -236,67 +248,32 @@ export default function Consistency() {
                   day={day} 
                   dark={dark} 
                   textColor={textColor}
-                  onToggle={handleToggleDay}
                   isInView={cardInView}
                 />
               </motion.div>
             ))}
           </div>
 
-          {/* Legend - Clickable */}
+          {/* API Status Legend */}
           <div className="flex items-center justify-center sm:justify-start gap-6 mt-3">
-            <motion.div 
-              className="flex items-center gap-1.5 cursor-pointer"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => toggleAllDays(true)}
-              initial={{ opacity: 0 }}
-              animate={cardInView ? { opacity: 1 } : { opacity: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              <span
-                className="w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center"
-                style={{ 
-                  borderColor: "#9A85FE",
-                  backgroundColor: allCompleted ? "#9A85FE" : "transparent",
-                  transition: "background-color 0.3s ease"
-                }}
-              >
-                {allCompleted && (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={cardInView ? { scale: 1 } : { scale: 0 }}
-                    transition={{ duration: 0.3, type: "spring", stiffness: 200 }}
-                  >
-                    <Check size={10} strokeWidth={3} style={{ color: "#ffffff", fontWeight: "bold" }} />
-                  </motion.div>
-                )}
+            <div className="flex items-center gap-1.5">
+              <span className="w-3.5 h-3.5 rounded-full bg-[#9A85FE] flex items-center justify-center">
+                <Check size={10} strokeWidth={3} style={{ color: "#ffffff" }} />
               </span>
               <span className="text-[11px] sm:text-[12px]" style={{ color: dark ? "#9ca3af" : "#6b7280" }}>
-                Complete All
+                Completed
               </span>
-            </motion.div>
-            
-            <motion.div 
-              className="flex items-center gap-1.5 cursor-pointer"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => toggleAllDays(false)}
-              initial={{ opacity: 0 }}
-              animate={cardInView ? { opacity: 1 } : { opacity: 0 }}
-              transition={{ delay: 0.35 }}
-            >
+            </div>
+
+            <div className="flex items-center gap-1.5">
               <span
                 className="w-3.5 h-3.5 rounded-full border-2"
-                style={{ 
-                  borderColor: dark ? "#4b5563" : "#374151",
-                  backgroundColor: "transparent"
-                }}
+                style={{ borderColor: dark ? "#4b5563" : "#374151" }}
               />
               <span className="text-[11px] sm:text-[12px]" style={{ color: dark ? "#9ca3af" : "#6b7280" }}>
-                Reset All
+                Missed / Upcoming
               </span>
-            </motion.div>
+            </div>
           </div>
         </motion.div>
       </motion.div>

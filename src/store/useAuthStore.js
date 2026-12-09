@@ -146,6 +146,7 @@ export const useAuthStore = create((set) => ({
     localStorage.removeItem("token");
     localStorage.removeItem("refreshToken");
     localStorage.removeItem("firebaseToken");
+    localStorage.removeItem("userPreferences");
 
     /**
      * Clear sessionStorage

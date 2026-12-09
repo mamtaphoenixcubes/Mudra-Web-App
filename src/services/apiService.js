@@ -915,7 +915,7 @@ export const progressInsightService = {
   },
 
   // 4. Get progress summary (weekly / monthly / yearly)
-  getSummary: async (profileDocumentId, type = "monthly") => {
+  getSummary: async (profileDocumentId, type = "weekly") => {
     const response = await api.get(
       `${MOBILE_API_BASE_URL}/progress-insight/summary`,
       {
@@ -1011,7 +1011,16 @@ export const subscriptionService = {
   },
 };
 
+export const profileService = {
+  // Get user's liked and saved library
+  getLikedSavedLibrary: async (profileDocumentId) => {
+    const response = await api.get(
+      `/profile/${profileDocumentId}/liked-saved-library`
+    );
 
+    return response.data;
+  },
+};
 
 
 export default api;

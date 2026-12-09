@@ -1,47 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 
 import { IMAGES } from "../../assets/assets";
+import { elementsService } from "../../services/apiService";
 
-const elements = [
-    {
-        name: "Earth",
-        percentage: "42%",
-        icon: IMAGES.EarthIcon,
-        color: "#4BCB67",
-        bg: "#DDF8E2",
-    },
-    {
-        name: "Water",
-        percentage: "20%",
-        icon: IMAGES.WaterIcon,
-        color: "#319BFA",
-        bg: "#DCEEFF",
-    },
-    {
-        name: "Fire",
-        percentage: "15%",
-        icon: IMAGES.FireIcon,
-        color: "#FF963E",
-        bg: "#FFF0E3",
-    },
-    {
-        name: "Air",
-        percentage: "13%",
-        icon: IMAGES.AirIcon,
-        color: "#A47AF5",
-        bg: "#F0E6FF",
-    },
-    {
-        name: "Space",
-        percentage: "10%",
-        icon: IMAGES.SpaceIcon,
-        color: "#A64BEA",
-        bg: "#F2E3FF",
-    },
-];
+const ELEMENT_STYLES = {
+    earth: { icon: IMAGES.EarthIcon, bg: "#DDF8E2" },
+    water: { icon: IMAGES.WaterIcon, bg: "#DCEEFF" },
+    fire: { icon: IMAGES.FireIcon, bg: "#FFF0E3" },
+    air: { icon: IMAGES.AirIcon, bg: "#F0E6FF" },
+    space: { icon: IMAGES.SpaceIcon, bg: "#F2E3FF" },
+};
+
+const getAssetUrl = (url) => {
+    if (!url) return null;
+    if (url.startsWith("http://") || url.startsWith("https://")) return url;
+
+    const imageBaseUrl = process.env.NEXT_PUBLIC_IMAGE_BASE_URL;
+    if (!imageBaseUrl) return url;
+
+    return `${imageBaseUrl.replace(/\/$/, "")}/${url.replace(/^\//, "")}`;
+};
 
 const faqs = [
     {
@@ -63,6 +44,28 @@ const faqs = [
 
 export default function DashboardOverview() {
     const [activeFaq, setActiveFaq] = useState(null);
+    const [elements, setElements] = useState([]);
+    const [elementsLoading, setElementsLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const response = await elementsService.getElements();
+                const data = Array.isArray(response)
+                    ? response
+                    : response?.data?.data || response?.data || [];
+
+                setElements(data.filter((item) => item.IsActive));
+            } catch (error) {
+                console.error("Error fetching elements data:", error);
+                setElements([]);
+            } finally {
+                setElementsLoading(false);
+            }
+        };
+
+        fetchData();
+    }, []);
 
     return (
         <section className="w-full px-3 py-3 md:px-5">
@@ -70,16 +73,8 @@ export default function DashboardOverview() {
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[1.35fr_1.5fr_0.58fr_0.75fr] gap-3 items-stretch">
 
                 {/* ELEMENT BALANCE */}
-                <div
-                    className="
-                        relative isolate min-w-0 overflow-hidden
-                        h-full
-                        rounded-[22px]
-                        border border-[#E9E0FF]
-                        p-4
-                        shadow-[0_4px_12px_rgba(112,80,180,0.10)]
-                    "
-                >
+              <div
+                    className="relative isolate min-w-0 overflow-hidden h-full rounded-[22px] border border-[#E9E0FF] p-3 shadow-[0_4px_12px_rgba(112,80,180,0.10)] flex flex-col">
                     {/* Background Image */}
                     <Image
                         src={IMAGES.Background}
@@ -109,33 +104,61 @@ export default function DashboardOverview() {
 
                     {/* Elements */}
                     <div className="relative z-10 grid grid-cols-5 gap-1">
-                        {elements.map((item) => (
-                            <div
-                                key={item.name}
-                                className="flex flex-col items-center text-center min-w-0"
-                            >
-                                <div
-                                    className="w-11 h-11 rounded-full flex items-center justify-center mb-1.5"
-                                    style={{ backgroundColor: item.bg }}
-                                >
-                                    <Image
-                                        src={item.icon}
-                                        alt={`${item.name} element`}
-                                        width={26}
-                                        height={26}
-                                        className="object-contain"
-                                    />
+                        {elementsLoading ? (
+                            Array.from({ length: 5 }).map((_, index) => (
+                                <div key={index} className="flex flex-col items-center animate-pulse">
+                                    <div className="w-11 h-11 rounded-full bg-[#E8E4F2] mb-1.5" />
+                                    <div className="h-3 w-10 rounded bg-[#E8E4F2]" />
                                 </div>
+                            ))
+                        ) : elements.length > 0 ? (
+                            elements.map((item) => {
+                                const code = String(item.Code || item.Name || "").toLowerCase();
+                                const style = ELEMENT_STYLES[code] || {
+                                    icon: IMAGES.Energy,
+                                    bg: "#F0E6FF",
+                                };
+                                const apiImage = getAssetUrl(item.Image?.url);
 
-                                <p className="text-[12px] font-semibold text-[#25156F]">
-                                    {item.name}
-                                </p>
+                                return (
+                                    <div
+                                        key={item.documentId || item.id}
+                                        className="flex flex-col items-center text-center min-w-0"
+                                    >
+                                        <div
+                                            className="w-11 h-11 rounded-full flex items-center justify-center mb-1.5 overflow-hidden"
+                                            style={{ backgroundColor: style.bg }}
+                                        >
+                                            {apiImage ? (
+                                                <Image
+                                                    src={apiImage}
+                                                    alt={`${item.Name} element`}
+                                                    width={26}
+                                                    height={26}
+                                                    className="object-contain"
+                                                />
+                                            ) : (
+                                                <Image
+                                                    src={style.icon}
+                                                    alt={`${item.Name} element`}
+                                                    width={26}
+                                                    height={26}
+                                                    className="object-contain"
+                                                />
+                                            )}
+                                        </div>
 
-                                <p className="text-[12px] font-bold text-[#25156F]">
-                                    {item.percentage}
-                                </p>
-                            </div>
-                        ))}
+                                        <p className="text-[12px] font-semibold text-[#25156F]">
+                                            {item.Name}
+                                        </p>
+                                    </div>
+                                );
+                            })
+                        ) : (
+                            <p className="col-span-5 text-center text-[12px] text-[#25156F]">
+                                No elements available
+                            </p>
+                        )}
                     </div>
                 </div>
 
@@ -271,15 +294,7 @@ export default function DashboardOverview() {
 
                 {/* RECOMMENDED FOR YOU */}
                 <div
-                    className="
-                        relative isolate min-w-0 overflow-hidden
-                        h-full
-                        rounded-[22px]
-                        border border-[#E9E0FF]
-                        p-3
-                        shadow-[0_4px_12px_rgba(112,80,180,0.10)]
-                        flex flex-col
-                    "
+                    className="relative isolate min-w-0 overflow-hidden h-full rounded-[22px] border border-[#E9E0FF] p-3 shadow-[0_4px_12px_rgba(112,80,180,0.10)] flex flex-col"
                 >
                     {/* Background Image */}
                     <Image

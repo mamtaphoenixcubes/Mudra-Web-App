@@ -23,64 +23,54 @@ import {
 } from "@mui/material";
 
 // Practice categories
-const distribution = [
-  { name: "Mudras", value: 28, color: "#A56BF3" },
-  { name: "Yoga Nidra", value: 19, color: "#D6B6FF" },
-  { name: "Pranayam", value: 16, color: "#8DE28B" },
-  { name: "Asanas", value: 21, color: "#FFB347" },
-  { name: "Meditation", value: 16, color: "#F078D7" },
-];
+const distributionColors = {
+  mudra: "#A56BF3",
+  nidra: "#D6B6FF",
+  pranayam: "#8DE28B",
+  asana: "#FFB347",
+  meditation: "#F078D7",
+};
 
-// Practice cards
-const practices = [
-  {
-    title: "Vayu Mudra",
-    category: "Mudra",
-    duration: "5 min",
-    progress: 60,
-    image: IMAGES.gyanMudra,
-  },
-  {
-    title: "Deep Sleep Nidra",
-    category: "Yoga Nidra",
-    duration: "20 min",
-    progress: 40,
-    image: IMAGES.HonorenergyImage,
-  },
-  {
-    title: "Nadi Shodhana",
-    category: "Pranayama",
-    duration: "7 min",
-    progress: 75,
-    image: IMAGES.YogaNidraHero,
-  },
-  {
-    title: "Surya Namaskar",
-    category: "Asanas",
-    duration: "12 min",
-    progress: 50,
-    image: IMAGES.journeySunset,
-  },
-  {
-    title: "Dhyana Focus",
-    category: "Meditation",
-    duration: "15 min",
-    progress: 30,
-    image: IMAGES.mindful,
-  },
-  {
-    title: "Bhramari Breath",
-    category: "Pranayama",
-    duration: "8 min",
-    progress: 85,
-    image: IMAGES.YogaNidraHero,
-  },
-];
-
-const ProgressDashboard = () => {
+const ProgressDashboard = ({
+  distributionData,
+  summaryData,
+  summaryLoading = false,
+  onRangeChange,
+  userGoal,
+}) => {
   const [period, setPeriod] = useState("This Week");
   const [favorites, setFavorites] = useState([]);
-  const [progress] = useState(72);
+
+  const goal =
+    userGoal?.data?.data ||
+    userGoal?.data ||
+    userGoal ||
+    {};
+
+  const goalValue = Number(goal.GoalValue ?? 0);
+  const goalProgress = Number(goal.CurrentProgress ?? 0);
+  const progress = goalValue > 0
+    ? Math.min(100, Math.round((goalProgress / goalValue) * 100))
+    : 0;
+
+  const summary =
+    summaryData?.data?.data ||
+    summaryData?.data ||
+    summaryData ||
+    {};
+
+  const completedSessions = Number(summary.totalCompletedSessions ?? 0);
+  const currentStreak = Number(summary.currentStreak ?? 0);
+  const practiceSeconds = Number(summary.totalPracticeSeconds ?? 0);
+  const practiceMinutes = Number(summary.totalPracticeMinutes ?? 0);
+
+  const formattedDuration = summary.formatted || (
+    practiceSeconds >= 3600
+      ? `${Math.floor(practiceSeconds / 3600)}h ${Math.floor((practiceSeconds % 3600) / 60)}m`
+      : practiceSeconds > 0
+        ? `${Math.ceil(practiceSeconds / 60)}m`
+        : `${practiceMinutes}m`
+  );
 
   const toggleFavorite = (title) => {
     setFavorites((prev) =>
@@ -90,13 +80,53 @@ const ProgressDashboard = () => {
     );
   };
 
+  const distribution = [
+    { key: "mudra", name: "Mudras" },
+    { key: "nidra", name: "Yoga Nidra" },
+    { key: "pranayam", name: "Pranayam" },
+    { key: "asana", name: "Asanas" },
+    { key: "meditation", name: "Meditation" },
+  ].map((item) => ({
+    ...item,
+    sessions: distributionData?.[item.key]?.sessions || 0,
+    duration: distributionData?.[item.key]?.duration || 0,
+    color: distributionColors[item.key],
+  }));
+
+  const totalSessions = distribution.reduce(
+    (total, item) => total + item.sessions,
+    0
+  );
+
+  const distributionWithPercentage = distribution.map((item) => ({
+    ...item,
+    value:
+      totalSessions > 0
+        ? Math.round((item.sessions / totalSessions) * 100)
+        : 0,
+  }));
   const donutGradient = `conic-gradient(
-    #A56BF3 0% 28%,
-    #D6B6FF 28% 47%,
-    #8DE28B 47% 63%,
-    #FFB347 63% 84%,
-    #F078D7 84% 100%
+    ${distributionWithPercentage
+      .reduce(
+        (acc, item) => {
+          const start = acc.current;
+          const end = start + item.value;
+
+          acc.gradients.push(`${item.color} ${start}% ${end}%`);
+          acc.current = end;
+
+          return acc;
+        },
+        { current: 0, gradients: [] }
+      )
+      .gradients.join(", ")}
   )`;
+
+  const handlePeriodChange = (event) => {
+    const selectedRange = event.target.value;
+    setPeriod(selectedRange);
+    onRangeChange?.(selectedRange);
+  };
 
   return (
     <section className="w-full px-3 sm:px-4 py-3 space-y-4">
@@ -139,7 +169,7 @@ const ProgressDashboard = () => {
               <FormControl size="small">
                 <Select
                   value={period}
-                  onChange={(e) => setPeriod(e.target.value)}
+                  onChange={handlePeriodChange}
                   IconComponent={ChevronDown}
                   sx={{
                     height: 36,
@@ -186,8 +216,6 @@ const ProgressDashboard = () => {
                   {[
                     "This Week",
                     "This Month",
-                    "Last 30 Days",
-                    "This Year",
                   ].map((option) => (
                     <MenuItem
                       key={option}
@@ -271,7 +299,7 @@ const ProgressDashboard = () => {
 
                   <div>
                     <h3 className="text-xl font-extrabold text-[#241273]">
-                      9
+                      {completedSessions}
                     </h3>
                     <p className="text-xs text-[#44347C]">
                       Sessions
@@ -288,7 +316,7 @@ const ProgressDashboard = () => {
 
                   <div>
                     <h3 className="text-xl font-extrabold text-[#241273]">
-                      1h 24m
+                      {formattedDuration}
                     </h3>
                     <p className="text-xs text-[#44347C]">
                       Total Duration
@@ -309,7 +337,7 @@ const ProgressDashboard = () => {
 
                   <div>
                     <h3 className="text-xl font-extrabold text-[#241273]">
-                      5 Days
+                      {currentStreak} Days
                     </h3>
                     <p className="text-xs text-[#44347C]">
                       Current Streak
@@ -352,7 +380,7 @@ const ProgressDashboard = () => {
             >
               <div className="w-[82%] h-[82%] bg-white rounded-full flex flex-col items-center justify-center">
                 <h3 className="text-3xl font-extrabold text-[#241273]">
-                  32
+                  {totalSessions}
                 </h3>
 
                 <p className="text-[11px] text-[#39217C]">
@@ -364,7 +392,7 @@ const ProgressDashboard = () => {
             {/* LEGEND */}
 
             <div className="flex flex-col gap-2.5 min-w-[145px] flex-1 max-w-[190px]">
-              {distribution.map((item) => (
+              {distributionWithPercentage.map((item) => (
                 <div
                   key={item.name}
                   className="flex items-center justify-between gap-3"
@@ -381,7 +409,7 @@ const ProgressDashboard = () => {
                   </div>
 
                   <span className="text-xs sm:text-sm font-bold text-[#241273]">
-                    {item.value}%
+                   {item.sessions} sessions ({item.value}%)
                   </span>
                 </div>
               ))}
@@ -391,122 +419,7 @@ const ProgressDashboard = () => {
         </div>
       </div>
 
-      {/* CONTINUE PRACTICING */}
-
-      <div className="w-full">
-
-        {/* HEADER */}
-
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="text-[#21116B] text-lg sm:text-xl font-extrabold">
-            Continue Practicing
-          </h2>
-
-          <button className="flex items-center gap-1 text-[#45218F] text-xs sm:text-sm font-bold hover:text-[#A56BF3] transition-colors">
-            View All
-            <ChevronRight size={17} />
-          </button>
-        </div>
-
-        {/* PRACTICE CARDS GRID */}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-
-          {practices.map((item) => (
-            <div
-              key={item.title}
-              className="group overflow-hidden rounded-[18px] border border-[#E6D9FF] bg-gradient-to-b from-white to-[#F8F2FF] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col"
-            >
-
-              {/* IMAGE AREA */}
-
-              <div className="relative w-full h-[140px] overflow-hidden bg-[#EDE3FF]">
-
-                <Image
-                  src={item.image}
-                  alt={item.title}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 16vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-
-                {/* IMAGE OVERLAY */}
-
-                <div className="absolute inset-0 bg-black/10" />
-
-                {/* PLAY BUTTON */}
-
-                <button
-                  aria-label={`Play ${item.title}`}
-                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-md hover:scale-110 transition-transform"
-                >
-                  <Play
-                    size={17}
-                    fill="#6336C7"
-                    className="text-[#6336C7] ml-0.5"
-                  />
-                </button>
-
-                {/* FAVORITE BUTTON */}
-
-                <button
-                  aria-label={`Favorite ${item.title}`}
-                  onClick={() => toggleFavorite(item.title)}
-                  className="absolute top-2 right-3 text-white hover:scale-110 transition-transform"
-                >
-                  <Heart
-                    size={23}
-                    fill={
-                      favorites.includes(item.title)
-                        ? "#F078D7"
-                        : "transparent"
-                    }
-                    className={
-                      favorites.includes(item.title)
-                        ? "text-[#F078D7]"
-                        : "text-white"
-                    }
-                  />
-                </button>
-              </div>
-
-              {/* CARD CONTENT */}
-
-              <div className="px-3 py-2 flex-1 flex flex-col justify-between">
-
-                <div>
-                  <h3 className="text-[#241273] font-bold text-xs sm:text-sm truncate">
-                    {item.title}
-                  </h3>
-
-                  <p className="text-[#766A94] text-[10px] mt-0.5 truncate">
-                    {item.category}
-                    <span className="mx-1">•</span>
-                    {item.duration}
-                  </p>
-                </div>
-
-                {/* PROGRESS BAR */}
-
-                <div className="flex items-center gap-2 mt-2">
-                  <div className="flex-1 h-[6px] rounded-full bg-[#E7DBFF] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#A56BF3] to-[#8651E8] transition-all"
-                      style={{ width: `${item.progress}%` }}
-                    />
-                  </div>
-
-                  <span className="text-[#241273] text-xs font-bold min-w-[32px] text-right">
-                    {item.progress}%
-                  </span>
-                </div>
-
-              </div>
-            </div>
-          ))}
-
-        </div>
-      </div>
+  
     </section>
   );
 };

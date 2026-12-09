@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useRef, useMemo } from "react";
-import { Sparkles, ChevronDown } from "lucide-react";
+import { Sparkles, ChevronDown, X } from "lucide-react";
 import Image from "next/image";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { spacing, typography } from "../../theme";
 import { useTheme } from "../../context/ThemeContext";
 import { IMAGES } from "../../assets/assets";
+import { progressInsightService } from "../../services/apiService";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 const TIME_RANGES = ["This Week", "This Month", "This Year", "All Time"];
@@ -38,8 +39,8 @@ const buildAnalyticsStats = (analysis = {}, timeRange = "This Week") => {
 
     const avgSessionSeconds = Number(averageSessionDuration.seconds ?? 0);
     const comparisonPercentage = Number(weeklyComparison.percentage ?? 0);
-    const goalCurrent = Number(goalCompletion.current ?? 0);
-    const goalTarget = Number(goalCompletion.target ?? 0);
+    const goalCurrent = Number(goalCompletion.current ?? 0) / 60;
+    const goalTarget = Number(goalCompletion.target ?? 0) / 60;
     const isPositiveTrend = (weeklyComparison.trend ?? "UP") === "UP";
 
     return [
@@ -60,7 +61,7 @@ const buildAnalyticsStats = (analysis = {}, timeRange = "This Week") => {
         {
             id: "goals",
             icon: "target",
-            value: goalTarget > 0 ? `${goalCurrent} / ${goalTarget}` : "0 / 0",
+            value: goalTarget > 0 ? `${goalCurrent}m / ${goalTarget}m` : "0 min/ 0 min",
             label: "Goals Completed",
             imageIcon: IMAGES.ImproveFocus,
         },
@@ -246,10 +247,180 @@ function TimeRangeDropdown({ range, setRange, dark, textColor }) {
     );
 }
 
+// ─── Set Goal Modal ─────────────────────────────────────────────────────────
+function SetGoalModal({ open, onClose, profileDocumentId, dark, textColor, onGoalUpdated }) {
+    const [selectedType, setSelectedType] = useState("sessions");
+    const [goalValue, setGoalValue] = useState("");
+    const [resetType, setResetType] = useState("WEEKLY");
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState("");
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+
+        const parsed = Number(goalValue);
+        if (!profileDocumentId) {
+            setError("Your profile could not be identified. Please log in again.");
+            return;
+        }
+        if (!Number.isFinite(parsed) || parsed <= 0) {
+            setError("Please enter a valid goal value greater than zero.");
+            return;
+        }
+
+        setSubmitting(true);
+        setError("");
+
+        try {
+            await progressInsightService.createUserGoal({
+                profileDocumentId,
+                goalType: selectedType === "sessions" ? "SESSION_COUNT" : "DURATION",
+                goalValue: selectedType === "minutes" ? parsed * 60 : parsed,
+                resetType,
+            });
+            setGoalValue("");
+            if (onGoalUpdated) await onGoalUpdated();
+            onClose();
+        } catch (err) {
+            setError(err.response?.data?.message || err.message || "Unable to set your goal.");
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    return (
+        <AnimatePresence>
+            {open && (
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="fixed inset-0 z-[100] flex items-center justify-center px-4"
+                    style={{ backgroundColor: "rgba(0,0,0,0.55)" }}
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) onClose();
+                    }}
+                >
+                    <motion.form
+                        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                        transition={{ duration: 0.25 }}
+                        onSubmit={handleSubmit}
+                        className="w-full max-w-md rounded-[20px] border p-5 sm:p-6 shadow-2xl"
+                        style={{
+                            backgroundColor: dark ? "#272626" : "#ffffff",
+                            borderColor: dark ? "#374151" : "#E9E3D6",
+                        }}
+                    >
+                        <div className="flex items-center justify-between mb-5">
+                            <h3 className="text-lg font-semibold" style={{ color: textColor }}>
+                                Set New Goal
+                            </h3>
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="w-8 h-8 rounded-full flex items-center justify-center"
+                                style={{ backgroundColor: dark ? "#374151" : "#F3F1EC" }}
+                                aria-label="Close goal modal"
+                            >
+                                <X size={18} style={{ color: textColor }} />
+                            </button>
+                        </div>
+
+                        <label className="block text-[13px] font-medium mb-2" style={{ color: textColor }}>
+                            Goal type
+                        </label>
+                        <div className="grid grid-cols-2 gap-3 mb-4">
+                            {[
+                                ["sessions", "Session count"],
+                                ["minutes", "Duration (minutes)"],
+                            ].map(([value, label]) => (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    onClick={() => {
+                                        setSelectedType(value);
+                                        setGoalValue("");
+                                        setError("");
+                                    }}
+                                    className="rounded-xl border px-3 py-3 text-[13px] font-medium"
+                                    style={{
+                                        color: selectedType === value ? "#6b5bb0" : textColor,
+                                        borderColor: selectedType === value ? "#9A85FE" : (dark ? "#374151" : "#E9E3D6"),
+                                        backgroundColor: selectedType === value
+                                            ? (dark ? "rgba(154,133,254,0.15)" : "#E3DDFF")
+                                            : "transparent",
+                                    }}
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+
+                        <label className="block text-[13px] font-medium mb-2" style={{ color: textColor }}>
+                            {selectedType === "sessions" ? "Number of sessions" : "Duration in minutes"}
+                        </label>
+                        <input
+                            type="number"
+                            min="1"
+                            step={selectedType === "sessions" ? "1" : "1"}
+                            value={goalValue}
+                            onChange={(event) => setGoalValue(event.target.value)}
+                            placeholder={selectedType === "sessions" ? "Example: 10" : "Example: 30"}
+                            className="w-full rounded-xl border px-4 py-3 text-[14px] outline-none mb-4"
+                            style={{
+                                color: textColor,
+                                backgroundColor: dark ? "#1f2937" : "#F7F6F3",
+                                borderColor: dark ? "#374151" : "#E9E3D6",
+                            }}
+                        />
+
+                        <label className="block text-[13px] font-medium mb-2" style={{ color: textColor }}>
+                            Reset period
+                        </label>
+                        <select
+                            value={resetType}
+                            onChange={(event) => setResetType(event.target.value)}
+                            className="w-full rounded-xl border px-4 py-3 text-[14px] outline-none mb-4"
+                            style={{
+                                color: textColor,
+                                backgroundColor: dark ? "#1f2937" : "#F7F6F3",
+                                borderColor: dark ? "#374151" : "#E9E3D6",
+                            }}
+                        >
+                            <option value="DAILY">Daily</option>
+                            <option value="WEEKLY">Weekly</option>
+                            <option value="MONTHLY">Monthly</option>
+                            <option value="YEARLY">Yearly</option>
+                        </select>
+
+                        {error && (
+                            <p className="text-[12.5px] text-red-500 mb-3">{error}</p>
+                        )}
+
+                        <motion.button
+                            type="submit"
+                            disabled={submitting}
+                            whileHover={{ scale: submitting ? 1 : 1.02 }}
+                            whileTap={{ scale: submitting ? 1 : 0.98 }}
+                            className="w-full rounded-full py-3 text-[14px] font-semibold text-white disabled:opacity-60"
+                            style={{ backgroundColor: "#9A85FE" }}
+                        >
+                            {submitting ? "Saving goal..." : "Save Goal"}
+                        </motion.button>
+                    </motion.form>
+                </motion.div>
+            )}
+        </AnimatePresence>
+    );
+}
+
 // ─── Analytics ──────────────────────────────────────────────────────────────
-export default function Analytics({ analysis, loading }) {
+export default function Analytics({ analysis, loading, profileDocumentId, userGoal, onGoalUpdated }) {
     const { dark, textColor } = useTheme();
     const [timeRange, setTimeRange] = useState("This Week");
+    const [goalModalOpen, setGoalModalOpen] = useState(false);
 
     const stats = useMemo(() => buildAnalyticsStats(analysis, timeRange), [analysis, timeRange]);
 
@@ -383,18 +554,59 @@ export default function Analytics({ analysis, loading }) {
                     </motion.p>
                 </motion.div>
 
-                <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={bannerInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }}
-                    transition={{ delay: 0.5, duration: 0.4 }}
-                    className="shrink-0 bg-white rounded-full px-5 py-2.5 text-[12.5px] sm:text-[13.5px] font-medium shadow-sm hover:bg-white/90 transition-colors whitespace-nowrap cursor-pointer"
-                    style={{ color: "#6b5bb0" }}
-                >
-                    Set New Goal
-                </motion.button>
+                {userGoal?.GoalValue ? (
+                    <motion.div
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={bannerInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }}
+                        transition={{ delay: 0.5, duration: 0.4 }}
+                        className="shrink-0 rounded-[14px] bg-white px-4 py-2.5 shadow-sm"
+                    >
+                        <p className="text-[11px] font-medium text-gray-500 text-right">
+                            {userGoal.ResetType ? `${userGoal.ResetType} goal` : "Active goal"}
+                        </p>
+                        <p className="text-[13.5px] font-semibold text-[#6b5bb0] text-right">
+                            {formatGoalValue(userGoal)}
+                        </p>
+                        {typeof userGoal.CurrentProgress === "number" && (
+                            <p className="text-[10.5px] text-gray-500 text-right">
+                                {userGoal.CurrentProgress/60} min completed
+                            </p>
+                        )}
+                    </motion.div>
+                ) : (
+                    <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={bannerInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }}
+                        transition={{ delay: 0.5, duration: 0.4 }}
+                        onClick={() => setGoalModalOpen(true)}
+                        className="shrink-0 bg-white rounded-full px-5 py-2.5 text-[12.5px] sm:text-[13.5px] font-medium shadow-sm hover:bg-white/90 transition-colors whitespace-nowrap cursor-pointer"
+                        style={{ color: "#6b5bb0" }}
+                    >
+                        Set New Goal
+                    </motion.button>
+                )}
             </motion.div>
+
+            {/* Set Goal Modal */}
+            <SetGoalModal
+                open={goalModalOpen}
+                onClose={() => setGoalModalOpen(false)}
+                profileDocumentId={profileDocumentId}
+                dark={dark}
+                textColor={textColor}
+                onGoalUpdated={onGoalUpdated}
+            />
         </motion.div>
     );
 }
+
+const formatGoalValue = (goal = {}) => {
+    const goalValue = Number(goal.GoalValue ?? 0);
+    if (goal.GoalType === "DURATION") {
+        const minutes = Math.round(goalValue / 60);
+        return `${minutes} minutes`;
+    }
+    return `${goalValue} ${goalValue === 1 ? "session" : "sessions"}`;
+};

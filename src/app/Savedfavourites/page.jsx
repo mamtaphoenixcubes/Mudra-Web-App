@@ -2,24 +2,28 @@
 
 import { useEffect, useState } from "react";
 import SavedFavouritesScreen from "../../components/Savedfavourites/Savedfavouritesscreen";
+
 import {
   mudraService,
   yogaNidraService,
   meditationService,
   pranayamService,
   asanaService,
+  profileService,
 } from "../../services/apiService";
+
 import useAuthStore from "../../store/useAuthStore";
 
-const unwrapList = (response) => {
+// Read liked groups from the liked-saved-library response
+const getLikedLibrary = (response) => {
   let value = response;
 
   for (let depth = 0; depth < 6 && value; depth += 1) {
-    if (Array.isArray(value)) return value;
+    const liked = value?.liked;
+    const dataLiked = value?.data?.liked;
 
-    if (Array.isArray(value?.data)) return value.data;
-
-    if (Array.isArray(value?.data?.data)) return value.data.data;
+    if (liked && typeof liked === "object") return liked;
+    if (dataLiked && typeof dataLiked === "object") return dataLiked;
 
     if (value?.data) {
       value = value.data;
@@ -29,56 +33,14 @@ const unwrapList = (response) => {
     break;
   }
 
-  return [];
-};
-
-const isRecordSaved = (record, activityKeys = [], profileDocumentId) => {
-  // Direct saved/liked status
-  if (
-    record?.isSaved === true ||
-    record?.IsSaved === true ||
-    record?.isLiked === true ||
-    record?.IsLiked === true
-  ) {
-    return true;
-  }
-
-  for (const key of activityKeys) {
-    const activity = record?.[key];
-
-    const activities = Array.isArray(activity)
-      ? activity
-      : activity
-        ? [activity]
-        : [];
-
-    const isUserActivity = activities.some((item) => {
-      const activityUserId =
-        item?.user?.documentId || item?.user?.id;
-
-      const belongsToProfile =
-        !profileDocumentId ||
-        !activityUserId ||
-        String(activityUserId) === String(profileDocumentId);
-
-      const isSaved =
-        item?.isSaved === true || item?.IsSaved === true;
-
-      const isLiked =
-        item?.isLiked === true || item?.IsLiked === true;
-
-      return belongsToProfile && (isSaved || isLiked);
-    });
-
-    if (isUserActivity) return true;
-  }
-
-  return false;
+  return {};
 };
 
 export default function Savedfavourites() {
   const { user } = useAuthStore();
-  const profileDocumentId = user?.documentId || user?.id;
+
+  const profileDocumentId =
+    user?.documentId || user?.id;
 
   const [savedContent, setSavedContent] = useState({
     mudras: [],
@@ -90,49 +52,67 @@ export default function Savedfavourites() {
 
   useEffect(() => {
     if (!profileDocumentId) {
-      setSavedContent({ mudras: [], nidras: [], meditations: [], pranayamas: [], asanas: [] });
+      setSavedContent({
+        mudras: [],
+        nidras: [],
+        meditations: [],
+        pranayamas: [],
+        asanas: [],
+      });
       return;
     }
 
-    const fetchSavedContent = async () => {
-      const requests = await Promise.allSettled([
-        mudraService.getAllMudras(profileDocumentId),
-        yogaNidraService.getAllYogaNidras(profileDocumentId),
-        meditationService.getAllMeditations(profileDocumentId),
-        pranayamService.getAllPranayams(profileDocumentId),
-        asanaService.getAllAsanas(profileDocumentId),
-      ]);
+    let cancelled = false;
 
-      const [mudrasRes, nidrasRes, meditationsRes, pranayamasRes, asanasRes] = requests;
+    const fetchLikedLibrary = async () => {
+      try {
+        const libraryResponse = await profileService.getLikedSavedLibrary(profileDocumentId);
+        const liked = getLikedLibrary(libraryResponse);
 
-      const getSaved = (result, activityKeys) => {
-        if (result.status !== "fulfilled") return [];
-        return unwrapList(result.value).filter((item) => isRecordSaved(item, activityKeys));
-      };
-setSavedContent({
-  mudras: getSaved(mudrasRes, ["userMudraActivities"]),
+        if (!cancelled) {
+          setSavedContent({
+            mudras: Array.isArray(liked.mudras) ? liked.mudras : [],
+            nidras: Array.isArray(liked.nidras) ? liked.nidras : [],
+            meditations: Array.isArray(liked.meditations) ? liked.meditations : [],
+            pranayamas: Array.isArray(liked.pranayams) ? liked.pranayams : [],
+            asanas: Array.isArray(liked.asanas) ? liked.asanas : [],
+          });
+        }
 
-  nidras: getSaved(nidrasRes, [
-    "user_yoga_nidra_activities",
-    "userYogaNidraActivities",
-  ]),
-
-  meditations: getSaved(meditationsRes, [
-    "userMeditationActivities",
-  ]),
-
-  pranayamas: getSaved(pranayamasRes, [
-    "userPranayamActivities",
-  ]),
-
-  asanas: getSaved(asanasRes, [
-    "userAsanaActivities",
-  ]),
-});
+      } catch (error) {
+        if (!cancelled) {
+          setSavedContent({
+            mudras: [],
+            nidras: [],
+            meditations: [],
+            pranayamas: [],
+            asanas: [],
+          });
+        }
+        console.error("Liked & Saved Library API Error:", error.response?.data || error.message);
+      }
     };
 
-    fetchSavedContent();
+    fetchLikedLibrary();
+
+    return () => {
+      cancelled = true;
+    };
   }, [profileDocumentId]);
+
+  const removeLikedItem = async (category, itemId) => {
+    if (!profileDocumentId || !itemId) return;
+
+    try {
+      if (category === "mudras") await mudraService.likeMudra(itemId, profileDocumentId);
+      if (category === "nidras") await yogaNidraService.likeYogaNidra(itemId, profileDocumentId);
+      if (category === "meditations") await meditationService.likeMeditation(itemId, profileDocumentId);
+      if (category === "pranayamas") await pranayamService.likePranayam(itemId, profileDocumentId);
+      if (category === "asanas") await asanaService.likeAsana(itemId, profileDocumentId);
+    } catch (error) {
+      console.error(`Failed to unlike ${category}:`, error.response?.data || error.message);
+    }
+  };
 
   return (
     <main>
@@ -142,6 +122,7 @@ setSavedContent({
         meditation={savedContent.meditations}
         pranayama={savedContent.pranayamas}
         asana={savedContent.asanas}
+        onRemoveLiked={removeLikedItem}
       />
     </main>
   );

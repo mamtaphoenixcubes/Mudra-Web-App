@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
@@ -10,59 +10,6 @@ import { useTheme } from "../../context/ThemeContext";
 
 
 
-const INITIAL_SAVED_NIDRAS = [
-    {
-        id: "deep-sleep",
-        title: "Deep Sleep Yoga Nidra",
-        category: "Yoga Nidra",
-        duration: "35 min",
-        desc: "A deeply relaxing practice to quiet the mind and prepare for restful sleep.",
-        imgKey: "SleepDeep",
-    },
-    {
-        id: "anxiety-release",
-        title: "Anxiety Release Yoga Nidra",
-        category: "Yoga Nidra",
-        duration: "25 min",
-        desc: "Release worry and calm your nervous system.",
-        imgKey: "StressRelief",
-    },
-    {
-        id: "healing-sleep",
-        title: "Healing Sleep Yoga Nidra",
-        category: "Yoga Nidra",
-        duration: "45 min",
-        desc: "Nourish your body and mind for deep restorative sleep.",
-        imgKey: "HealingRecovery",
-    },
-    {
-        id: "chakra-balancing",
-        title: "Chakra Balancing Yoga Nidra",
-        category: "Yoga Nidra",
-        duration: "30 min",
-        desc: "Balance your chakras and restore energetic harmony.",
-        imgKey: "RestfulSleep",
-    },
-];
-
-const INITIAL_SAVED_SESSIONS = [
-    {
-        id: "meditation-basics",
-        title: "Meditation Basics",
-        category: "Meditation",
-        duration: "20 min",
-        desc: "Learn the fundamentals of meditation for beginners.",
-        imgKey: "DhyanaMudra",
-    },
-    {
-        id: "breath-work",
-        title: "Breath Work Practice",
-        category: "Pranayama",
-        duration: "15 min",
-        desc: "Master breathing techniques for energy and calm.",
-        imgKey: "Energy",
-    },
-];
 
 // ── Small inline icons ───────────────────────────────────────
 const BookmarkIcon = ({ filled, className = "w-4 h-4" }) => (
@@ -220,6 +167,7 @@ function SavedNidraCard({ nidra, dark, textColor, onUnsave, index }) {
 
 // ── Saved session row ────────────────────────────────────────
 function SavedSessionRow({ session, dark, textColor, onUnsave, index }) {
+    
     const router = useRouter();
     const [menuOpen, setMenuOpen] = useState(false);
     const imageUrl = getMediaImageUrl(session);
@@ -393,7 +341,14 @@ const extractSavedSessions = (savedGroups = {}) => {
       const addItems = (items, key, kind, collection) => {
         (Array.isArray(items) ? items : []).forEach((item) => {
           const itemId = item.documentId || item.id;
-          const uniqueKey = `${category}-${kind}-${itemId || item.title || item.name}`;
+          const itemName =
+            item.title ||
+            item.name ||
+            item.Name ||
+            item.NidraIntroCard?.Name ||
+            "";
+          const normalizedName = itemName.trim().toLowerCase();
+          const uniqueKey = `${collection}-${normalizedName || itemId || "untitled"}`;
           if (seen.has(uniqueKey)) return;
           seen.add(uniqueKey);
 
@@ -469,6 +424,7 @@ export default function SavedFavourites({
     meditation = [],
     pranayama = [],
     asana = [],
+    onRemoveLiked,
 }) {
     
     const { dark, textColor } = useTheme();
@@ -487,16 +443,27 @@ export default function SavedFavourites({
         setSavedAsanas(Array.isArray(asana) ? asana : []);
     }, [mudra, nidra, meditation, pranayama, asana]);
 
-    const savedSessions = useMemo(
-        () => extractSavedSessions({
-            mudras: savedMudras,
-            nidras: savedNidras,
-            meditations: savedMeditations,
-            pranayamas: savedPranayamas,
-            asanas: savedAsanas,
-        }),
-        [savedMudras, savedNidras, savedMeditations, savedPranayamas, savedAsanas]
-    );
+// Check whether the currently selected tab has saved data
+const activeTabItems = {
+    mudras: savedMudras,
+    nidras: savedNidras,
+    meditations: savedMeditations,
+    pranayamas: savedPranayamas,
+    asanas: savedAsanas,
+};
+
+const currentTabItems = activeTabItems[activeTab] || [];
+
+const hasSavedPractices = currentTabItems.length > 0;
+
+// Extract sessions ONLY from the currently active tab
+const savedSessions = extractSavedSessions({
+    mudras: activeTab === "mudras" ? savedMudras : [],
+    nidras: activeTab === "nidras" ? savedNidras : [],
+    meditations: activeTab === "meditations" ? savedMeditations : [],
+    pranayamas: activeTab === "pranayamas" ? savedPranayamas : [],
+    asanas: activeTab === "asanas" ? savedAsanas : [],
+});
 
     const [activeDot, setActiveDot] = useState(0);
     const [needsScroll, setNeedsScroll] = useState(false);
@@ -567,6 +534,9 @@ export default function SavedFavourites({
         const setItems = setters[category];
         if (setItems) {
             setItems((prev) => prev.filter((item) => (item.documentId || item.id) !== id));
+        }
+        if (onRemoveLiked) {
+            onRemoveLiked(category, id);
         }
     };
 
@@ -647,7 +617,10 @@ export default function SavedFavourites({
                                                         dark={dark}
                                                         textColor={textColor}
                                                         index={i}
-                                                        onUnsave={(id) => setSavedMudras((prev) => prev.filter((x) => x.documentId !== id))}
+                                                        onUnsave={(id) => {
+                                                            setSavedMudras((prev) => prev.filter((x) => x.documentId !== id));
+                                                            if (onRemoveLiked) onRemoveLiked("mudras", id);
+                                                        }}
                                                     />
                                                 </div>
                                             ))}
@@ -708,7 +681,10 @@ export default function SavedFavourites({
                                             dark={dark}
                                             textColor={textColor}
                                             index={i}
-                                            onUnsave={(id) => tab.setItems((prev) => prev.filter((x) => (x.documentId || x.id) !== id))}
+                                            onUnsave={(id) => {
+                                                tab.setItems((prev) => prev.filter((x) => (x.documentId || x.id) !== id));
+                                                if (onRemoveLiked) onRemoveLiked(tab.key, id);
+                                            }}
                                         />
                                     ))}
                                 </div>
@@ -718,76 +694,78 @@ export default function SavedFavourites({
                 </AnimatePresence>
 
                 {/* ── Sessions Section (shown with both tabs) ── */}
-                <div className="mt-9">
-                    <div className="flex items-center justify-between mb-3">
-                        <h2 className="text-[15px] font-semibold" style={{ color: textColor }}>
-                            Saved Sessions
-                        </h2>
-                        <button
-                            className="text-[12px] font-medium transition-opacity hover:opacity-70"
-                            style={{ color: dark ? "var(--gray-400)" : "var(--gray-500)" }}
-                        >
-                            View All
-                        </button>
-                    </div>
-
-                    {mediaSections.every((section) => section.groups.every((group) => group.items.length === 0)) ? (
-                        <p className="text-[12px] py-6 text-center" style={{ color: dark ? "var(--gray-500)" : "var(--gray-400)" }}>
-                            No saved sessions yet.
-                        </p>
-                    ) : (
-                        <div className="space-y-5">
-                            {mediaSections.map((section) => {
-                                const availableGroups = section.groups.filter((group) => group.items.length > 0);
-                                if (availableGroups.length === 0) return null;
-
-                                return (
-                                    <div
-                                        key={section.label}
-                                        className="rounded-2xl p-3"
-                                        style={{
-                                            backgroundColor: dark ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.55)",
-                                            border: `1px solid ${dark ? "var(--gray-700)" : "var(--gray-100)"}`,
-                                        }}
-                                    >
-                                        <div className="flex items-center gap-2 mb-2">
-                                            <span
-                                                className="w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-semibold"
-                                                style={{ backgroundColor: dark ? "rgba(154,133,254,0.18)" : "var(--holistic-bg)", color: textColor }}
-                                            >
-                                                {section.icon}
-                                            </span>
-                                            <h3 className="text-[14px] font-semibold" style={{ color: textColor }}>
-                                                {section.label}
-                                            </h3>
-                                        </div>
-
-                                        {availableGroups.map((group) => (
-                                            <div key={group.label} className="mt-2">
-                                                <p
-                                                    className="text-[11px] font-semibold uppercase tracking-wide mb-1"
-                                                    style={{ color: dark ? "var(--gray-400)" : "var(--gray-500)" }}
-                                                >
-                                                    {group.label}
-                                                </p>
-                                                {group.items.map((session, i) => (
-                                                    <SavedSessionRow
-                                                        key={`${session._kind}-${session.documentId || session.id || session.title}-${i}`}
-                                                        session={session}
-                                                        dark={dark}
-                                                        textColor={textColor}
-                                                        index={i}
-                                                        onUnsave={(id) => removePracticeOwner(session._category, id)}
-                                                    />
-                                                ))}
-                                            </div>
-                                        ))}
-                                    </div>
-                                );
-                            })}
+             {hasSavedPractices && (
+    <div className="mt-9">
+                        <div className="flex items-center justify-between mb-3">
+                            <h2 className="text-[15px] font-semibold" style={{ color: textColor }}>
+                                Saved Sessions
+                            </h2>
+                            <button
+                                className="text-[12px] font-medium transition-opacity hover:opacity-70"
+                                style={{ color: dark ? "var(--gray-400)" : "var(--gray-500)" }}
+                            >
+                                View All
+                            </button>
                         </div>
-                    )}
-                </div>
+
+                        {mediaSections.every((section) => section.groups.every((group) => group.items.length === 0)) ? (
+                            <p className="text-[12px] py-6 text-center" style={{ color: dark ? "var(--gray-500)" : "var(--gray-400)" }}>
+                                No saved sessions yet.
+                            </p>
+                        ) : (
+                            <div className="space-y-5">
+                                {mediaSections.map((section) => {
+                                    const availableGroups = section.groups.filter((group) => group.items.length > 0);
+                                    if (availableGroups.length === 0) return null;
+
+                                    return (
+                                        <div
+                                            key={section.label}
+                                            className="rounded-2xl p-3"
+                                            style={{
+                                                backgroundColor: dark ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.55)",
+                                                border: `1px solid ${dark ? "var(--gray-700)" : "var(--gray-100)"}`,
+                                            }}
+                                        >
+                                            <div className="flex items-center gap-2 mb-2">
+                                                <span
+                                                    className="w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-semibold"
+                                                    style={{ backgroundColor: dark ? "rgba(154,133,254,0.18)" : "var(--holistic-bg)", color: textColor }}
+                                                >
+                                                    {section.icon}
+                                                </span>
+                                                <h3 className="text-[14px] font-semibold" style={{ color: textColor }}>
+                                                    {section.label}
+                                                </h3>
+                                            </div>
+
+                                            {availableGroups.map((group) => (
+                                                <div key={group.label} className="mt-2">
+                                                    <p
+                                                        className="text-[11px] font-semibold uppercase tracking-wide mb-1"
+                                                        style={{ color: dark ? "var(--gray-400)" : "var(--gray-500)" }}
+                                                    >
+                                                        {group.label}
+                                                    </p>
+                                                    {group.items.map((session, i) => (
+                                                        <SavedSessionRow
+                                                            key={`${session._kind}-${session.documentId || session.id || session.title}-${i}`}
+                                                            session={session}
+                                                            dark={dark}
+                                                            textColor={textColor}
+                                                            index={i}
+                                                            onUnsave={(id) => removePracticeOwner(session._category, id)}
+                                                        />
+                                                    ))}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+                )}
 
                 {/* ── Tip banner ── */}
                 <div

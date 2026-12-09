@@ -290,6 +290,7 @@ const PREF_ITEMS = [
   { id: "theme",            icon: "moon",     title: "Theme",               subtitle: "Light",                 type: "nav",    modal: "theme"    },
   { id: "sound",            icon: "sound",    title: "Sound & Music",       subtitle: "Ambient sound on",      type: "nav",    modal: "sound"    },
   { id: "savedFavorites",   icon: "heart",    title: "Saved / Favorites",   subtitle: "Your bookmarked practices", type: "nav", modal: "savedFavorites" },
+  { id: "progressInsights", icon: "chart",    title: "Progress Insights",   subtitle: "Track your wellness journey",type: "nav",modal: "progressInsights",},
   { id: "language",         icon: "globe",    title: "Language",            subtitle: "English",               type: "nav",    modal: "language" },
   { id: "sessionReminders", icon: "clock",    title: "Session Reminders",   subtitle: "Remind before session", type: "toggle", defaultEnabled: true  },
   { id: "autoNext",         icon: "play",     title: "Auto Next Session",   subtitle: "Automatically play next", type: "toggle", defaultEnabled: false },
@@ -386,6 +387,20 @@ const PREF_ICONS = {
   clock:    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
   play:     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>,
   download: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>,
+  chart: ( <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M3 3v18h18" />
+    <path d="m19 9-5 5-4-4-5 5" />
+  </svg>
+),
 };
 
 function PreferencesSection() {
@@ -411,8 +426,11 @@ function PreferencesSection() {
     if (id === "theme")    setThemeOpen(true);
     if (id === "sound")    setSoundOpen(true);
     if (id === "language") setLangOpen(true);
-     if (id === "savedFavorites") {
+    if (id === "savedFavorites") {
     router.push("/Savedfavourites");
+     }
+      if (id === "progressInsights") {
+    router.push("/Progressinsights");
   }
   };
 

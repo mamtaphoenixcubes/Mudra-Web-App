@@ -48,7 +48,7 @@ const DashboardHero = () => {
                         </p>
 
                         {/* BUTTONS */}
-                        <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-4">
+                        {/* <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-4">
 
                             <button className="h-8 sm:h-10 px-3 sm:px-5 text-[10px] sm:text-xs rounded-[10px] flex items-center gap-2 bg-[#7844D7] hover:bg-[#6032BC] text-white font-semibold transition-all duration-300 shadow-sm hover:shadow-md">
                                 <Play size={13} fill="currentColor" />
@@ -60,7 +60,7 @@ const DashboardHero = () => {
                                 <ChevronRight size={14} />
                             </button>
 
-                        </div>
+                        </div> */}
                     </div>
                 </div>
             </div>

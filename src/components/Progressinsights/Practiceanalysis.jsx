@@ -353,7 +353,7 @@ export default function PracticeAnalysis({ overview = {} }) {
         >
           1. Practice Analysis (by Type)
         </motion.h3>
-        <motion.button
+        {/* <motion.button
           initial={{ opacity: 0, x: 20 }}
           animate={headerInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }}
           transition={{ duration: 0.4, delay: 0.1 }}
@@ -365,7 +365,7 @@ export default function PracticeAnalysis({ overview = {} }) {
         >
           View All
           <ChevronRight size={16} />
-        </motion.button>
+        </motion.button> */}
       </motion.div>
 
       {/* Card */}
