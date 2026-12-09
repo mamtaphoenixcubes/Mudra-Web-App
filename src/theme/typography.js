@@ -22,6 +22,34 @@ export const typography = {
   },
 
 
+  // ── Element Tracker ──────────────────────────────────────
+  elementTracker: {
+    heading:
+      "text-[22px] sm:text-[25px] font-bold tracking-tight",
+
+    subtitle:
+      "text-[15px] sm:text-[18px]",
+
+    elementName:
+      "text-[15px] font-medium",
+
+    elementLevel:
+      "text-[14px]",
+
+    modalTitle:
+      "text-lg font-semibold",
+
+    modalDescription:
+      "text-sm leading-6",
+  },
+  // ── Suggested Mudras Section ───────────────────────────────
+  suggestedMudras: {
+    heading: "text-[18px] sm:text-[21px] lg:text-[23px] font-semibold mt-5 mb-[10px]",
+    elementName: "m-0 font-medium text-[18px] sm:text-[21px] lg:text-[23px]",
+    mudraList: "m-0 font-medium text-[13px] sm:text-[14px] lg:text-[16px] leading-[1.4]",
+    count: "font-medium whitespace-nowrap text-[12px] sm:text-[14px] lg:text-[17px]",
+  },
+  
   // ── Download App Modal ──────────────────────────────────────
   downloadModal: {
     heading: "text-xl md:text-2xl lg:text-3xl font-semibold text-gray-900 leading-tight mb-2",
@@ -89,7 +117,7 @@ export const typography = {
     legendPercent: "text-[13px] sm:text-[14px] font-semibold shrink-0",
     footerText: "text-center text-[12px] sm:text-[13px] mt-5 sm:mt-6",
   },
-// ── Consistency Section ───────────────────────────────────
+  // ── Consistency Section ───────────────────────────────────
   consistency: {
     heading: "text-[14px] sm:text-[15px] font-semibold",
     viewCalendarLink: "text-[12px] sm:text-[13px] font-medium underline underline-offset-2 cursor-pointer hover:opacity-80 transition-opacity",
@@ -325,7 +353,7 @@ export const typography = {
   benefitsSectionHeading:
     "text-lg sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl 2xl:text-6xl " +
     "font-semibold leading-tight",
-    
+
 
   // ── Finger Mapping ────────────────────────────────────────
   fingerLabel:
@@ -396,7 +424,7 @@ export const typography = {
   playerAboutTitle: "font-serif text-[14px] lg:text-[18px] font-semibold",
   playerAboutBody: "text-[13px] lg:text-[15px] leading-relaxed",
 
-  
+
 };
 
 export default typography;

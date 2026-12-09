@@ -168,6 +168,93 @@ export const spacing = {
     viewAllLink: "gap-1",
   },
 
+  // ── Suggested Mudras Section ───────────────────────────────
+  suggestedMudras: {
+    header: "flex w-full items-center justify-between mb-2 sm:mb-3",
+    viewAllButton:
+      "flex items-center gap-1 shrink-0 border-none bg-transparent " +
+      "text-[16px] font-normal cursor-pointer",
+
+    listWrapper:
+      "w-full rounded-[15px] overflow-hidden box-border",
+
+    row:
+      "flex w-full items-center gap-3 sm:gap-4 lg:gap-5 " +
+      "px-3 sm:px-4 lg:px-5 py-3 sm:py-4 text-left " +
+      "min-h-[90px] border-none bg-transparent cursor-pointer " +
+      "box-border font-[inherit]",
+
+    iconCircle:
+      "flex shrink-0 items-center justify-center rounded-full border " +
+      "h-[52px] w-[52px] min-w-[52px] " +
+      "sm:h-[60px] sm:w-[60px] sm:min-w-[60px] " +
+      "lg:h-[68px] lg:w-[68px] lg:min-w-[68px]",
+
+    iconImage:
+      "h-[30px] w-[30px] sm:h-[35px] sm:w-[35px] lg:h-[39px] lg:w-[39px] " +
+      "object-contain",
+
+    detailsWrapper: "flex flex-1 min-w-0 flex-col gap-1 sm:gap-2",
+
+    countWrapper: "flex shrink-0 items-center gap-1 sm:gap-2 lg:gap-3",
+  },
+
+  elementTracker: {
+    page: "w-full px-4 sm:px-6 pt-6 pb-10",
+
+    container:
+      "w-full max-w-[400px] sm:max-w-[200px] md:max-w-[700px] lg:max-w-[950px] xl:max-w-[1200px] 2xl:max-w-[1600px] mx-auto",
+
+    header:
+      "relative flex items-center justify-center mb-5",
+
+    backButton:
+      "absolute left-0 flex items-center justify-center hover:opacity-60 transition-opacity",
+
+    infoButton:
+      "absolute right-0 flex items-center justify-center hover:opacity-60 transition-opacity",
+
+    subtitle:
+      "text-center mb-8 sm:mb-9",
+
+    subtitleLine:
+      "leading-6 font-normal",
+
+    cardsGrid:
+      "grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-[14px]",
+
+    card:
+      "min-w-0 h-[190px] sm:h-[192px] rounded-[15px] flex flex-col items-center px-2 pt-5 pb-4",
+
+    iconCircle:
+      "w-[68px] h-[68px] rounded-full border flex items-center justify-center shrink-0",
+
+    elementName:
+      "mt-4",
+
+    elementLevel:
+      "mt-1",
+
+    progressWrapper:
+      "mt-auto flex items-center justify-center gap-[3px] w-full",
+
+    progressSegment:
+      "h-[8px] flex-1 max-w-[22px] rounded-full",
+
+    modalOverlay:
+      "fixed inset-0 z-50 flex items-center justify-center p-5",
+
+    modal:
+      "relative w-full max-w-sm rounded-2xl p-6 shadow-xl",
+
+    modalClose:
+      "absolute top-4 right-4",
+
+    modalTitle:
+      "mb-3",
+  },
+
+
   // ── Icon Sizes ─────────────────────────────────────────────
   searchIcons: {
     categoryIconContainer: "w-10 h-10 sm:w-12 sm:h-12",
@@ -366,7 +453,7 @@ export const spacing = {
     iconImage: "w-8 h-8 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 xl:w-10 xl:h-10 2xl:w-12 2xl:h-12 object-contain",
     button: "inline-flex items-center justify-center bg-white border border-gray-300 text-gray-900 font-medium rounded-lg px-3 sm:px-4 md:px-5 py-1.5 sm:py-2 md:py-2.5 text-[11px] sm:text-xs md:text-sm hover:bg-gray-50 transition-colors cursor-pointer",
   },
-    // ── Practice Analysis Section ─────────────────────────────
+  // ── Practice Analysis Section ─────────────────────────────
   practiceAnalysis: {
     section: "w-full",
     headerRow: "flex items-center justify-between mb-4 sm:mb-5",
@@ -445,6 +532,12 @@ export const spacing = {
     dot: "w-3.5 h-3.5 sm:w-2.5 sm:h-2.5 md:w-3 md:h-3 lg:w-3 lg:h-3 xl:w-3.5 xl:h-3.5 2xl:w-4 2xl:h-4 rounded-full bg-gray-400",
     contentCol: "flex flex-col",
     quoteCard: "relative bg-holistic-bg rounded-2xl p-6 sm:p-8 md:p-8 lg:p-9 xl:p-10 2xl:p-12 mt-4 lg:mt-5",
+  },
+  // ── Recommended Sessions Section ───────────────────────────
+  // ── Recommended Sessions Section ───────────────────────────
+  recommendedSessions: {
+    page: "px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-16",
+    sectionGap: "pt-6 pb-10 sm:pt-8 sm:pb-12",
   },
 
   sessionFilterBar:
