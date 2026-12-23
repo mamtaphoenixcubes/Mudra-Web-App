@@ -3,6 +3,7 @@ export const spacing = {
   sectionPaddingX: "px-2 sm:px-6 md:px-12 lg:px-[50px] xl:px-[190px] 2xl:px-[190px]",
   sectionPaddingWX: "px-2 sm:px-6 md:px-12 lg:px-[50px] xl:px-[190px] 2xl:px-[290px]",
   sectionPaddingY: "py-10 sm:py-12 md:py-14 lg:py-17",
+  sectionPaddingYY: "py-10 sm:py-12 md:py-14 lg:py-17",
 
   // ── Profile Hero Card ──────────────────────────────────────
   profileHero: {
@@ -585,8 +586,10 @@ export const spacing = {
   formGridGap: "gap-3",
   formBtnPadding: "px-6 py-2.5 sm:py-3",
   formBtnText: "text-sm",
-  sectionPaddingX: "px-2 sm:px-6 md:px-12 lg:px-[50px] xl:px-[190px] 2xl:px-[190px]",
+  sectionPaddingX: "px-2 sm:px-6 md:px-5 lg:px-[15px] xl:px-[55px] 2xl:px-[60px]",
+  sectionPaddingWX: "px-2 sm:px-6 md:px-15 lg:px-[50px] xl:px-[190px] 2xl:px-[190px]",
   sectionPaddingY: "py-10 sm:py-12 md:py-14 lg:py-17",
+  sectionPaddingYY: "py-10 sm:py-12 md:py-14 lg:py-17",
 
 };
 

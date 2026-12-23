@@ -2,15 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { usePathname } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import { IMAGES } from "../../assets/assets";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { spacing, typography, btn } from "../../theme";
 import { useTheme } from "../../context/ThemeContext";
 import { elementsService } from "../../services/apiService";
 import useAuthStore from "../../store/useAuthStore";
+
 // ─── Types ─────────────────────────────────────────────────────────────────────
 interface User {
   name: string;
@@ -42,14 +42,6 @@ interface NavLinkProps {
   isMobile?: boolean;
 }
 
-const HOW_IT_WORKS_SUBMENU: NavItem[] = [
-  { label: "What are Mudras", path: "/WhatareMudras" },
-  { label: "What is Yoga Nidra", path: "/whatisyoganidra" },
-];
-const ABOUT_SUBMENU: NavItem[] = [
-  { label: "About Us", path: "/about" },
-  { label: "About Author", path: "/AboutUs" },
-];
 interface ProfileDropdownProps {
   user: User;
   onClose: () => void;
@@ -62,10 +54,67 @@ interface ProfileButtonProps {
   onLogout: () => void;
 }
 
+interface ElementItem {
+  id: number;
+  documentId: string;
+  Name: string;
+  Code: string;
+  IsActive: boolean;
+}
+
+// ─── Constants ─────────────────────────────────────────────────────────────────
 const NAV_ACCENT = "#9A85FE";
 const NAV_ACCENT_HOVER = "#8068E8";
 
-// ─── Real auth state check ─────────────────────────────────────────────────
+// ✅ Responsive navbar width — single source of truth for xs → 2xl
+// md padding bumped from px-8 → px-12 for more breathing room on tablets
+const NAV_MAX_WIDTH =
+  "w-full max-w-full mx-auto px-4 sm:px-7 md:px-5 xl:max-w-[1300px] 2xl:max-w-[1680px] 2xl:px-16";
+
+// Exact-match or sub-path match (avoids "/Meditation" matching "/MeditationLibrary")
+const matchesPath = (pathname: string, target: string) =>
+  pathname === target || pathname.startsWith(`${target}/`);
+
+const HOW_IT_WORKS_SUBMENU: NavItem[] = [
+  { label: "What are Mudras", path: "/WhatareMudras" },
+  { label: "What is Yoga Nidra", path: "/whatisyoganidra" },
+];
+
+const ABOUT_SUBMENU: NavItem[] = [
+  { label: "About Us", path: "/about" },
+  { label: "About Author", path: "/AboutUs" },
+];
+
+const FEATURE_SUBMENU: NavItem[] = [
+  { label: "Yoga Mudra", path: "/MudraLibrary" },
+  { label: "Yoga Nidra", path: "/YogaNidraLibrary" },
+  { label: "Meditation", path: "/Meditation" },
+  { label: "Pranayam", path: "/Pranayam" },
+  { label: "Asanas", path: "/Asanas" },
+];
+
+const NAV_ITEMS: NavItem[] = [
+  { label: "About", path: "/about" },
+  { label: "How It Works", path: "/WhatareMudras" },
+  { label: "Features", path: "/Home#features" },
+  { label: "Elements", path: "/FiveElements" },
+  { label: "Blog", path: "/BlogLearning" },
+];
+
+const STATIC_PAGES = [
+  { label: "Ailments / Mudras for Needs", path: "/AilmentsMudrasforNeeds" },
+  { label: "Five Elements", path: "/FiveElements" },
+  { label: "Origins & History", path: "/originshistory" },
+  { label: "Traditions Beyond Yoga", path: "/TraditionsBeyondYoga" },
+  { label: "Therapeutic Effects", path: "/TherapeuticEffects" },
+  { label: "About Science (About Us)", path: "/AboutUs" },
+  { label: "FAQ", path: "/FAQ" },
+  { label: "Disclaimer", path: "/DisclaimerPage" },
+  { label: "Privacy Policy", path: "/PrivacyPolicy" },
+  { label: "Terms & Conditions", path: "/TermsConditions" },
+];
+
+// ─── Auth hook (localStorage-backed) ──────────────────────────────────────────
 const useAuth = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -139,57 +188,51 @@ const useAuth = () => {
   return { isLoggedIn, user, loading, logout };
 };
 
-// ─── Navigation Items ──────────────────────────────────────────────────────────
-const NAV_ITEMS: NavItem[] = [
-  { label: "About", path: "/about" },
-  { label: "How It Works", path: "/WhatareMudras" },
-  { label: "Features", path: "/Home#features" },
-  { label: "Elements", path: "/FiveElements" },
-  { label: "Blog", path: "/BlogLearning" },
-];
-
-const FEATURE_SUBMENU: NavItem[] = [
-  { label: "Yoga Mudra", path: "/MudraLibrary" },
-  { label: "Yoga Nidra", path: "/YogaNidraLibrary" },
-  { label: "Meditation", path: "/Meditation" },
-  { label: "Pranayam", path: "/Pranayam" },
-  { label: "Asanas", path: "/Asanas" },
-];
-
-const STATIC_PAGES = [
-  { label: "Ailments / Mudras for Needs", path: "/AilmentsMudrasforNeeds" },
-  { label: "Five Elements", path: "/FiveElements" },
-  { label: "Origins & History", path: "/originshistory" },
-  { label: "Traditions Beyond Yoga", path: "/TraditionsBeyondYoga" },
-  { label: "Therapeutic Effects", path: "/TherapeuticEffects" },
-  { label: "About Science (About Us)", path: "/AboutUs" },
-  { label: "FAQ", path: "/FAQ" },
-  { label: "Disclaimer", path: "/DisclaimerPage" },
-  { label: "Privacy Policy", path: "/PrivacyPolicy" },
-  { label: "Terms & Conditions", path: "/TermsConditions" },
-];
-
-interface MorePagesDropdownProps {
-  dark: boolean;
-  textColor: string;
-}
-
-function MorePagesDropdown({ dark, textColor }: MorePagesDropdownProps) {
+// ─── Shared dropdown behaviour hook ───────────────────────────────────────────
+function useDropdown() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    const handleOutside = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
     };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, []);
 
+  const hoverProps = {
+    onMouseEnter: () => setOpen(true),
+    onMouseLeave: () => setOpen(false),
+    onFocus: () => setOpen(true),
+    onBlur: (e: React.FocusEvent<HTMLDivElement>) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
+    },
+  };
+
+  return { open, setOpen, ref, hoverProps };
+}
+
+// ─── Explore Pages dropdown ───────────────────────────────────────────────────
+function MorePagesDropdown({ dark, textColor }: { dark: boolean; textColor: string }) {
+  const { open, setOpen, ref, hoverProps } = useDropdown();
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative" ref={ref} {...hoverProps}>
       <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
         className="flex items-center gap-1 font-semibold text-[0.95rem] sm:text-[1rem] md:text-[1rem] lg:text-[1rem] xl:text-[1.05rem] 2xl:text-[1.1rem] hover:opacity-100 transition-opacity cursor-pointer py-1.5 focus:outline-none"
         style={{ color: textColor, opacity: 0.9 }}
         onClick={() => setOpen((p) => !p)}
@@ -225,12 +268,7 @@ function MorePagesDropdown({ dark, textColor }: MorePagesDropdownProps) {
                 onMouseLeave={() => setHoveredIdx(null)}
                 className="block w-full px-4 py-2.5 text-[0.95rem] sm:text-[1rem] md:text-[1rem] lg:text-[1rem] xl:text-[1.05rem] 2xl:text-[1.1rem] transition-colors text-left font-medium"
                 style={{
-                  color:
-                    hoveredIdx === idx
-                      ? textColor
-                      : dark
-                        ? "#e5e7eb"
-                        : "#374151",
+                  color: hoveredIdx === idx ? textColor : dark ? "#e5e7eb" : "#374151",
                   backgroundColor:
                     hoveredIdx === idx
                       ? dark
@@ -249,50 +287,33 @@ function MorePagesDropdown({ dark, textColor }: MorePagesDropdownProps) {
   );
 }
 
+// ─── Features dropdown ────────────────────────────────────────────────────────
 function FeaturesDropdown({ dark }: { dark: boolean }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const isActive = FEATURE_SUBMENU.some(
-    (item) => pathname === item.path || pathname.startsWith(`${item.path}/`)
+  const { open, setOpen, ref, hoverProps } = useDropdown();
+
+  const isActive = FEATURE_SUBMENU.some((item) =>
+    matchesPath(pathname, item.path)
   );
 
-  useEffect(() => {
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node))
-        setOpen(false);
-    };
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, []);
-
   return (
-    <div
-      className="relative flex items-center gap-0.5"
-      ref={ref}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-    >
-      <button
-        type="button"
-        aria-expanded={open}
+    <div className="relative flex items-center gap-0.5" ref={ref} {...hoverProps}>
+      <Link
+        href="/Home#features"
+        onClick={() => setOpen(false)}
+        aria-current={isActive ? "page" : undefined}
         className={`${typography.navLink} whitespace-nowrap border-b-2 transition-all duration-200 text-[0.95rem] lg:text-[0.95rem] xl:text-[1.05rem] 2xl:text-[1.15rem] ${
-          isActive
-            ? "border-[#9A85FE]"
-            : "border-transparent hover:border-[#9A85FE]"
+          isActive ? "border-[#9A85FE]" : "border-transparent hover:border-[#9A85FE]"
         } focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9A85FE]`}
-        style={{
-          color: NAV_ACCENT,
-          paddingBottom: "4px",
-          opacity: isActive ? 1 : undefined,
-        }}
+        style={{ color: NAV_ACCENT, paddingBottom: "4px", opacity: isActive ? 1 : undefined }}
       >
         Features
-      </button>
+      </Link>
       <button
         type="button"
         aria-label="Toggle Features submenu"
         aria-expanded={open}
+        onClick={() => setOpen((p) => !p)}
         className="rounded p-1 text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9A85FE]"
       >
         <svg
@@ -329,57 +350,33 @@ function FeaturesDropdown({ dark }: { dark: boolean }) {
   );
 }
 
+// ─── About dropdown ───────────────────────────────────────────────────────────
 function AboutDropdown({ dark }: { dark: boolean }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const { open, setOpen, ref, hoverProps } = useDropdown();
 
-  const isActive = ABOUT_SUBMENU.some(
-    (item) => pathname === item.path
-  );
-
-  useEffect(() => {
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleOutsideClick);
-
-    return () =>
-      document.removeEventListener("mousedown", handleOutsideClick);
-  }, []);
+  const isActive = ABOUT_SUBMENU.some((item) => matchesPath(pathname, item.path));
 
   return (
-    <div
-      className="relative flex items-center gap-0.5"
-      ref={ref}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-    >
-      <button
-        type="button"
-        aria-expanded={open}
+    <div className="relative flex items-center gap-0.5" ref={ref} {...hoverProps}>
+      <Link
+        href="/about"
+        onClick={() => setOpen(false)}
+        aria-current={isActive ? "page" : undefined}
         className={`${typography.navLink} whitespace-nowrap border-b-2 transition-all duration-200 text-[0.95rem] lg:text-[0.95rem] xl:text-[1.05rem] 2xl:text-[1.15rem] ${
-          isActive
-            ? "border-[#9A85FE]"
-            : "border-transparent hover:border-[#9A85FE]"
-        }`}
-        style={{
-          color: NAV_ACCENT,
-          paddingBottom: "4px",
-        }}
+          isActive ? "border-[#9A85FE]" : "border-transparent hover:border-[#9A85FE]"
+        } focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9A85FE]`}
+        style={{ color: NAV_ACCENT, paddingBottom: "4px" }}
       >
         About
-      </button>
+      </Link>
 
       <button
         type="button"
         aria-label="Toggle About submenu"
         aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
-        className="rounded p-1 text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15"
+        onClick={() => setOpen((p) => !p)}
+        className="rounded p-1 text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9A85FE]"
       >
         <svg
           width="14"
@@ -388,9 +385,7 @@ function AboutDropdown({ dark }: { dark: boolean }) {
           fill="none"
           stroke="currentColor"
           strokeWidth="2.5"
-          className={`transition-transform duration-200 ${
-            open ? "rotate-180" : ""
-          }`}
+          className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         >
           <polyline points="6 9 12 15 18 9" />
         </svg>
@@ -399,9 +394,7 @@ function AboutDropdown({ dark }: { dark: boolean }) {
       {open && (
         <div
           className={`absolute left-0 top-full mt-0 w-48 overflow-hidden rounded-2xl border py-2 shadow-xl z-50 ${
-            dark
-              ? "bg-gray-800 border-gray-700"
-              : "bg-white border-gray-100"
+            dark ? "bg-gray-800 border-gray-700" : "bg-white border-gray-100"
           }`}
         >
           {ABOUT_SUBMENU.map((item) => (
@@ -419,69 +412,60 @@ function AboutDropdown({ dark }: { dark: boolean }) {
     </div>
   );
 }
-interface ElementItem {
-  id: number;
-  documentId: string;
-  Name: string;
-  Code: string;
-  IsActive: boolean;
-}
 
-
+// ─── Elements dropdown ────────────────────────────────────────────────────────
 function ElementsDropdown({ dark }: { dark: boolean }) {
-  const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+  const [mounted, setMounted] = useState(false);
   const [showFiveElementsSubmenu, setShowFiveElementsSubmenu] = useState(false);
   const [elements, setElements] = useState<ElementItem[]>([]);
-  const ref = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
-const router = useRouter();
-const { isLoggedIn } = useAuthStore();
+  const { open, setOpen, ref, hoverProps } = useDropdown();
 
-const handleElementClick = (documentId: string) => {
-  const targetUrl = `/ElementDetailTemplate?id=${documentId}`;
-
-  setOpen(false);
-  setShowFiveElementsSubmenu(false);
-
-  if (!isLoggedIn) {
-    router.push(`/Login?redirectTo=${encodeURIComponent(targetUrl)}`);
-    return;
-  }
-
-  router.push(targetUrl);
-};
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const handleElementClick = (documentId: string) => {
+    const targetUrl = `/ElementDetailTemplate?id=${documentId}`;
+    setOpen(false);
+    setShowFiveElementsSubmenu(false);
+
+    if (!isLoggedIn) {
+      router.push(`/Login?redirectTo=${encodeURIComponent(targetUrl)}`);
+      return;
+    }
+    router.push(targetUrl);
+  };
+
+  useEffect(() => {
+    if (!mounted || !isLoggedIn) return;
+    let cancelled = false;
+
     const fetchElements = async () => {
       try {
         const response = await elementsService.getElements();
-
         const data = Array.isArray(response)
           ? response
           : response?.data || response?.data?.data || [];
-
-        setElements(
-          data.filter((element: ElementItem) => element.IsActive)
-        );
+        if (!cancelled) {
+          setElements(data.filter((element: ElementItem) => element.IsActive));
+        }
       } catch (error) {
         console.error("Error fetching elements:", error);
       }
     };
 
     fetchElements();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [mounted, isLoggedIn]);
 
   useEffect(() => {
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
-        setOpen(false);
-        setShowFiveElementsSubmenu(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () =>
-      document.removeEventListener("mousedown", handleOutsideClick);
-  }, []);
+    if (!open) setShowFiveElementsSubmenu(false);
+  }, [open]);
 
   const topLevelItems = [
     { id: "element", label: "Element", path: "/FiveElements" },
@@ -489,43 +473,28 @@ const handleElementClick = (documentId: string) => {
     { id: "element-tracker", label: "Element Tracker", path: "/FiveElements" },
   ];
 
-  const toggleDropdown = () => {
-    setOpen((prev) => !prev);
-    setShowFiveElementsSubmenu(false);
-  };
-
   return (
-    <div
-      className="relative flex items-center gap-0.5"
-      ref={ref}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => {
-        setOpen(false);
-        setShowFiveElementsSubmenu(false);
-      }}
-    >
-      <button
-        type="button"
-        aria-expanded={open}
+    <div className="relative flex items-center gap-0.5" ref={ref} {...hoverProps}>
+      <Link
+        href="/FiveElements"
+        onClick={() => setOpen(false)}
+        aria-current={pathname === "/FiveElements" ? "page" : undefined}
         className={`${typography.navLink} whitespace-nowrap border-b-2 transition-all duration-200 text-[0.95rem] lg:text-[0.95rem] xl:text-[1.05rem] 2xl:text-[1.15rem] ${
           pathname === "/FiveElements"
             ? "border-[#9A85FE]"
             : "border-transparent hover:border-[#9A85FE]"
-        }`}
-        style={{
-          color: NAV_ACCENT,
-          paddingBottom: "4px",
-        }}
+        } focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9A85FE]`}
+        style={{ color: NAV_ACCENT, paddingBottom: "4px" }}
       >
         Elements
-      </button>
+      </Link>
 
       <button
         type="button"
         aria-label="Toggle Elements submenu"
         aria-expanded={open}
-        onClick={toggleDropdown}
-        className="rounded p-1 text-[#9A85FE] transition-colors hover:bg-[#F1EDFF]"
+        onClick={() => setOpen((p) => !p)}
+        className="rounded p-1 text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9A85FE]"
       >
         <svg
           width="14"
@@ -534,9 +503,7 @@ const handleElementClick = (documentId: string) => {
           fill="none"
           stroke="currentColor"
           strokeWidth="2.5"
-          className={`transition-transform duration-200 ${
-            open ? "rotate-180" : ""
-          }`}
+          className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         >
           <polyline points="6 9 12 15 18 9" />
         </svg>
@@ -545,9 +512,7 @@ const handleElementClick = (documentId: string) => {
       {open && (
         <div
           className={`absolute left-0 top-full w-56 overflow-hidden rounded-2xl border py-2 shadow-xl z-[100] ${
-            dark
-              ? "bg-gray-800 border-gray-700"
-              : "bg-white border-gray-100"
+            dark ? "bg-gray-800 border-gray-700" : "bg-white border-gray-100"
           }`}
         >
           {!showFiveElementsSubmenu ? (
@@ -602,16 +567,16 @@ const handleElementClick = (documentId: string) => {
                 <span>Five Elements</span>
               </button>
 
-             {elements.map((element) => (
-              <button
-                key={element.documentId}
-                type="button"
-                onClick={() => handleElementClick(element.documentId)}
-                className="block w-full text-left px-4 py-2.5 text-[0.95rem] xl:text-[1.05rem] font-medium text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15"
-              >
-                {element.Name}
-              </button>
-            ))}
+              {elements.map((element) => (
+                <button
+                  key={element.documentId}
+                  type="button"
+                  onClick={() => handleElementClick(element.documentId)}
+                  className="block w-full text-left px-4 py-2.5 text-[0.95rem] xl:text-[1.05rem] font-medium text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15"
+                >
+                  {element.Name}
+                </button>
+              ))}
             </div>
           )}
         </div>
@@ -620,54 +585,36 @@ const handleElementClick = (documentId: string) => {
   );
 }
 
-function HowItWorksDropdown({
-  dark,
-  onNavigate,
-}: {
-  dark: boolean;
-  onNavigate?: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+// ─── How It Works dropdown ────────────────────────────────────────────────────
+function HowItWorksDropdown({ dark, onNavigate }: { dark: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
-  const isActive = HOW_IT_WORKS_SUBMENU.some((item) => pathname === item.path);
+  const { open, setOpen, ref, hoverProps } = useDropdown();
 
-  useEffect(() => {
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node))
-        setOpen(false);
-    };
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, []);
+  const isActive = HOW_IT_WORKS_SUBMENU.some((item) =>
+    matchesPath(pathname, item.path)
+  );
 
   return (
-    <div
-      className="relative flex items-center gap-0.5"
-      ref={ref}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-    >
-      <button
-        type="button"
-        aria-expanded={open}
-        className={`${typography.navLink} whitespace-nowrap border-b-2 transition-all duration-200 text-[0.95rem] lg:text-[0.95rem] xl:text-[1.05rem] 2xl:text-[1.15rem] ${
-          isActive
-            ? "border-[#9A85FE]"
-            : "border-transparent hover:border-[#9A85FE]"
-        } focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9A85FE]`}
-        style={{
-          color: NAV_ACCENT,
-          paddingBottom: "4px",
-          opacity: isActive ? 1 : undefined,
+    <div className="relative flex items-center gap-0.5" ref={ref} {...hoverProps}>
+      <Link
+        href="/WhatareMudras"
+        onClick={() => {
+          setOpen(false);
+          onNavigate?.();
         }}
+        aria-current={isActive ? "page" : undefined}
+        className={`${typography.navLink} whitespace-nowrap border-b-2 transition-all duration-200 text-[0.95rem] lg:text-[0.95rem] xl:text-[1.05rem] 2xl:text-[1.15rem] ${
+          isActive ? "border-[#9A85FE]" : "border-transparent hover:border-[#9A85FE]"
+        } focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9A85FE]`}
+        style={{ color: NAV_ACCENT, paddingBottom: "4px", opacity: isActive ? 1 : undefined }}
       >
         How It Works
-      </button>
+      </Link>
       <button
         type="button"
         aria-label="Toggle How It Works submenu"
         aria-expanded={open}
+        onClick={() => setOpen((p) => !p)}
         className="rounded p-1 text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9A85FE]"
       >
         <svg
@@ -710,7 +657,7 @@ function HowItWorksDropdown({
   );
 }
 
-// ─── Avatar component ─────────────────────────────────────────────────────────
+// ─── Avatar ───────────────────────────────────────────────────────────────────
 function Avatar({ user, size = 36, dark, textColor }: AvatarProps) {
   if (!user) return null;
 
@@ -725,11 +672,8 @@ function Avatar({ user, size = 36, dark, textColor }: AvatarProps) {
       }}
     >
       {user.avatar ? (
-        <img
-          src={user.avatar}
-          alt={user.name}
-          className="w-full h-full object-cover"
-        />
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
       ) : (
         user.initials || "U"
       )}
@@ -737,14 +681,8 @@ function Avatar({ user, size = 36, dark, textColor }: AvatarProps) {
   );
 }
 
-// ─── NavLink Component ──────────────────────────────────────────────────────
-function NavLink({
-  item,
-  dark,
-  textColor,
-  onClick,
-  isMobile = false,
-}: NavLinkProps) {
+// ─── NavLink ──────────────────────────────────────────────────────────────────
+function NavLink({ item, dark, textColor, onClick, isMobile = false }: NavLinkProps) {
   const [isHovered, setIsHovered] = useState(false);
   const pathname = usePathname();
   const isActive =
@@ -789,13 +727,8 @@ function NavLink({
   );
 }
 
-// ─── Profile Dropdown ─────────────────────────────────────────────────────────
-function ProfileDropdown({
-  user,
-  onClose,
-  onLogout,
-  inline = false,
-}: ProfileDropdownProps) {
+// ─── Profile dropdown ─────────────────────────────────────────────────────────
+function ProfileDropdown({ user, onClose, onLogout, inline = false }: ProfileDropdownProps) {
   const router = useRouter();
   const { dark, textColor } = useTheme();
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
@@ -804,16 +737,7 @@ function ProfileDropdown({
   const menuItems = [
     {
       icon: (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
           <circle cx="12" cy="7" r="4" />
         </svg>
@@ -823,16 +747,7 @@ function ProfileDropdown({
     },
     {
       icon: (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="3" />
           <path d="M19.4 15a1.65 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
         </svg>
@@ -842,16 +757,7 @@ function ProfileDropdown({
     },
     {
       icon: (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z" />
           <path d="M12 6v6l4 2" />
         </svg>
@@ -861,16 +767,7 @@ function ProfileDropdown({
     },
     {
       icon: (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
           <path d="M13.73 21a2 2 0 0 1-3.46 0" />
         </svg>
@@ -958,10 +855,7 @@ function ProfileDropdown({
 
       {(!inline || expanded) && (
         <>
-          <div
-            className="py-2 border-t"
-            style={{ borderColor: dark ? "#374151" : "#f3f4f6" }}
-          >
+          <div className="py-2 border-t" style={{ borderColor: dark ? "#374151" : "#f3f4f6" }}>
             {menuItems.map(({ icon, label, path, badge }) => (
               <button
                 key={label}
@@ -996,9 +890,7 @@ function ProfileDropdown({
             ))}
           </div>
 
-          <div
-            className={`border-t py-2 ${dark ? "border-gray-700" : "border-gray-100"}`}
-          >
+          <div className={`border-t py-2 ${dark ? "border-gray-700" : "border-gray-100"}`}>
             <button
               onClick={() => {
                 onLogout();
@@ -1006,16 +898,7 @@ function ProfileDropdown({
               }}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-[0.95rem] sm:text-[1rem] md:text-[1rem] lg:text-[1rem] xl:text-[1.05rem] text-red-500 hover:bg-red-50 transition-colors text-left"
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                 <polyline points="16 17 21 12 16 7" />
                 <line x1="21" y1="12" x2="9" y2="12" />
@@ -1029,7 +912,7 @@ function ProfileDropdown({
   );
 }
 
-// ─── Profile Button (desktop) ─────────────────────────────────────────────────
+// ─── Profile button ───────────────────────────────────────────────────────────
 function ProfileButton({ user, onLogout }: ProfileButtonProps) {
   const { dark, textColor } = useTheme();
   const [open, setOpen] = useState(false);
@@ -1037,8 +920,7 @@ function ProfileButton({ user, onLogout }: ProfileButtonProps) {
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node))
-        setOpen(false);
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
@@ -1087,17 +969,13 @@ function ProfileButton({ user, onLogout }: ProfileButtonProps) {
       </button>
 
       {open && (
-        <ProfileDropdown
-          user={user}
-          onClose={() => setOpen(false)}
-          onLogout={onLogout}
-        />
+        <ProfileDropdown user={user} onClose={() => setOpen(false)} onLogout={onLogout} />
       )}
     </div>
   );
 }
 
-// ─── Navbar Content ─────────────────────────────────────────────────────────
+// ─── Navbar content ───────────────────────────────────────────────────────────
 function NavbarContent() {
   const router = useRouter();
   const pathname = usePathname();
@@ -1109,26 +987,24 @@ function NavbarContent() {
   const [getStartedHovered, setGetStartedHovered] = useState(false);
   const { isLoggedIn, user, loading, logout } = useAuth();
 
-  // ✅ NEW: track mount so we don't render theme-dependent markup on server
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     logout();
     router.push("/");
-  };
+  }, [logout, router]);
 
   const navBg = dark ? "bg-gray-900" : "bg-white";
   const borderColor = dark ? "border-gray-700" : "border-gray-200";
 
-  // ✅ CHANGED: bail out until BOTH the component is mounted AND auth finished.
-  // Use fixed (non-theme) classes so server HTML === first client HTML.
   if (!mounted || loading) {
     return (
       <div className="sticky top-0 z-40 w-full border-b bg-white border-gray-200">
-        <nav className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-4 md:px-8 py-5">
+        {/* ✅ width comes entirely from NAV_MAX_WIDTH — no extra px here */}
+        <nav className={`${NAV_MAX_WIDTH} flex items-center justify-between py-5`}>
           <div className="flex items-center gap-2">
             <div className="w-10 h-10 rounded animate-pulse bg-gray-200" />
             <div className="w-20 h-6 rounded animate-pulse bg-gray-200" />
@@ -1140,69 +1016,40 @@ function NavbarContent() {
   }
 
   return (
-    <div
-      className={`sticky top-0 z-40 w-full border-b ${navBg} ${borderColor}`}
-    >
+    <div className={`sticky top-0 z-40 w-full border-b ${navBg} ${borderColor}`}>
       <>
         {/* ── DESKTOP NAVBAR ── */}
+        {/* ✅ width comes from NAV_MAX_WIDTH only — removed px-3 lg:px-6 2xl:px-12 */}
         <nav
-          className={`hidden lg:flex w-full max-w-[1480px] mx-auto items-center justify-between gap-2 px-3 lg:px-6 2xl:px-12 py-4 lg:py-5 relative z-40 ${navBg}`}
+          className={`hidden lg:flex ${NAV_MAX_WIDTH} items-center justify-between gap-2 py-4 lg:py-1 relative z-40 ${navBg}`}
         >
           {/* Logo */}
-          <Link
-            href="/Home"
-            className="flex items-center gap-2 shrink-0 group"
-          >
+          <Link href="/Home" className="flex items-center gap-2 shrink-0 group">
             <Image
               src={IMAGES.LogoYoga}
               alt="Mudra Hand"
-              width={44}
-              height={36}
-              className="lg:w-[190px] lg:h-[50px] xl:w-[190px] xl:h-[42px] 2xl:w-[220px] 2xl:h-[70px]"
+              width={54}
+              height={46}
+              className="lg:w-[190px] lg:h-[50px] xl:w-[280px] xl:h-[70px] 2xl:w-[290px] 2xl:h-[100px]"
             />
-            {/* <span
-              className="whitespace-nowrap"
-              style={{
-                color: NAV_ACCENT,
-                fontFamily:
-                  '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-                fontWeight: 500,
-                fontStyle: "normal",
-                fontSize: "1.1rem",
-                lineHeight: "100%",
-                letterSpacing: "0%",
-                textAlign: "right",
-              }}
-            >
-              <span className="hidden sm:inline xl:hidden text-[1.25rem]">
-                MUDRAS
-              </span>
-              <span className="hidden xl:inline text-[22px]">MUDRAS</span>
-              <span className="inline sm:hidden">MUDRAS</span>
-            </span> */}
           </Link>
 
           {/* Nav links */}
           <div className="flex min-w-0 items-center gap-2 lg:gap-4">
             <div className="flex min-w-0 items-center gap-1 lg:gap-3">
-          {NAV_ITEMS.map((item) =>
-              item.label === "About" ? (
-                <AboutDropdown key={item.label} dark={dark} />
-              ) : item.label === "How It Works" ? (
-                <HowItWorksDropdown key={item.label} dark={dark} />
-              ) : item.label === "Features" ? (
-                <FeaturesDropdown key={item.label} dark={dark} />
-              ) : item.label === "Elements" ? (
-                <ElementsDropdown key={item.label} dark={dark} />
-              ) : (
-                <NavLink
-                  key={item.label}
-                  item={item}
-                  dark={dark}
-                  textColor={NAV_ACCENT}
-                />
-              )
-            )}
+              {NAV_ITEMS.map((item) =>
+                item.label === "About" ? (
+                  <AboutDropdown key={item.label} dark={dark} />
+                ) : item.label === "How It Works" ? (
+                  <HowItWorksDropdown key={item.label} dark={dark} />
+                ) : item.label === "Features" ? (
+                  <FeaturesDropdown key={item.label} dark={dark} />
+                ) : item.label === "Elements" ? (
+                  <ElementsDropdown key={item.label} dark={dark} />
+                ) : (
+                  <NavLink key={item.label} item={item} dark={dark} textColor={NAV_ACCENT} />
+                )
+              )}
             </div>
 
             {/* Auth area */}
@@ -1210,14 +1057,12 @@ function NavbarContent() {
               <ProfileButton user={user} onLogout={handleLogout} />
             ) : (
               <button
-                className={`${btn.primary} !h-10 !px-5 text-white transition-colors duration-200 hover:bg-[#8068E8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A85FE] text-[0.95rem] lg:text-[0.95rem] xl:text-[1rem] 2xl:text-[1.05rem]`}
+                className={`${btn.primary} !h-10 !px-5 text-white transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A85FE] text-[0.95rem] lg:text-[0.95rem] xl:text-[1rem] 2xl:text-[1.05rem]`}
                 onClick={() => router.push("/Login")}
                 onMouseEnter={() => setGetStartedHovered(true)}
                 onMouseLeave={() => setGetStartedHovered(false)}
                 style={{
-                  backgroundColor: getStartedHovered
-                    ? NAV_ACCENT_HOVER
-                    : NAV_ACCENT,
+                  backgroundColor: getStartedHovered ? NAV_ACCENT_HOVER : NAV_ACCENT,
                   color: "#ffffff",
                 }}
               >
@@ -1228,33 +1073,20 @@ function NavbarContent() {
         </nav>
 
         {/* ── MOBILE NAVBAR ── */}
+        {/* ✅ width comes from NAV_MAX_WIDTH only — removed px-4 */}
         <nav
-          className={`lg:hidden flex w-full max-w-[1440px] mx-auto items-center justify-between px-4 py-4 relative z-40 ${navBg}`}
+          className={`lg:hidden flex ${NAV_MAX_WIDTH} items-center justify-between py-4 relative z-40 ${navBg}`}
         >
           <Link href="/Home" className="flex items-center gap-2">
             <Image src={IMAGES.LogoYoga} alt="Mudra Hand" width={200} height={40} />
-            {/* <span
-              className="whitespace-nowrap text-[22px]"
-              style={{
-                color: NAV_ACCENT,
-                fontFamily:
-                  '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-                fontWeight: 500,
-                fontStyle: "normal",
-                lineHeight: "100%",
-                letterSpacing: "0%",
-                textAlign: "right",
-              }}
-            >
-              MUDRAS
-            </span> */}
           </Link>
 
           <div className="flex items-center gap-3">
-            {/* Hamburger */}
             <button
               onClick={() => setIsMenuOpen((p) => !p)}
               className="flex flex-col gap-1.5 p-2"
+              aria-label="Toggle menu"
+              aria-expanded={isMenuOpen}
             >
               <span
                 className={`w-6 h-0.5 transition-all duration-300 ${isMenuOpen ? "rotate-45 translate-y-2" : ""}`}
@@ -1289,29 +1121,24 @@ function NavbarContent() {
                 item.label === "How It Works" ? (
                   <div key={item.label}>
                     <div className="flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setMobileHowItWorksOpen((value) => !value)
-                        }
-                        aria-expanded={mobileHowItWorksOpen}
+                      <Link
+                        href="/WhatareMudras"
+                        onClick={() => setIsMenuOpen(false)}
                         className="flex-1 py-2 pl-3 text-left font-medium border-l-[3px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9A85FE] text-[1.1rem] sm:text-[1.15rem] md:text-[1.2rem]"
                         style={{
                           color: NAV_ACCENT,
-                          borderLeftColor: HOW_IT_WORKS_SUBMENU.some(
-                            (subItem) => pathname === subItem.path
+                          borderLeftColor: HOW_IT_WORKS_SUBMENU.some((subItem) =>
+                            matchesPath(pathname, subItem.path)
                           )
                             ? NAV_ACCENT
                             : "transparent",
                         }}
                       >
                         How It Works
-                      </button>
+                      </Link>
                       <button
                         type="button"
-                        onClick={() =>
-                          setMobileHowItWorksOpen((value) => !value)
-                        }
+                        onClick={() => setMobileHowItWorksOpen((value) => !value)}
                         aria-label="Toggle How It Works submenu"
                         aria-expanded={mobileHowItWorksOpen}
                         className="rounded p-2 text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15"
@@ -1350,26 +1177,23 @@ function NavbarContent() {
                 ) : item.label === "Features" ? (
                   <div key={item.label}>
                     <div className="flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setMobileFeaturesOpen((value) => !value)}
-                        aria-expanded={mobileFeaturesOpen}
+                      <Link
+                        href="/Home#features"
+                        onClick={() => setIsMenuOpen(false)}
                         className="flex-1 py-2 pl-3 text-left font-medium border-l-[3px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9A85FE] text-[1.1rem] sm:text-[1.15rem] md:text-[1.2rem]"
                         style={{
                           color: NAV_ACCENT,
                           borderLeftColor:
                             mobileFeaturesOpen ||
-                            FEATURE_SUBMENU.some(
-                              (feature) =>
-                                pathname === feature.path ||
-                                pathname.startsWith(`${feature.path}/`)
+                            FEATURE_SUBMENU.some((feature) =>
+                              matchesPath(pathname, feature.path)
                             )
                               ? NAV_ACCENT
                               : "transparent",
                         }}
                       >
                         Features
-                      </button>
+                      </Link>
                       <button
                         type="button"
                         onClick={() => setMobileFeaturesOpen((value) => !value)}
@@ -1434,13 +1258,11 @@ function NavbarContent() {
               {!isLoggedIn && (
                 <div className="flex justify-center pt-2">
                   <button
-                    className={`${btn.primary} !h-11 !px-6 text-[1rem] sm:text-[1.05rem] md:text-[1.05rem] text-white transition-colors duration-200 hover:bg-[#8068E8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A85FE]`}
+                    className={`${btn.primary} !h-11 !px-6 text-[1rem] sm:text-[1.05rem] md:text-[1.05rem] text-white transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A85FE]`}
                     onMouseEnter={() => setGetStartedHovered(true)}
                     onMouseLeave={() => setGetStartedHovered(false)}
                     style={{
-                      backgroundColor: getStartedHovered
-                        ? NAV_ACCENT_HOVER
-                        : NAV_ACCENT,
+                      backgroundColor: getStartedHovered ? NAV_ACCENT_HOVER : NAV_ACCENT,
                       color: "#ffffff",
                     }}
                     onClick={() => {

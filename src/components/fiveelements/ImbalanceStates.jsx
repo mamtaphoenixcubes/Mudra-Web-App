@@ -1,19 +1,18 @@
 "use client";
 
-import Image from "next/image";
 import { useRef } from "react";
+import Image from "next/image";
 import { motion, useInView } from "framer-motion";
-import { useRouter } from "next/navigation";
-import { card, spacing, typography } from "../../theme";
+
 import { IMAGES } from "../../assets/assets";
 import { useTheme } from "../../context/ThemeContext";
+import { spacing } from "../../theme/spacing";
 
 const PROBLEMS = [
   {
     title: "Earth Imbalance",
     icon: IMAGES.EarthIcon,
-    bg: "bg-problem-1",
-    color: "#4CAF50",
+    bg: "#FFF5BD",
     bullets: [
       "Feeling ungrounded",
       "Fatigue",
@@ -24,8 +23,7 @@ const PROBLEMS = [
   {
     title: "Water Imbalance",
     icon: IMAGES.WaterIcon,
-    bg: "bg-problem-2",
-    color: "#2196F3",
+    bg: "#EBCDFB",
     bullets: [
       "Emotional ups and downs",
       "Water retention",
@@ -36,8 +34,7 @@ const PROBLEMS = [
   {
     title: "Fire Imbalance",
     icon: IMAGES.FireIcon,
-    bg: "bg-problem-3",
-    color: "#f44336",
+    bg: "#C9EBFA",
     bullets: [
       "Irritability or anger",
       "Acid reflux",
@@ -48,8 +45,7 @@ const PROBLEMS = [
   {
     title: "Air Imbalance",
     icon: IMAGES.AirIcon,
-    bg: "bg-problem-4",
-    color: "#9C27B0",
+    bg: "#FAD5E3",
     bullets: [
       "Anxiety",
       "Restlessness",
@@ -60,8 +56,7 @@ const PROBLEMS = [
   {
     title: "Space Imbalance",
     icon: IMAGES.SpaceIcon,
-    bg: "bg-problem-5",
-    color: "#FF9800",
+    bg: "#E4FBD9",
     bullets: [
       "Disconnection",
       "Lack of purpose",
@@ -71,140 +66,54 @@ const PROBLEMS = [
   },
 ];
 
-const documentIds = {
-  "Water": "taqtjc5zg7zt46uv3fy0dimr",
-  "Fire": "b7vupswbjvkqyxijo50swxkr",
-  "Air": "vf3u1ukmxn229f66p6jg6m6r",
-  "Space": "sr0xc8z5coitas3l7l2n75g1",
-  "Earth": "in4vcbjj65hiqpk4gs49mja7"
+const titleCharVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: (i) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.35, delay: i * 0.025, ease: [0.22, 1, 0.36, 1] },
+  }),
 };
 
-function Card({ item, dark, textColor, index, isInView }) {
-  const router = useRouter();
-  const element = item.title.split(" ")[0];
-  // Card animation
-  const cardVariants = {
-    hidden: { opacity: 0, y: 40, scale: 0.9 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        duration: 0.6,
-        ease: [0.22, 1, 0.36, 1],
-        delay: index * 0.08
-      }
-    }
-  };
+const bulletVariants = {
+  hidden: { opacity: 0, x: -8 },
+  visible: (i) => ({
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.3, delay: 0.15 + i * 0.06 },
+  }),
+};
 
-  // Title character animation
-  const titleCharVariants = {
-    hidden: { opacity: 0, y: 10, scale: 0.8 },
-    visible: (i) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        delay: i * 0.04 + index * 0.08 + 0.3,
-        duration: 0.4,
-        ease: [0.22, 1, 0.36, 1],
-      },
-    }),
-  };
-
-  // Bullet item animation
-  const bulletVariants = {
-    hidden: { opacity: 0, x: -10 },
-    visible: (i) => ({
-      opacity: 1,
-      x: 0,
-      transition: {
-        delay: i * 0.06 + index * 0.08 + 0.4,
-        duration: 0.4,
-        ease: [0.22, 1, 0.36, 1],
-      },
-    }),
-  };
-
+function Card({ item, index, isInView, dark }) {
   const titleChars = item.title.split("");
 
   return (
     <motion.div
-      // onClick={() => router.push(`/ElementDetailTemplate?id=${documentIds[element]}`)}
-      className={`${item.bg} ${card.radius} ${card.hover} ${spacing.cardPadding} ${spacing.cardMinH} flex flex-col items-center w-full h-full relative overflow-hidden cursor-pointer`}
-      variants={cardVariants}
-      initial="hidden"
-      animate={isInView ? "visible" : "hidden"}
-      whileHover={{
-        y: -8,
-        scale: 1.02,
-        boxShadow: `0 12px 40px ${item.color}30`,
-        transition: { duration: 0.3 }
+      initial={{ opacity: 0, y: 35 }}
+      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 35 }}
+      transition={{ duration: 0.6, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ y: -6, transition: { duration: 0.25 } }}
+      className="flex h-full w-full cursor-pointer flex-col items-center rounded-[9.74px] border-[0.29px] px-3 pt-4 pb-5 text-center min-h-[290px] md:min-h-[320px]"
+      style={{
+        backgroundColor: item.bg,
+        borderColor: dark ? "#374151" : "#0000001F",
       }}
     >
-      {/* Background glow effect */}
-      <motion.div
-        className="absolute -top-20 -right-20 w-40 h-40 rounded-full blur-2xl opacity-10"
-        style={{ backgroundColor: item.color }}
-        animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.05, 0.12, 0.05],
-        }}
-        transition={{
-          duration: 4,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: index * 0.15,
-        }}
-      />
-
-      {/* Icon circle */}
-      <motion.div
-        className={`rounded-full ${spacing.cardIconBox} ${spacing.cardIconBoxMb} flex items-center justify-center shrink-0 relative`}
-        style={{
-          backgroundColor: dark ? "#ffffff" : "#ffffff",
-        }}
-        whileHover={{
-          scale: 1.15,
-          rotate: 5,
-          boxShadow: `0 8px 30px ${item.color}40`,
-          transition: { duration: 0.3 }
-        }}
-      >
+      {/* White icon circle */}
+      <div className="flex h-[78px] w-[78px] shrink-0 items-center justify-center rounded-full bg-white">
         <Image
           src={item.icon}
           alt={item.title}
-          width={28}
-          height={28}
-          className={`${spacing.cardIconInner} object-contain relative z-10`}
+          width={34}
+          height={34}
+          className="h-[34px] w-[34px] object-contain"
         />
+      </div>
 
-        {/* Pulsing ring */}
-        <motion.div
-          className="absolute inset-0 rounded-full"
-          style={{ border: `2px solid ${item.color}30` }}
-          animate={{
-            scale: [1, 1.4, 1],
-            opacity: [0.3, 0, 0.3],
-          }}
-          transition={{
-            duration: 2.5,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: index * 0.15,
-          }}
-        />
-      </motion.div>
-
-      {/* Title - Character by character */}
+      {/* Title */}
       <motion.h3
-        className={`${typography.cardTitle} ${spacing.cardTitleMb} text-center`}
+        className="mt-3 text-[15px] font-medium leading-5"
         style={{ color: dark ? "#ffffff" : "#0F0F0F" }}
-        whileHover={{
-          color: item.color,
-          scale: 1.05,
-          transition: { duration: 0.2 }
-        }}
       >
         {titleChars.map((char, i) => (
           <motion.span
@@ -220,96 +129,66 @@ function Card({ item, dark, textColor, index, isInView }) {
         ))}
       </motion.h3>
 
-      {/* Bullet list */}
-      <ul className="w-full mt-1 sm:mt-1.5 md:mt-2 space-y-0.5 sm:space-y-1">
-        {item.bullets.map((b, i) => (
+      {/* Bullets */}
+      <ul className="mt-3 w-full text-left text-[13px] leading-[22px]">
+        {item.bullets.map((bullet, i) => (
           <motion.li
             key={i}
             custom={i}
             variants={bulletVariants}
             initial="hidden"
             animate={isInView ? "visible" : "hidden"}
-            className={`${typography.cardBody} flex items-start gap-1 sm:gap-1.5`}
-            style={{ color: dark ? "#141414" : "#0F0F0F80" }}
+            className="flex items-start gap-1.5"
+            style={{ color: dark ? "#D1D5DB" : "#0F0F0F99" }}
           >
-            <motion.span
-              className="mt-[5px] sm:mt-[2px] md:mt-[4px] lg:mt-[5px] xl:mt-[5px] 2xl:mt-[12px] shrink-0 w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full inline-block"
-              style={{
-                backgroundColor: "#0F0F0F80",
-                opacity: 0.6,
-              }}
-              animate={{
-                scale: [1, 1.5, 1],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: i * 0.15,
-              }}
+            <span
+              className="mt-[7px] inline-block h-[4px] w-[4px] shrink-0 rounded-full"
+              style={{ backgroundColor: dark ? "#D1D5DB" : "#0F0F0F80" }}
             />
-            <span>{b}</span>
+            <span>{bullet}</span>
           </motion.li>
         ))}
       </ul>
-
-
     </motion.div>
   );
 }
 
-// ImbalanceStates.jsx
-export default function ImbalanceStates({ elements = [], loading }) {
-  
+export default function ImbalanceStates() {
   const { dark, textColor } = useTheme();
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, {
     once: true,
     amount: 0.15,
-    margin: "-50px"
+    margin: "-50px",
   });
 
-  // Letter animation for label
   const letterVariants = {
     hidden: { opacity: 0, y: 20, rotateX: -10 },
     visible: (i) => ({
       opacity: 1,
       y: 0,
       rotateX: 0,
-      transition: {
-        delay: i * 0.04,
-        duration: 0.5,
-        ease: [0.22, 1, 0.36, 1],
-      },
+      transition: { delay: i * 0.04, duration: 0.5, ease: [0.22, 1, 0.36, 1] },
     }),
   };
 
-  // Character animation for heading
   const charVariants = {
     hidden: { opacity: 0, y: 15, scale: 0.9 },
     visible: (i) => ({
       opacity: 1,
       y: 0,
       scale: 1,
-      transition: {
-        delay: i * 0.03,
-        duration: 0.5,
-        ease: [0.22, 1, 0.36, 1],
-      },
+      transition: { delay: i * 0.03, duration: 0.5, ease: [0.22, 1, 0.36, 1] },
     }),
   };
 
-  // Split text
-  const labelText = "IMBALANCE STATES";
-  const labelChars = labelText.split("");
-
-  const headingText = "Signs of Elemental Imbalance";
-  const headingChars = headingText.split("");
+  const labelChars = "IMBALANCE STATES".split("");
+  const headingChars = "Signs of Elemental Imbalance".split("");
 
   return (
     <motion.section
       ref={sectionRef}
-      className={`w-full ${spacing.sectionPadding} relative overflow-hidden`}
+      className={`w-full ${spacing.sectionPaddingX} ${spacing.sectionPaddingY}`}
       style={{
         backgroundColor: dark ? "#111827" : "#ffffff",
       }}
@@ -317,43 +196,25 @@ export default function ImbalanceStates({ elements = [], loading }) {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6 }}
     >
-      {/* Background decorative elements */}
       <motion.div
         className="absolute -top-40 -left-40 w-80 h-80 rounded-full blur-3xl opacity-5"
         style={{ backgroundColor: textColor }}
-        animate={{
-          scale: [1, 1.5, 1],
-          opacity: [0.05, 0.08, 0.05],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
+        animate={{ scale: [1, 1.5, 1], opacity: [0.05, 0.08, 0.05] }}
+        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.div
         className="absolute -bottom-40 -right-40 w-80 h-80 rounded-full blur-3xl opacity-5"
         style={{ backgroundColor: textColor }}
-        animate={{
-          scale: [1, 1.3, 1],
-          opacity: [0.05, 0.08, 0.05],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 2
-        }}
+        animate={{ scale: [1, 1.3, 1], opacity: [0.05, 0.08, 0.05] }}
+        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 2 }}
       />
 
-      <div className={spacing.container}>
-
+      <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {/* Heading */}
-        <div className={`text-center ${spacing.headingBlockMb}`}>
-          {/* Label - Character by character */}
-          <motion.p
-            className={`${typography.sectionLabel}`}
-            style={{ color: dark ? "#ffffff" : "#0F0F0F99" }}
+        <div className="text-center mb-10">
+          <p
+            className="text-[13px] sm:text-[14px] font-semibold uppercase tracking-[0.12em] mb-3"
+            style={{ color: dark ? "#ffffff" : "#707070" }}
           >
             {labelChars.map((char, i) => (
               <motion.span
@@ -364,14 +225,13 @@ export default function ImbalanceStates({ elements = [], loading }) {
                 animate={isInView ? "visible" : "hidden"}
                 style={{ display: "inline-block" }}
               >
-                {char}
+                {char === " " ? "\u00A0" : char}
               </motion.span>
             ))}
-          </motion.p>
+          </p>
 
-          {/* Heading - Character by character */}
-          <motion.h2
-            className={`${typography.sectionMbHeading} ${spacing.labelMt}`}
+          <h2
+            className="text-[26px] sm:text-[32px] md:text-[38px] lg:text-[42px] font-medium leading-tight"
             style={{ color: textColor }}
           >
             {headingChars.map((char, i) => (
@@ -382,40 +242,33 @@ export default function ImbalanceStates({ elements = [], loading }) {
                 initial="hidden"
                 animate={isInView ? "visible" : "hidden"}
                 style={{ display: "inline-block" }}
-                transition={{ delay: i * 0.03 + 0.2 }}
               >
                 {char === " " ? "\u00A0" : char}
               </motion.span>
             ))}
-          </motion.h2>
+          </h2>
         </div>
 
-        {/* Desktop: 5-col grid */}
-        <div className={`hidden md:grid md:grid-cols-5 ${spacing.cardMbGap} items-stretch`}>
+        {/* Desktop 5 columns */}
+        <div className="hidden md:grid md:grid-cols-5 gap-5 lg:gap-[32px] items-stretch">
           {PROBLEMS.map((item, i) => (
-            <Card key={i} item={item} dark={dark} textColor={textColor} index={i} isInView={isInView} />
+            <Card key={item.title} item={item} index={i} isInView={isInView} dark={dark} />
           ))}
         </div>
 
-        {/* Mobile: 2-col grid + last card centred */}
+        {/* Mobile 2 columns + centered 5th */}
         <div className="md:hidden">
-          <div className={`grid grid-cols-2 ${spacing.cardGapSm}`}>
+          <div className="grid grid-cols-2 gap-5">
             {PROBLEMS.slice(0, 4).map((item, i) => (
-              <Card key={i} item={item} dark={dark} textColor={textColor} index={i} isInView={isInView} />
+              <Card key={item.title} item={item} index={i} isInView={isInView} dark={dark} />
             ))}
           </div>
-          <motion.div
-            className="flex justify-center mt-3 sm:mt-4"
-            initial={{ opacity: 0, y: 30 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-            transition={{ delay: 0.6, duration: 0.5 }}
-          >
-            <div className="w-[calc(50%-6px)] sm:w-[calc(50%-8px)]">
-              <Card item={PROBLEMS[4]} dark={dark} textColor={textColor} index={4} isInView={isInView} />
+          <div className="flex justify-center mt-5">
+            <div className="w-[calc(50%-10px)]">
+              <Card item={PROBLEMS[4]} index={4} isInView={isInView} dark={dark} />
             </div>
-          </motion.div>
+          </div>
         </div>
-
       </div>
     </motion.section>
   );

@@ -1,14 +1,18 @@
+
 "use client";
 
 import Image from "next/image";
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
+import { Typography } from "@mui/material";
+
 import { IMAGES } from "../../assets/assets";
-import { typography } from "../../theme";
+import { spacing, typography } from "../../theme";
 import { useTheme } from "../../context/ThemeContext";
-import Section from "../../common/Section";
 import SiteContainer from "../../common/SiteContainer";
-import SectionHeader from "../../common/SectionHeader";
+
+const SF_PRO =
+  '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
 
 const items = [
   {
@@ -21,22 +25,19 @@ const items = [
   {
     title: "Breath",
     icon: IMAGES.Breath,
-    description:
-      "Guide and deepen breath, increasing vitality and calm.",
+    description: "Guide and deepen breath, increasing vitality and calm.",
     iconBg: "#EECAD9",
   },
   {
     title: "Mind",
     icon: IMAGES.Mind,
-    description:
-      "Calm thoughts, improve focus, and create mental clarity.",
+    description: "Calm thoughts, improve focus, and create mental clarity.",
     iconBg: "#BFDDF2",
   },
   {
     title: "Energy",
     icon: IMAGES.Energy,
-    description:
-      "Balance the elements and chakras, awakening inner energy.",
+    description: "Balance the elements and chakras, awakening inner energy.",
     iconBg: "#DCC2F2",
   },
 ];
@@ -66,6 +67,7 @@ const itemVariants = {
 
 export default function WhyMudrasMatter() {
   const sectionRef = useRef(null);
+
   const isInView = useInView(sectionRef, {
     once: true,
     amount: 0.3,
@@ -74,54 +76,85 @@ export default function WhyMudrasMatter() {
   const { dark, textColor } = useTheme();
 
   return (
-    <Section
+    <motion.section
       ref={sectionRef}
-      className="why-mudras-section"
-      sx={{
+      className={`
+        w-full
+        ${spacing.sectionPaddingX}
+        pt-6 pb-2
+        sm:pt-8 sm:pb-3
+        md:pt-10 md:pb-4
+        lg:pt-12 lg:pb-1
+      `}
+      style={{
         backgroundColor: dark ? "#111827" : "#ffffff",
-        overflow: "hidden",
       }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.6 }}
     >
       <SiteContainer>
         {/* Section Heading */}
         <motion.div
+          className="text-center mb-12"
           initial={{ opacity: 0, y: -20 }}
-          animate={
-            isInView
-              ? { opacity: 1, y: 0 }
-              : { opacity: 0, y: -20 }
-          }
+          whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
         >
-          <SectionHeader
-            title="Small Gestures. Profound Impact."
-            subtitle="Mudras are simple yet powerful tools to restore balance, enhance well-being and support transformation at every level."
-            align="center"
-            className="why-mudras-header"
-            sx={{
-              mb: { xs: 4, sm: 5, md: 6 },
-              "& h2": {
-                color: textColor,
-                fontFamily:
-                  '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif',
-                fontWeight: 700,
-              },
-              "& p": {
-                color: dark ? "#D1D5DB" : "#374151",
-                fontFamily:
-                  '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif',
-              },
-            }}
-          />
-
           {/* Section Label */}
-          <p
-            className={`${typography.sectionLabel} text-center -mt-4 mb-3`}
-            style={{
-              color: dark ? "#9CA3AF" : "#6B7280",
+          <Typography
+            sx={{
+              textAlign: "center",
+              fontFamily: "Raleway, var(--font-redhat), sans-serif",
+              fontWeight: 700,
+              fontSize: {
+                xs: "12px",
+                sm: "13px",
+                md: "18px",
+              },
+              letterSpacing: "0.1em",
+              textTransform: "uppercase",
+              mb: 1,
+              mt: {
+                xs: -5,
+                sm: -7,
+                md: -10,
+                lg: -12,
+                xl: -12,
+              },
+              color: dark ? "#e5e7eb" : "#0F0F0F99",
             }}
           >
             WHY MUDRAS MATTER
+          </Typography>
+
+          {/* Main Heading */}
+          <h2
+            className={`${typography.solutionSectionHeading} mb-3`}
+            style={{
+              color: textColor,
+              fontWeight: 500,
+              fontStyle: "normal",
+            }}
+          >
+            Small Gestures. Profound Impact.
+          </h2>
+
+          {/* Subtitle */}
+          <p
+            className={`${typography.sectionMb} max-w-2xl mx-auto`}
+            style={{
+              color: dark ? "#e5e7eb" : "#0F0F0FCC",
+              fontFamily: SF_PRO,
+              fontWeight: 500,
+              fontStyle: "normal",
+            }}
+          >
+            Mudras are simple yet powerful tools to restore balance, enhance
+            well-being
+            <br className="hidden sm:inline" />
+            and support transformation at every level.
           </p>
         </motion.div>
 
@@ -195,7 +228,7 @@ export default function WhyMudrasMatter() {
                 <div
                   className="hidden md:block absolute right-0 top-1/2 -translate-y-1/2 w-px h-28"
                   style={{
-                    backgroundColor: dark ? "#374151" : "#E5E7EB",
+                    backgroundColor: dark ? "#ffffff" : "#00000066",
                   }}
                 />
               )}
@@ -203,6 +236,6 @@ export default function WhyMudrasMatter() {
           ))}
         </motion.div>
       </SiteContainer>
-    </Section>
+    </motion.section>
   );
 }

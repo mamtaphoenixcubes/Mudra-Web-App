@@ -4,8 +4,9 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
+
 import { IMAGES } from "../../assets/assets";
-import { maxW, spacing, typography } from "../../theme";
+import { spacing, typography } from "../../theme";
 import { useTheme } from "../../context/ThemeContext";
 
 const steps = [
@@ -54,7 +55,7 @@ const steps = [
     {
         number: "7.",
         title: "Return",
-        description: "Gradually bring awareness hack to the present.",
+        description: "Gradually bring awareness back to the present.",
         icon: IMAGES.Return,
         bg: "bg-[#DCC2F2]",
     },
@@ -114,7 +115,7 @@ export default function StepsOfPractice() {
         }),
     };
 
-    // Step card animation
+    // Step animation
     const stepVariants = {
         hidden: { opacity: 0, y: 30, scale: 0.95 },
         visible: {
@@ -174,7 +175,7 @@ export default function StepsOfPractice() {
         },
     };
 
-    const labelText = "STEPS OF PRACTICE";
+    const labelText = "TYPE OF MUDRAS";
     const labelChars = labelText.split("");
 
     const headingText = "A Simple Yet Powerful Practice";
@@ -188,7 +189,11 @@ export default function StepsOfPractice() {
     return (
         <motion.section
             ref={sectionRef}
-            className={`w-full ${spacing.sectionPadding} relative overflow-hidden`}
+            className={`
+                w-full
+                ${spacing.sectionPaddingX}
+                ${spacing.sectionPaddingY}
+            `}
             style={{
                 backgroundColor: dark ? "#111827" : "#ffffff",
             }}
@@ -196,44 +201,24 @@ export default function StepsOfPractice() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6 }}
         >
-            {/* Background decorative elements */}
-            <motion.div
-                className="absolute -top-40 -left-40 w-80 h-80 rounded-full blur-3xl opacity-5 pointer-events-none"
-                style={{ backgroundColor: textColor }}
-                animate={{
-                    scale: [1, 1.5, 1],
-                    opacity: [0.05, 0.08, 0.05],
-                }}
-                transition={{
-                    duration: 10,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                }}
-            />
-
-            <motion.div
-                className="absolute -bottom-40 -right-40 w-80 h-80 rounded-full blur-3xl opacity-5 pointer-events-none"
-                style={{ backgroundColor: textColor }}
-                animate={{
-                    scale: [1, 1.3, 1],
-                    opacity: [0.05, 0.08, 0.05],
-                }}
-                transition={{
-                    duration: 8,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                    delay: 2,
-                }}
-            />
-
             <div className={`${spacing.container} relative z-10`}>
+
                 {/* Heading block */}
                 <div className={`text-center ${spacing.headingBlockMb}`}>
+
                     {/* Section label */}
                     <motion.p
                         className={typography.sectionLabel}
                         style={{
-                            color: dark ? "#ffffff" : "#0F0F0F99",
+                            textAlign: "center",
+                            fontFamily: "Raleway, var(--font-redhat), sans-serif",
+                            fontWeight: 700,
+                            fontSize: "clamp(12px, 1.2vw, 18px)",
+                            letterSpacing: "0.1em",
+                            textTransform: "uppercase",
+                            marginBottom: 5,
+                            marginTop: "-16px",
+                            color: dark ? "#e5e7eb" : "#0F0F0F99",
                         }}
                     >
                         {labelChars.map((char, i) => (
@@ -252,8 +237,12 @@ export default function StepsOfPractice() {
 
                     {/* Main heading */}
                     <motion.h2
-                        className={`${typography.sectionMbHeading} ${spacing.labelMt}`}
-                        style={{ color: textColor }}
+                        className={`${typography.solutionSectionHeading} mb-3`}
+                        style={{
+                            color: textColor,
+                            fontWeight: 500,
+                            fontStyle: "normal",
+                        }}
                     >
                         {headingChars.map((char, i) => (
                             <motion.span
@@ -263,7 +252,9 @@ export default function StepsOfPractice() {
                                 initial="hidden"
                                 animate={isInView ? "visible" : "hidden"}
                                 style={{ display: "inline-block" }}
-                                transition={{ delay: i * 0.025 + 0.2 }}
+                                transition={{
+                                    delay: i * 0.025 + 0.2,
+                                }}
                             >
                                 {char === " " ? "\u00A0" : char}
                             </motion.span>
@@ -272,9 +263,11 @@ export default function StepsOfPractice() {
 
                     {/* Subtitle */}
                     <motion.p
-                        className={`${typography.sectionMbBody} ${maxW.sectionBody} ${spacing.bodyMt}`}
+                        className={`${typography.sectionMb} max-w-9xl mx-auto`}
                         style={{
-                            color: dark ? "#ffffff" : "#0F0F0FCC",
+                            color: dark ? "#e5e7eb" : "#0F0F0FCC",
+                            fontWeight: 500,
+                            fontStyle: "normal",
                         }}
                     >
                         {subtitleWords.map((word, i) => (
@@ -288,7 +281,9 @@ export default function StepsOfPractice() {
                                     display: "inline-block",
                                     marginRight: "0.25em",
                                 }}
-                                transition={{ delay: i * 0.04 + 0.4 }}
+                                transition={{
+                                    delay: i * 0.04 + 0.4,
+                                }}
                             >
                                 {word}
                             </motion.span>
@@ -296,9 +291,27 @@ export default function StepsOfPractice() {
                     </motion.p>
                 </div>
 
-                {/* Steps row */}
-                <div className={spacing.stepsScrollWrapper}>
-                    <div className={spacing.stepsInnerRow}>
+                {/* Steps timeline */}
+                <div
+                    className="
+                        w-full
+                        overflow-x-auto
+                        overflow-y-hidden
+                        md:overflow-visible
+                        [scrollbar-width:none]
+                        [&::-webkit-scrollbar]:hidden
+                    "
+                >
+                    <div
+                        className="
+                            flex
+                            flex-row
+                            items-start
+                            w-max
+                            min-w-full
+                            md:w-full
+                        "
+                    >
                         {steps.map((step, i) => {
                             const titleParts = step.title.split(" ");
                             const descWords = step.description.split(" ");
@@ -306,30 +319,114 @@ export default function StepsOfPractice() {
                             return (
                                 <motion.div
                                     key={step.number}
-                                    className="flex flex-row items-start flex-1 min-w-0"
+                                    className="
+                                        relative
+                                        flex
+                                        flex-col
+                                        items-center
+                                        flex-none
+                                        w-[116px]
+                                        md:flex-1
+                                        md:w-0
+                                        md:min-w-0
+                                    "
                                     variants={stepVariants}
                                     initial="hidden"
                                     animate={isInView ? "visible" : "hidden"}
-                                    transition={{ delay: i * 0.08 }}
+                                    transition={{
+                                        delay: i * 0.08,
+                                    }}
                                     whileHover={{
                                         y: -5,
                                         transition: { duration: 0.3 },
                                     }}
                                 >
+                                    {/* Dashed connector */}
+                                    {i < steps.length - 1 && (
+                                        <motion.div
+                                            className="
+                                                absolute
+                                                top-[25px]
+                                                sm:top-[29.6px]
+                                                md:top-[29.5px]
+                                                xl:top-[44.6px]
+
+                                                left-[calc(50%+33px)]
+                                                sm:left-[calc(50%+37.6px)]
+                                                md:left-[calc(50%+37.5px)]
+                                                xl:left-[calc(50%+52.6px)]
+
+                                                w-[calc(100%-66px)]
+                                                sm:w-[calc(100%-75.2px)]
+                                                md:w-[calc(100%-75px)]
+                                                xl:w-[calc(100%-105.2px)]
+
+                                                h-0
+                                                z-0
+                                                pointer-events-none
+                                            "
+                                            variants={connectorVariants}
+                                            initial="hidden"
+                                            animate={isInView ? "visible" : "hidden"}
+                                            transition={{
+                                                delay: i * 0.08 + 0.3,
+                                            }}
+                                            style={{
+                                                transformOrigin: "left center",
+                                            }}
+                                        >
+                                            <div
+                                                className="w-full"
+                                                style={{
+                                                    borderTop: `1px dashed ${
+                                                        dark ? "#4B5563" : "#00000066"
+                                                    }`,
+                                                }}
+                                            />
+                                        </motion.div>
+                                    )}
+
                                     {/* Step content */}
                                     <div
-                                        className={`flex flex-col items-center text-center flex-1 min-w-0 ${spacing.stepsItemPx}`}
+                                        className="
+                                            relative
+                                            z-10
+                                            flex
+                                            flex-col
+                                            items-center
+                                            text-center
+                                            w-full
+                                            min-w-0
+                                            px-1
+                                            md:px-1
+                                            lg:px-2
+                                        "
                                     >
                                         {/* Circular icon */}
                                         <motion.div
                                             className={`
-                        ${step.bg}
-                        rounded-full
-                        shrink-0
-                        ${spacing.stepsIconBox}
-                        ${spacing.stepsIconBoxMb}
-                        flex items-center justify-center relative
-                      `}
+                                                ${step.bg}
+                                                w-[50px]
+                                                h-[50px]
+                                                sm:w-[59.207px]
+                                                sm:h-[59.207px]
+                                                md:w-[59px]
+                                                md:h-[59px]
+                                                lg:w-[59px]
+                                                lg:h-[59px]
+                                                xl:w-[89.207px]
+                                                xl:h-[89.207px]
+                                                2xl:w-[89.207px]
+                                                2xl:h-[89.207px]
+                                                rounded-full
+                                                shrink-0
+                                                mb-2
+                                                flex
+                                                items-center
+                                                justify-center
+                                                relative
+                                                z-10
+                                            `}
                                             whileHover={{
                                                 scale: 1.15,
                                                 rotate: 5,
@@ -339,17 +436,39 @@ export default function StepsOfPractice() {
                                             <Image
                                                 src={step.icon}
                                                 alt={`${step.title} icon`}
-                                                width={24}
-                                                height={24}
-                                                className={`${spacing.stepsIconInner} object-contain relative z-10`}
+                                                width={47}
+                                                height={47}
+                                                className="
+                                                    w-[26.64px]
+                                                    h-[26.65px]
+                                                    sm:w-[31px]
+                                                    sm:h-[31px]
+                                                    md:w-[26px]
+                                                    md:h-[26px]
+                                                    lg:w-[31px]
+                                                    lg:h-[31px]
+                                                    xl:w-[46.64px]
+                                                    xl:h-[46.65px]
+                                                    2xl:w-[46.64px]
+                                                    2xl:h-[46.65px]
+                                                    object-contain
+                                                    relative
+                                                    z-10
+                                                "
                                             />
 
                                             {/* Pulsing ring */}
                                             <motion.div
-                                                className="absolute inset-0 rounded-full pointer-events-none"
+                                                className="
+                                                    absolute
+                                                    inset-0
+                                                    rounded-full
+                                                    pointer-events-none
+                                                "
                                                 style={{
-                                                    border: `2px solid ${dark ? "#9CA3AF" : "#00000020"
-                                                        }`,
+                                                    border: `2px solid ${
+                                                        dark ? "#9CA3AF" : "#00000020"
+                                                    }`,
                                                 }}
                                                 animate={{
                                                     scale: [1, 1.3, 1],
@@ -366,12 +485,24 @@ export default function StepsOfPractice() {
 
                                         {/* Step title */}
                                         <motion.p
-                                            className={`${typography.stepsTitle} mb-1`}
+                                            className={`
+                                                ${typography.benefitTitle}
+                                                mb-2
+                                                w-full
+                                                flex
+                                                flex-wrap
+                                                items-start
+                                                justify-center
+                                                content-start
+                                                text-center
+                                                leading-tight
+                                            `}
                                             style={{
-                                                color: dark ? "#ffffff" : "#0F0F0F",
+                                                color: dark ? "#F9FAFB" : "#0F0F0FCC",
                                             }}
                                         >
-                                            {step.number}{" "}
+                                            <span>{step.number}</span>{" "}
+
                                             {titleParts.map((word, idx) => (
                                                 <motion.span
                                                     key={idx}
@@ -394,7 +525,7 @@ export default function StepsOfPractice() {
 
                                         {/* Step description */}
                                         <motion.p
-                                            className={typography.stepsBody}
+                                            className={`${typography.benefitBody} text-center`}
                                             style={{
                                                 color: dark ? "#D1D5DB" : "#0F0F0F80",
                                             }}
@@ -419,31 +550,6 @@ export default function StepsOfPractice() {
                                             ))}
                                         </motion.p>
                                     </div>
-
-                                    {i < steps.length - 1 && (
-                                        <motion.div
-                                            className="
-                                                  hidden md:flex
-                                                  items-center shrink-0 self-center
-                                                  mt-0 md:mt-[-100] lg:mt-[-150] xl:mt-[-150]"
-                                            variants={connectorVariants}
-                                            initial="hidden"
-                                            animate={isInView ? "visible" : "hidden"}
-                                            transition={{ delay: i * 0.08 + 0.3 }}
-                                            style={{
-                                                width: "50px",
-                                                height: "1px",
-                                                transformOrigin: "left center",
-                                            }}
-                                        >
-                                            <div
-                                                style={{
-                                                    width: "100%",
-                                                    borderTop: `1px dashed ${dark ? "#4B5563" : "#00000066"}`,
-                                                }}
-                                            />
-                                        </motion.div>
-                                    )}
                                 </motion.div>
                             );
                         })}

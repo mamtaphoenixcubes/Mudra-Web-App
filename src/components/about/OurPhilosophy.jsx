@@ -73,7 +73,7 @@ export default function OurPhilosophy() {
     <motion.section
       id="our-philosophy"
       ref={sectionRef}
-      className={`w-full ${spacing.sectionPaddingX} ${spacing.sectionPaddingY}`}
+      className={`w-full ${spacing.sectionPaddingX} pt-6 pb-12 sm:pt-8 sm:pb-12 md:pt-10 md:pb-16`}
       style={{
         backgroundColor: "#E3DDFF",
       }}
@@ -83,19 +83,36 @@ export default function OurPhilosophy() {
     >
       <div className="mx-auto w-full">
         {/* HEADING */}
-        <motion.div 
-          className="text-center mb-12"
+        <motion.div
+          className="text-center mb-8 md:mb-10"
           initial={{ opacity: 0, y: -20 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: -20 }}
           transition={{ duration: 0.6 }}
         >
-          <p className={`${typography.sectionLabel} mb-2`} style={{ color: dark ? "#44484e" : "#0F0F0F99" }}>
+          <p
+            className={`${typography.sectionLabel} mb-2`}
+            style={{
+              color: dark ? "#44484e" : "#0F0F0F99",
+            }}
+          >
             OUR PHILOSOPHY
           </p>
-          <h2 className={`${typography.sectionHeading} mb-3`} style={{ color: textColor }}>
+
+          <h2
+            className={`${typography.sectionHeading} mb-3`}
+            style={{
+              color: textColor,
+            }}
+          >
             Ancient Wisdom. Modern Life. Real Transformation.
           </h2>
-          <p className={`${typography.sectionMb} max-w-2xl mx-auto`} style={{ color: dark ? "#ffffff" : "#0F0F0FCC" }}>
+
+          <p
+            className={`${typography.sectionMb} max-w-2xl mx-auto`}
+            style={{
+              color: dark ? "#ffffff" : "#0F0F0FCC",
+            }}
+          >
             We believe true well-being comes from aligning body, mind, and
             <br className="hidden sm:inline" />
             energy. Mudras, Yoga Nidra and the five elements work together to
@@ -165,9 +182,9 @@ export default function OurPhilosophy() {
               {/* VERTICAL DIVIDER */}
               {i < pillars.length - 1 && (
                 <div
-                  className="hidden md:block absolute right-0 top-1/2 -translate-y-1/2 w-px h-32"
+                  className="hidden md:block absolute right-0 top-1/2 -translate-y-1/2 w-px h-50"
                   style={{
-                    backgroundColor: "rgba(154, 133, 254, 0.5)",
+                    backgroundColor: "#00000066",
                   }}
                 />
               )}

@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -48,8 +49,8 @@ export default function ApproachSection() {
       transition: {
         staggerChildren: 0.15,
         delayChildren: 0.2,
-      }
-    }
+      },
+    },
   };
 
   const itemVariants = {
@@ -59,9 +60,9 @@ export default function ApproachSection() {
       y: 0,
       transition: {
         duration: 0.6,
-        ease: [0.22, 1, 0.36, 1]
-      }
-    }
+        ease: [0.22, 1, 0.36, 1],
+      },
+    },
   };
 
   return (
@@ -69,8 +70,8 @@ export default function ApproachSection() {
       ref={sectionRef}
       className={`
         w-full
-        ${spacing.sectionPaddingX}
-        ${spacing.sectionPaddingY}
+        ${spacing.sectionPaddingWX}
+        pt-6 pb-10 sm:pt-8 sm:pb-12 md:pt-10 md:pb-15
       `}
       style={{
         backgroundColor: dark ? "#111827" : "#ffffff",
@@ -79,54 +80,67 @@ export default function ApproachSection() {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6 }}
     >
-      <div className=" mx-auto">
+      <div className="mx-auto">
 
         {/* Heading */}
-        <motion.div 
-          className="text-center mb-12"
+        <motion.div
+          className="text-center mb-8 md:mb-10"
           initial={{ opacity: 0, y: -20 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: -20 }}
           transition={{ duration: 0.6 }}
         >
-          <p className={`${typography.sectionLabel} mb-2`} style={{ color: dark ? "#9ca3af" : "#0F0F0F99" }}>
+          <p
+            className={`${typography.sectionLabel} mb-2`}
+            style={{
+              color: dark ? "#9ca3af" : "#0F0F0F99",
+            }}
+          >
             OUR APPROACH
           </p>
-          <h2 className={`${typography.sectionHeading} mb-3`} style={{ color: textColor }}>
+
+          <h2
+            className={`${typography.sectionHeading} mb-3`}
+            style={{ color: textColor }}
+          >
             Intro to Mudras & Yoga Nidra
           </h2>
-          <p className={`${typography.sectionMb} max-w-2xl mx-auto`} style={{ color: dark ? "#e5e7eb" : "#0F0F0FCC" }}>
+
+          <p
+            className={`${typography.sectionMb} max-w-2xl mx-auto`}
+            style={{ color: dark ? "#e5e7eb" : "#0F0F0FCC" }}
+          >
             Ancient practices. Holistic healing. Everyday transformation.
           </p>
         </motion.div>
 
         {/* 2 Columns Row */}
-        <motion.div 
+        <motion.div
           className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 relative items-center"
           variants={containerVariants}
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
         >
           {approaches.map((item, index) => (
-            <motion.div 
-              key={item.id} 
+            <motion.div
+              key={item.id}
               className="relative flex items-start gap-5 px-4"
               variants={itemVariants}
               whileHover={{
                 y: -4,
-                transition: { duration: 0.2 }
+                transition: { duration: 0.2 },
               }}
             >
               {/* Circular Photo */}
-              <motion.div 
-                className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden shrink-0 border"
+              <motion.div
+                className="w-24 h-24 sm:w-28 sm:h-28 md:w-20 md:h-20 lg:w-30 lg:h-30 rounded-full overflow-hidden shrink-0 border"
                 style={{
                   backgroundColor: dark ? "#374151" : "#f3f4f6",
-                  borderColor: dark ? "#4b5563" : "#e5e7eb"
+                  borderColor: dark ? "#4b5563" : "#e5e7eb",
                 }}
                 whileHover={{
                   scale: 1.1,
                   rotate: 5,
-                  transition: { duration: 0.3 }
+                  transition: { duration: 0.3 },
                 }}
               >
                 <Image
@@ -140,18 +154,34 @@ export default function ApproachSection() {
 
               {/* Text Content */}
               <div className="flex-1 min-w-0">
-                <h3 className={`${typography.cardTitle} mb-1`} style={{ color: dark ? "#f9fafb" : "#0F0F0FCC" }}>
+                <h3
+                  className={`${typography.cardTitle} mb-1`}
+                  style={{ color: dark ? "#f9fafb" : "#0F0F0FCC" }}
+                >
                   {item.title}
                 </h3>
-                <p className={`${typography.cardBody} mb-3 leading-relaxed`} style={{ color: dark ? "#d1d5db" : "#0F0F0F80" }}>
+
+                <p
+                  className={`${typography.cardBody} mb-3 leading-relaxed`}
+                  style={{ color: dark ? "#d1d5db" : "#0F0F0F80" }}
+                >
                   {item.description}
                 </p>
 
                 {/* Bullets */}
                 <ul className="space-y-1.5">
                   {item.bullets.map((b, i) => (
-                    <li key={i} className={`${typography.cardBody} flex items-start gap-2 leading-tight`} style={{ color: dark ? "#d1d5db" : "#0F0F0F80" }}>
-                      <span className="font-bold" style={{ color: dark ? "#9ca3af" : "#9ca3af" }}>•</span>
+                    <li
+                      key={i}
+                      className={`${typography.cardBody} flex items-start gap-2 leading-tight`}
+                      style={{ color: dark ? "#d1d5db" : "#0F0F0F80" }}
+                    >
+                      <span
+                        className="font-bold"
+                        style={{ color: dark ? "#9ca3af" : "#0F0F0F80" }}
+                      >
+                        •
+                      </span>
                       <span>{b}</span>
                     </li>
                   ))}
@@ -160,17 +190,16 @@ export default function ApproachSection() {
 
               {/* Vertical line divider for desktop */}
               {index === 0 && (
-                <div 
+                <div
                   className="hidden md:block absolute right-0 top-1/2 -translate-y-1/2 w-px h-46"
-                  style={{ 
-                    backgroundColor: dark ? "#374151" : "#00000066"
+                  style={{
+                    backgroundColor: dark ? "#374151" : "#00000066",
                   }}
                 />
               )}
             </motion.div>
           ))}
         </motion.div>
-
       </div>
     </motion.section>
   );

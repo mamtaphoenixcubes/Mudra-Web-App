@@ -11,6 +11,7 @@ import { motion } from "framer-motion";
 import Section from "../../common/Section";
 import SiteContainer from "../../common/SiteContainer";
 import SectionHeader from "../../common/SectionHeader";
+import { typography } from "../../theme/typography";
 
 const FIGMA_CARDS = [
   {
@@ -158,33 +159,35 @@ export default function ProblemSection() {
           <Typography
             sx={{
               textAlign: "center",
-              fontFamily: "var(--font-redhat)",
-              fontWeight: 600,
-              fontSize: { xs: "12px", sm: "13px" },
+              fontFamily: "Raleway, var(--font-redhat), sans-serif",
+              fontWeight: 700,
+              fontSize: { xs: "12px", sm: "13px", md: "18px" },
               letterSpacing: "0.1em",
               textTransform: "uppercase",
               mb: 1,
-              mt: -4,
+              mt: -5,
+              color: "#0F0F0F99",
             }}
           >
             The Problem
           </Typography>
-
           <SectionHeader
             title="Life Feels Overwhelming"
+            titleClassName={typography.sectionHeading}
             subtitle="Stress, anxiety, poor sleep, emotional imbalance and constant overload keep you away from your best self."
             align="center"
             titleColor={textColor}
             subtitleColor={dark ? "#9ca3af" : "#0F0F0FCC"}
             sx={{
               mb: { xs: 4, sm: 5, md: 6 },
-              // Force title + subtitle to use textColor / correct dark-mode tone,
-              // overriding SectionHeader's internal Typography defaults.
               "& h2": {
                 color: `${textColor} !important`,
+                fontWeight: "500 !important",
               },
               "& p": {
                 color: `${dark ? "#9ca3af" : "#0F0F0FCC"} !important`,
+                fontFamily: '"SF Pro Display", sans-serif !important',
+                fontWeight: "500 !important",
               },
             }}
           />
@@ -202,8 +205,7 @@ export default function ProblemSection() {
                 lg: "repeat(5, 1fr)",
               },
               gap: { xs: 2, sm: 2.5, md: 3, lg: 4 },
-              pl: { xs: 2, sm: 3, md: 4, lg: 6, xl: 8 },
-              pr: { xs: 2, sm: 3, md: 4, lg: 6, xl: 8 },
+              // Removed the large side paddings to let the grid fill the container width
             }}
           >
             {[1, 2, 3, 4, 5].map((idx) => (
@@ -270,9 +272,8 @@ export default function ProblemSection() {
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(2, 1fr)",
-              gap: "16px",
-              paddingLeft: "16px",
-              paddingRight: "16px",
+              gap: "20px", // slightly increased gap for wider cards
+              // Removed horizontal padding so cards span the container
             }}
             className="problem-cards-grid"
           >
@@ -288,27 +289,19 @@ export default function ProblemSection() {
         )}
       </SiteContainer>
 
-      {/* Responsive grid override for md+ (5 columns + gap + side padding) */}
+      {/* Responsive grid override: 5 columns on md+, no extra side padding */}
       <style jsx global>{`
-        @media (min-width: 600px) {
-          .problem-cards-grid {
-            padding-left: 24px !important;
-            padding-right: 24px !important;
-          }
-        }
         @media (min-width: 900px) {
           .problem-cards-grid {
             grid-template-columns: repeat(5, 1fr) !important;
-            gap: 24px !important;
-            padding-left: 32px !important;
-            padding-right: 32px !important;
+            gap: 28px !important;
+            /* removed padding-left/right to increase card width */
           }
         }
         @media (min-width: 1200px) {
           .problem-cards-grid {
-            gap: 32px !important;
-            padding-left: 48px !important;
-            padding-right: 48px !important;
+            gap: 36px !important;
+            /* removed padding-left/right to increase card width */
           }
         }
       `}</style>
@@ -375,10 +368,11 @@ function ProblemCard({ card, dark }) {
       <Typography
         component="h3"
         sx={{
-          fontFamily: "var(--font-redhat)",
+          fontFamily:
+            '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif',
           fontWeight: 600,
           fontSize: { xs: "14px", sm: "15px", md: "16px" },
-          color: "#111827",
+          color: "#0F0F0F",
           mb: 0.75,
           textAlign: "center",
         }}
@@ -389,10 +383,11 @@ function ProblemCard({ card, dark }) {
       {/* Description */}
       <Typography
         sx={{
-          fontFamily: "var(--font-redhat)",
+          fontFamily:
+            '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif',
           fontWeight: 400,
           fontSize: { xs: "12px", sm: "13px" },
-          color: "rgba(17, 24, 39, 0.7)",
+          color: "#0F0F0F80",
           maxWidth: 180,
           textAlign: "center",
           lineHeight: 1.5,

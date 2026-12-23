@@ -22,11 +22,11 @@ function ElementCard({ el, dark, textColor, index, isInView, onCardClick }) {
   // Split text for animations
   const nameChars = el.name.split("");
   const fingerWords = el.finger.split(" ");
-const descText = (el.characteristics || [])
-  .map((item) => item.name)
-  .join(", ");
+  const descText = (el.characteristics || [])
+    .map((item) => item.name)
+    .join(", ");
 
-const descWords = descText.split(" ");
+  const descWords = descText.split(" ");
 
   // Card animation
   const cardVariants = {
@@ -182,7 +182,7 @@ const descWords = descText.split(" ");
       <motion.div
         className={`${spacing.fingerDivider} mb-2 sm:mb-2.5 md:mb-3`}
         style={{
-          backgroundColor: "#4b5563" ,
+          backgroundColor: "#4b5563",
           opacity: 0.3,
         }}
         initial={{ width: 0, opacity: 0 }}
@@ -226,23 +226,23 @@ export default function FingerMapping({ elements = [], loading }) {
     amount: 0.15,
     margin: "-50px"
   });
-const formattedElements = elements.map((item) => ({
-  key: item.Name,
-  name: item.Name || "",
-  finger: item.Finger || "",
-  description: item.Description || "",
-  overview: item.Overview || "",
-  image: item.Image?.url || "",
-  documentId: item.documentId,
-  characteristics: (item.Characteristics || [])
-    .filter((characteristic) => characteristic.IsActive)
-    .map((characteristic) => ({
-      name: characteristic.Name || "",
-      description: characteristic.Description || "",
-      documentId: characteristic.documentId,
-    })),
-  color: "#9C27B0",
-}));
+  const formattedElements = elements.map((item) => ({
+    key: item.Name,
+    name: item.Name || "",
+    finger: item.Finger || "",
+    description: item.Description || "",
+    overview: item.Overview || "",
+    image: item.Image?.url || "",
+    documentId: item.documentId,
+    characteristics: (item.Characteristics || [])
+      .filter((characteristic) => characteristic.IsActive)
+      .map((characteristic) => ({
+        name: characteristic.Name || "",
+        description: characteristic.Description || "",
+        documentId: characteristic.documentId,
+      })),
+    color: "#9C27B0",
+  }));
 
   const handleCardClick = (id) => {
     const targetUrl = `/ElementDetailTemplate?id=${id}`;
@@ -311,7 +311,11 @@ const formattedElements = elements.map((item) => ({
   return (
     <motion.section
       ref={sectionRef}
-      className={`w-full ${spacing.sectionPadding} relative overflow-hidden`}
+      className={`
+                w-full
+                ${spacing.sectionPaddingWX}
+                ${spacing.sectionPaddingY}
+            `}
       style={{
         backgroundColor: dark ? "#111827" : "#ffffff",
       }}
@@ -319,36 +323,8 @@ const formattedElements = elements.map((item) => ({
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6 }}
     >
-      {/* Background decorative elements */}
-      <motion.div
-        className="absolute -top-40 -left-40 w-80 h-80 rounded-full blur-3xl opacity-5"
-        style={{ backgroundColor: textColor }}
-        animate={{
-          scale: [1, 1.5, 1],
-          opacity: [0.05, 0.08, 0.05],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
-      />
-      <motion.div
-        className="absolute -bottom-40 -right-40 w-80 h-80 rounded-full blur-3xl opacity-5"
-        style={{ backgroundColor: textColor }}
-        animate={{
-          scale: [1, 1.3, 1],
-          opacity: [0.05, 0.08, 0.05],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 2
-        }}
-      />
 
-      <div className={spacing.container}>
+      <div className={`${spacing.container} relative z-10`}>
 
         {/* Heading block */}
         <div className={`text-center ${spacing.headingBlockMb}`}>
@@ -426,7 +402,7 @@ const formattedElements = elements.map((item) => ({
                   textColor={textColor}
                   index={i}
                   isInView={isInView}
-                    onCardClick={handleCardClick}
+                  onCardClick={handleCardClick}
                 />
               </div>
 
@@ -446,7 +422,7 @@ const formattedElements = elements.map((item) => ({
                   textColor={textColor}
                   index={0}
                   isInView={isInView}
-                    onCardClick={handleCardClick}
+                  onCardClick={handleCardClick}
                 />
               </div>
 
@@ -464,7 +440,7 @@ const formattedElements = elements.map((item) => ({
                   textColor={textColor}
                   index={1}
                   isInView={isInView}
-                    onCardClick={handleCardClick}
+                  onCardClick={handleCardClick}
                 />
               </div>
             </div>
@@ -479,7 +455,7 @@ const formattedElements = elements.map((item) => ({
                   textColor={textColor}
                   index={2}
                   isInView={isInView}
-                    onCardClick={handleCardClick}
+                  onCardClick={handleCardClick}
                 />
               </div>
 
@@ -497,7 +473,7 @@ const formattedElements = elements.map((item) => ({
                   textColor={textColor}
                   index={3}
                   isInView={isInView}
-                    onCardClick={handleCardClick}
+                  onCardClick={handleCardClick}
                 />
               </div>
             </div>
@@ -511,7 +487,7 @@ const formattedElements = elements.map((item) => ({
                 textColor={textColor}
                 index={4}
                 isInView={isInView}
-                  onCardClick={handleCardClick}
+                onCardClick={handleCardClick}
               />
             </div>
           )}

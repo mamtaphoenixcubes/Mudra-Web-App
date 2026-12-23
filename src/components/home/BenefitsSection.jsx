@@ -5,6 +5,7 @@ import { IMAGES } from "../../assets/assets";
 import { useTheme } from "../../context/ThemeContext";
 import { motion } from "framer-motion";
 import { spacing, typography } from "../../theme";
+import { Typography } from "@mui/material";
 
 const BENEFITS = [
   { title: "Reduce Stress", description: "Clam your mind and release daily stress and tension.", image: IMAGES.ReduceStress, bgColor: "bg-problem-1" },
@@ -40,7 +41,7 @@ export default function BenefitsSection() {
   const { dark, textColor } = useTheme();
 
   return (
-    <section className={`${spacing.sectionPaddingX} ${spacing.sectionPaddingY}`} style={{ backgroundColor: dark ? "#111827" : "#ffffff" }}>
+    <section className={`${spacing.sectionPaddingWX} ${spacing.sectionPaddingY}`} style={{ backgroundColor: dark ? "#111827" : "#ffffff" }}>
       <div>
 
         {/* Heading */}
@@ -51,12 +52,32 @@ export default function BenefitsSection() {
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
-          <p className={`${typography.sectionLabel} mb-2`} style={{ color: dark ? "#9ca3af" : "#6b7280" }}>
+           <Typography
+            sx={{
+              textAlign: "center",
+              fontFamily: "Raleway, var(--font-redhat), sans-serif",
+              fontWeight: 700,
+              fontSize: { xs: "12px", sm: "13px", md: "18px" },
+              letterSpacing: "0.1em",
+              textTransform: "uppercase",
+              mb: 1,
+              mt: -4,
+              color: "#0F0F0F99",
+            }}
+          >
             BENEFITS
-          </p>
-          <h2 className={`${typography.sectionSbHeading} mb-4`} style={{ color: textColor }}>
+          </Typography>
+           <h2
+            className={`${typography.solutionSectionHeading} mb-3`}
+            style={{
+              color: textColor,
+              fontWeight: "500 !important",
+              fontStyle: "normal",
+            }}
+          >
             Transform Your Life. Naturally.
           </h2>
+
         </motion.div>
 
         {/* 5 Items Row - Grid approach */}
@@ -103,12 +124,12 @@ export default function BenefitsSection() {
               </motion.div>
 
               {/* Title */}
-              <h3 className={`${typography.fingerName} mb-1`} style={{ color: dark ? "#f3f4f6" : "#111827" }}>
+              <h3 className={`${typography.fingerName} mb-1`} style={{ color: dark ? "#f3f4f6" : "#0F0F0F" }}>
                 {item.title}
               </h3>
 
               {/* Text */}
-              <p className={`${typography.playerAboutBody}`} style={{ color: dark ? "#9ca3af" : "#4b5563" }}>
+              <p className={`${typography.playerAboutBody}`} style={{ color: dark ? "#9ca3af" : "#0F0F0F80" }}>
                 {item.description}
               </p>
             </motion.div>

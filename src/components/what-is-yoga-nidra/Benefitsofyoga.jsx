@@ -1,61 +1,70 @@
+
 "use client";
 
 import { useRef, useEffect, useState } from "react";
+import { Box, Typography } from "@mui/material";
 import { motion, useInView } from "framer-motion";
-import { card, spacing, typography } from "../../theme";
+
 import { useTheme } from "../../context/ThemeContext";
 import { mudraService } from "../../services/apiService";
+import Section from "../../common/Section";
+import SiteContainer from "../../common/SiteContainer";
+import SectionHeader from "../../common/SectionHeader";
+import { typography, spacing } from "../../theme";
+
+// ==========================================
+// FALLBACK BENEFITS
+// ==========================================
 
 const fallbackBenefits = [
   {
     title: "Deep Relaxation",
-    description: "Activates the body's relaxation response and calms the nervous system.",
-    bg: "bg-problem-1",
+    description:
+      "Activates the body's relaxation response and calms the nervous system.",
     cardBg: "#FFF6BF",
     icon: "🧘",
-    color: "#ef4444"
+    color: "#ef4444",
   },
   {
     title: "Better Sleep",
     description: "Improves sleep quality and helps reduce insomnia.",
-    bg: "bg-problem-2",
     cardBg: "#EBCFFF",
     icon: "😴",
-    color: "#8b5cf6"
+    color: "#8b5cf6",
   },
   {
     title: "Stress Relief",
     description: "Reduces stress anxiety and emotional overwhelm.",
-    bg: "bg-problem-3",
     cardBg: "#CBECFF",
     icon: "🌿",
-    color: "#06b6d4"
+    color: "#06b6d4",
   },
   {
     title: "Emotional Balance",
     description: "Supports emotional healing and inner stability.",
-    bg: "bg-problem-4",
     cardBg: "#FFDBE7",
     icon: "⚖️",
-    color: "#10b981"
+    color: "#10b981",
   },
   {
     title: "Improved Focus",
     description: "Enhances clarity concentration and mental performance.",
-    bg: "bg-problem-5",
     cardBg: "#E9FFDB",
     icon: "🎯",
-    color: "#f59e0b"
+    color: "#f59e0b",
   },
   {
     title: "Energy Restoration",
     description: "Replenishes energy and promotes overall well-being.",
-    bg: "bg-problem-1",
     cardBg: "#FFF6BF",
     icon: "⚡",
-    color: "#3b82f6"
+    color: "#3b82f6",
   },
 ];
+
+// ==========================================
+// BENEFIT ICON METADATA
+// ==========================================
 
 const YOGA_BENEFIT_METADATA = {
   "deep relaxation": { icon: "🧘", color: "#ef4444" },
@@ -66,287 +75,512 @@ const YOGA_BENEFIT_METADATA = {
   "energy restoration": { icon: "⚡", color: "#3b82f6" },
 };
 
-// ─── Animation Variants ──────────────────────────────────────
+// ==========================================
+// ANIMATION VARIANTS
+// ==========================================
 
-// Letter animation for label
-const letterVariants = {
-  hidden: { opacity: 0, y: 20, rotateX: -10 },
-  visible: (i) => ({
-    opacity: 1,
-    y: 0,
-    rotateX: 0,
-    transition: {
-      delay: i * 0.04,
-      duration: 0.5,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  }),
-};
-
-// Character animation for heading
-const charVariants = {
-  hidden: { opacity: 0, y: 15, scale: 0.9 },
-  visible: (i) => ({
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      delay: i * 0.035,
-      duration: 0.5,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  }),
-};
-
-// Title character animation
 const titleCharVariants = {
-  hidden: { opacity: 0, y: 10, scale: 0.8 },
-  visible: (i) => ({
+  hidden: {
+    opacity: 0,
+    y: 10,
+    scale: 0.8,
+  },
+  visible: {
     opacity: 1,
     y: 0,
     scale: 1,
     transition: {
-      delay: i * 0.03,
       duration: 0.4,
       ease: [0.22, 1, 0.36, 1],
     },
-  }),
+  },
 };
 
-// Description word animation
 const descWordVariants = {
-  hidden: { opacity: 0, y: 8 },
-  visible: (i) => ({
+  hidden: {
+    opacity: 0,
+    y: 8,
+  },
+  visible: {
     opacity: 1,
     y: 0,
     transition: {
-      delay: i * 0.04,
       duration: 0.3,
       ease: [0.22, 1, 0.36, 1],
     },
-  }),
+  },
 };
 
-// Card animation
+const containerVariants = {
+  hidden: {
+    opacity: 0,
+  },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.12,
+      delayChildren: 0.2,
+    },
+  },
+};
+
 const cardVariants = {
-  hidden: { opacity: 0, y: 40, scale: 0.9 },
+  hidden: {
+    opacity: 0,
+    y: 30,
+    scale: 0.95,
+  },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { 
-      duration: 0.6, 
-      ease: [0.22, 1, 0.36, 1],
-    }
-  }
+    transition: {
+      duration: 0.5,
+      ease: "easeOut",
+    },
+  },
 };
 
-// Container animation for cards
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.3,
-    }
-  }
-};
+// ==========================================
+// MAIN COMPONENT
+// ==========================================
 
 export default function BenefitsOfYoga() {
   const { dark, textColor } = useTheme();
+
   const [benefitsList, setBenefitsList] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   const sectionRef = useRef(null);
-  const isInView = useInView(sectionRef, { 
-    once: true, 
+
+  const isInView = useInView(sectionRef, {
+    once: true,
     amount: 0.15,
-    margin: "-50px"
+    margin: "-50px",
   });
 
+  // ==========================================
+  // FETCH BENEFITS API
+  // ==========================================
+
   useEffect(() => {
+    let active = true;
+
     async function fetchYogaBenefits() {
       try {
-        const response = await mudraService.getYogaNidrasBenefits();
+        setLoading(true);
+
+        const response =
+          await mudraService.getYogaNidrasBenefits();
+
         let list = [];
-        if (response && response.data) {
+
+        if (Array.isArray(response?.data)) {
           list = response.data;
-        } else if (response && Array.isArray(response)) {
+        } else if (Array.isArray(response?.data?.data)) {
+          list = response.data.data;
+        } else if (Array.isArray(response)) {
           list = response;
         }
-        
+
+        if (!active) return;
+
         if (list.length > 0) {
           const mapped = list.map((item, index) => {
-            const titleKey = (item.Name || item.name || "").toLowerCase();
-            const meta = YOGA_BENEFIT_METADATA[titleKey] || {
-              icon: "🧘",
-              color: "#ef4444"
-            };
+            const defaultCard =
+              fallbackBenefits[index % fallbackBenefits.length];
+
+            const title =
+              item.Name || item.name || defaultCard.title;
+
+            const titleKey = title.trim().toLowerCase();
+
+            const meta =
+              YOGA_BENEFIT_METADATA[titleKey] || {
+                icon: defaultCard.icon,
+                color: defaultCard.color,
+              };
+
             return {
               id: item.id,
               documentId: item.documentId,
-              title: item.Name || item.name || "Benefit",
-              description: item.Description || item.description || "Description",
-              cardBg: item.CardBg || item.cardBg || "#FFF6BF",
+              title,
+              description:
+                item.Description ||
+                item.description ||
+                defaultCard.description,
+              cardBg:
+                item.CardBg ||
+                item.cardBg ||
+                defaultCard.cardBg,
               icon: meta.icon,
               color: meta.color,
-              bg: `bg-problem-${(index % 5) + 1}`
             };
           });
+
           setBenefitsList(mapped);
         } else {
           setBenefitsList(fallbackBenefits);
         }
-      } catch (err) {
-        console.warn("Failed to fetch Yoga Nidra benefits, using fallbacks:", err);
-        setBenefitsList(fallbackBenefits);
+      } catch (error) {
+        console.warn(
+          "Failed to fetch Yoga Nidra benefits:",
+          error
+        );
+
+        if (active) {
+          setBenefitsList(fallbackBenefits);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
       }
     }
+
     fetchYogaBenefits();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const displayItems = benefitsList.length > 0 ? benefitsList : fallbackBenefits;
+  const displayItems =
+    benefitsList.length > 0
+      ? benefitsList.slice(0, 6)
+      : fallbackBenefits;
 
-  // Split text
-  const labelText = "BENEFITS OF YOGA NIDRA";
-  const labelChars = labelText.split("");
-  
-  const headingText = "Deep Rest. Lasting Benefits.";
-  const headingChars = headingText.split("");
+  // ==========================================
+  // RENDER
+  // ==========================================
 
   return (
-    <motion.section 
-      ref={sectionRef}
-      className={`w-full ${spacing.sectionPadding} relative overflow-hidden`} 
-      style={{
+    <Section
+      sx={{
         backgroundColor: dark ? "#111827" : "#ffffff",
+        py: {
+          xs: 6,
+          sm: 8,
+          md: 10,
+          lg: 12,
+        },
+        overflow: "hidden",
       }}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.6 }}
     >
-      <motion.div
-        className="absolute -bottom-40 -right-40 w-80 h-80 rounded-full blur-3xl opacity-5"
-        style={{ backgroundColor: textColor }}
-        animate={{
-          scale: [1, 1.3, 1],
-          opacity: [0.05, 0.08, 0.05],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 2
-        }}
-      />
+      <Box ref={sectionRef}>
+        <SiteContainer>
+          {/* SECTION HEADING */}
 
-      <div className={spacing.container}>
-
-        {/* Heading block */}
-        <div className={`text-center ${spacing.headingBlockMb}`}>
-          {/* Label - Character by character */}
-          <motion.p 
-            className={`${typography.benefitsSectionLabel}`} 
-            style={{ color: dark ? "#ffffff" : "#0F0F0F99" }}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={
+              isInView
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 20 }
+            }
+            transition={{ duration: 0.6 }}
           >
-            {labelChars.map((char, i) => (
-              <motion.span
-                key={i}
-                custom={i}
-                variants={letterVariants}
-                initial="hidden"
-                animate={isInView ? "visible" : "hidden"}
-                style={{ display: "inline-block" }}
-              >
-                {char}
-              </motion.span>
-            ))}
-          </motion.p>
-          
-          {/* Heading - Character by character */}
-          <motion.h2 
-            className={`${typography.benefitsSectionHeading} ${spacing.labelMt}`} 
-            style={{ color: textColor }}
-          >
-            {headingChars.map((char, i) => (
-              <motion.span
-                key={i}
-                custom={i}
-                variants={charVariants}
-                initial="hidden"
-                animate={isInView ? "visible" : "hidden"}
-                style={{ display: "inline-block" }}
-                transition={{ delay: i * 0.035 + 0.2 }}
-              >
-                {char === " " ? "\u00A0" : char}
-              </motion.span>
-            ))}
-          </motion.h2>
-        </div>
+            <Typography
+              sx={{
+                textAlign: "center",
+                fontFamily:
+                  "Raleway, var(--font-redhat), sans-serif",
+                fontWeight: 700,
+                fontSize: {
+                  xs: "12px",
+                  sm: "13px",
+                  md: "18px",
+                },
+                letterSpacing: "0.1em",
+                textTransform: "uppercase",
+                mb: 1,
+                color: dark ? "#ffffff" : "#0F0F0F99",
+              }}
+            >
+              Benefits of Yoga Nidra
+            </Typography>
 
-        {/* Tablet → Large screen: 6 columns */}
-        <motion.div 
-          className={`hidden md:grid md:grid-cols-6 ${spacing.cardGap}`}
-          variants={containerVariants}
-          initial="hidden"
-          animate={isInView ? "visible" : "hidden"}
-        >
-          {displayItems.map((item, i) => (
-            <Card key={item.documentId || i} item={item} dark={dark} textColor={textColor} index={i} isInView={isInView} />
-          ))}
-        </motion.div>
-
-        {/* Mobile: 2-col grid */}
-        <div className="md:hidden">
-          <motion.div 
-            className={`grid grid-cols-2 items-stretch ${spacing.cardGapSm}`}
-            variants={containerVariants}
-            initial="hidden"
-            animate={isInView ? "visible" : "hidden"}
-          >
-            {displayItems.map((item, i) => (
-              <Card key={item.documentId || i} item={item} dark={dark} textColor={textColor} index={i} isInView={isInView} />
-            ))}
+            <SectionHeader
+              title="Deep Rest. Lasting Benefits."
+              titleClassName={typography.sectionHeading}
+              align="center"
+              titleColor={textColor}
+              subtitleColor={dark ? "#9ca3af" : "#0F0F0FCC"}
+              sx={{
+                mb: {
+                  xs: 4,
+                  sm: 5,
+                  md: 6,
+                },
+                "& h2": {
+                  color: `${textColor} !important`,
+                  fontWeight: "500 !important",
+                },
+                "& p": {
+                  color: `${
+                    dark ? "#9ca3af" : "#0F0F0FCC"
+                  } !important`,
+                  fontFamily:
+                    '"SF Pro Display", sans-serif !important',
+                  fontWeight: "500 !important",
+                },
+              }}
+            />
           </motion.div>
-        </div>
 
-      </div>
-    </motion.section>
+          {/* LOADING SKELETON */}
+
+          {loading ? (
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "repeat(2, minmax(0, 1fr))",
+                  sm: "repeat(6, minmax(0, 1fr))",
+                },
+                gap: {
+                  xs: 1.5,
+                  sm: 1.5,
+                },
+              }}
+            >
+              {Array.from({ length: 6 }).map((_, index) => (
+                <Box
+                  key={index}
+                  className="yoga-benefit-skeleton"
+                  sx={{
+                    borderRadius: "9px",
+                    backgroundColor: dark
+                      ? "#1f2937"
+                      : fallbackBenefits[index].cardBg,
+                    p: 1.5,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexDirection: "column",
+                    gap: 1.5,
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: 62,
+                      height: 62,
+                      borderRadius: "50%",
+                      backgroundColor: "#ffffff",
+                    }}
+                  />
+
+                  <Box
+                    sx={{
+                      width: "75%",
+                      height: 13,
+                      borderRadius: 2,
+                      backgroundColor: dark
+                        ? "#374151"
+                        : "#ffffff80",
+                    }}
+                  />
+
+                  <Box
+                    sx={{
+                      width: "90%",
+                      height: 9,
+                      borderRadius: 2,
+                      backgroundColor: dark
+                        ? "#374151"
+                        : "#ffffff80",
+                    }}
+                  />
+                </Box>
+              ))}
+            </Box>
+          ) : (
+            /* BENEFITS CARDS */
+
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate={isInView ? "visible" : "hidden"}
+              className="yoga-benefits-grid"
+            >
+              {displayItems.map((item, index) => (
+                <motion.div
+                  key={item.documentId || item.id || index}
+                  variants={cardVariants}
+                  style={{
+                    height: "100%",
+                    minWidth: 0,
+                  }}
+                >
+                  <BenefitCard
+                    item={item}
+                    dark={dark}
+                    index={index}
+                    isInView={isInView}
+                  />
+                </motion.div>
+              ))}
+            </motion.div>
+          )}
+        </SiteContainer>
+      </Box>
+
+      {/* RESPONSIVE GRID AND CARD HEIGHTS */}
+
+      <style jsx global>{`
+        .yoga-benefits-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          align-items: stretch;
+          gap: 12px;
+        }
+
+        .yoga-benefit-card,
+        .yoga-benefit-skeleton {
+          min-height: 250px;
+        }
+
+        /* SM: 600px - 899px */
+
+        @media (min-width: 600px) {
+          .yoga-benefits-grid {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 8px;
+          }
+
+          .yoga-benefit-card,
+          .yoga-benefit-skeleton {
+            min-height: 155px;
+          }
+
+          .yoga-benefit-card {
+            padding: 14px 3px 10px !important;
+          }
+
+          .yoga-benefit-icon {
+            width: 42px !important;
+            height: 42px !important;
+            min-width: 42px !important;
+            min-height: 42px !important;
+            margin-bottom: 8px !important;
+          }
+
+          .yoga-benefit-icon span {
+            font-size: 13px !important;
+          }
+        }
+
+        /* MD: 900px - 1199px */
+
+        @media (min-width: 900px) {
+          .yoga-benefit-card,
+          .yoga-benefit-skeleton {
+            min-height: 180px;
+          }
+
+          .yoga-benefit-card {
+            padding: 16px 4px 10px !important;
+          }
+
+          .yoga-benefit-icon {
+            width: 50px !important;
+            height: 50px !important;
+            min-width: 50px !important;
+            min-height: 50px !important;
+            margin-bottom: 8px !important;
+          }
+
+          .yoga-benefit-icon span {
+            font-size: 15px !important;
+          }
+        }
+
+        /* LG: 1200px - 1535px */
+
+        @media (min-width: 1200px) {
+          .yoga-benefit-card,
+          .yoga-benefit-skeleton {
+            min-height: 250px;
+          }
+
+          .yoga-benefit-icon {
+            width: 62px !important;
+            height: 62px !important;
+            min-width: 62px !important;
+            min-height: 62px !important;
+          }
+        }
+
+        /* XL: 1536px and above */
+
+        @media (min-width: 1536px) {
+          .yoga-benefit-card,
+          .yoga-benefit-skeleton {
+            min-height: 300px;
+          }
+
+          .yoga-benefit-icon {
+            width: 72.615px !important;
+            height: 72.615px !important;
+            min-width: 72.615px !important;
+            min-height: 72.615px !important;
+          }
+        }
+      `}</style>
+    </Section>
   );
 }
 
-function Card({ item, dark, textColor, index, isInView }) {
+// ==========================================
+// BENEFIT CARD COMPONENT
+// ==========================================
+
+function BenefitCard({ item, dark, index, isInView }) {
   const titleChars = (item.title || "").split("");
   const descWords = (item.description || "").split(" ");
 
-  const cardBgStyle = dark 
-    ? { backgroundColor: "#1f2937" } 
-    : (item.cardBg && item.cardBg.startsWith("#") ? { backgroundColor: item.cardBg } : {});
+  const cardBg = dark
+    ? "#1f2937"
+    : item.cardBg || "#FFF6BF";
 
   return (
     <motion.div
-      className={`
-        ${!item.cardBg ? item.bg : ""} ${card.radius} ${card.hover}
-        ${spacing.cardPadding} ${spacing.benefitsCardMinH}
-        flex flex-col items-center text-center
-        w-full h-full
-        relative overflow-hidden
-      `}
-      style={cardBgStyle}
-      variants={cardVariants}
-      initial="hidden"
-      animate={isInView ? "visible" : "hidden"}
-      transition={{ delay: index * 0.06 }}
-      whileHover={{ 
-        y: -8,
+      className="yoga-benefit-card"
+      whileHover={{
+        y: -5,
         scale: 1.02,
-        boxShadow: `0 12px 40px ${item.color}30`,
-        transition: { duration: 0.3 }
+        boxShadow: `0 10px 25px ${item.color}25`,
+        transition: {
+          duration: 0.3,
+        },
+      }}
+      whileTap={{
+        scale: 0.98,
+      }}
+      style={{
+        width: "100%",
+        height: "100%",
+        boxSizing: "border-box",
+        position: "relative",
+        overflow: "hidden",
+        borderRadius: "9px",
+        padding: "18px 6px 10px",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "flex-start",
+        textAlign: "center",
+        backgroundColor: cardBg,
+        color: dark ? "#ffffff" : "#0F0F0F",
       }}
     >
-      {/* Background glow effect */}
+      {/* BACKGROUND GLOW */}
+
       <motion.div
-        className="absolute -top-20 -right-20 w-40 h-40 rounded-full blur-2xl opacity-10"
-        style={{ backgroundColor: item.color }}
+        className="absolute -top-20 -right-20 w-40 h-40 rounded-full blur-2xl opacity-10 pointer-events-none"
+        style={{
+          backgroundColor: item.color,
+        }}
         animate={{
           scale: [1, 1.2, 1],
           opacity: [0.05, 0.12, 0.05],
@@ -359,29 +593,45 @@ function Card({ item, dark, textColor, index, isInView }) {
         }}
       />
 
-      {/* Icon circle */}
+      {/* ICON CIRCLE */}
+
       <motion.div
-        className={`
-          rounded-full flex items-center justify-center shrink-0
-          ${spacing.benefitsIconBox} ${spacing.benefitsIconBoxMb}
-          relative
-        `}
+        className="yoga-benefit-icon"
         style={{
-          backgroundColor: dark ? "#fafafa" : "#ffffff",
+          width: "72.615px",
+          height: "72.615px",
+          minWidth: "72.615px",
+          minHeight: "72.615px",
+          borderRadius: "43.57px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          marginTop: "8px",
+          marginBottom: "8px",
+          backgroundColor: "#ffffff",
+          flexShrink: 0,
+          position: "relative",
         }}
-        whileHover={{ 
+        whileHover={{
           scale: 1.15,
           rotate: 5,
           boxShadow: `0 8px 30px ${item.color}40`,
-          transition: { duration: 0.3 }
+          transition: {
+            duration: 0.3,
+          },
         }}
       >
-        <span className="text-lg relative z-10 select-none">{item.icon}</span>
-        
-        {/* Pulsing ring */}
+        <span className="text-lg relative z-10 select-none">
+          {item.icon}
+        </span>
+
+        {/* PULSING RING */}
+
         <motion.div
           className="absolute inset-0 rounded-full"
-          style={{ border: `2px solid ${item.color}30` }}
+          style={{
+            border: `2px solid ${item.color}30`,
+          }}
           animate={{
             scale: [1, 1.4, 1],
             opacity: [0.3, 0, 0.3],
@@ -395,14 +645,19 @@ function Card({ item, dark, textColor, index, isInView }) {
         />
       </motion.div>
 
-      {/* Title - Character by character */}
-      <motion.h3 
-        className={`${typography.benefitsCardTitle} ${spacing.cardTitleMb}`} 
-        style={{ color: dark ? "#ffffff" : "#0F0F0F" }}
-        whileHover={{ 
+      {/* CARD TITLE - CONNECTED TO THEME */}
+
+      <motion.h3
+        className={`${typography.benefitsCardTitle} ${spacing.cardTitleMb}`}
+        style={{
+          color: dark ? "#ffffff" : "#0F0F0F",
+        }}
+        whileHover={{
           color: item.color,
           scale: 1.05,
-          transition: { duration: 0.2 }
+          transition: {
+            duration: 0.2,
+          },
         }}
       >
         {titleChars.map((char, i) => (
@@ -412,18 +667,25 @@ function Card({ item, dark, textColor, index, isInView }) {
             variants={titleCharVariants}
             initial="hidden"
             animate={isInView ? "visible" : "hidden"}
-            style={{ display: "inline-block" }}
-            transition={{ delay: i * 0.03 + index * 0.06 + 0.3 }}
+            style={{
+              display: "inline-block",
+            }}
+            transition={{
+              delay: i * 0.03 + index * 0.06 + 0.3,
+            }}
           >
             {char === " " ? "\u00A0" : char}
           </motion.span>
         ))}
       </motion.h3>
 
-      {/* Description - Word by word */}
-      <motion.p 
-        className={`${typography.benefitsCardBody}`} 
-        style={{ color: dark ? "#ffffff" : "#0F0F0F80" }}
+      {/* CARD DESCRIPTION - CONNECTED TO THEME */}
+
+      <motion.p
+        className={typography.benefitsCardBody}
+        style={{
+          color: dark ? "#ffffff" : "#0F0F0F80",
+        }}
       >
         {descWords.map((word, i) => (
           <motion.span
@@ -432,29 +694,37 @@ function Card({ item, dark, textColor, index, isInView }) {
             variants={descWordVariants}
             initial="hidden"
             animate={isInView ? "visible" : "hidden"}
-            style={{ display: "inline-block", marginRight: "0.25em" }}
-            transition={{ delay: i * 0.04 + index * 0.06 + 0.4 }}
+            style={{
+              display: "inline-block",
+              marginRight: "0.25em",
+            }}
+            transition={{
+              delay: i * 0.04 + index * 0.06 + 0.4,
+            }}
           >
             {word}
           </motion.span>
         ))}
       </motion.p>
 
-      {/* Floating particle */}
+      {/* FLOATING PARTICLE */}
+
       <motion.div
-        className="absolute rounded-full pointer-events-none"
         style={{
-          width: 2,
-          height: 2,
+          position: "absolute",
+          width: 4,
+          height: 4,
+          borderRadius: "50%",
           backgroundColor: item.color,
           right: "15%",
           top: "20%",
-          opacity: 0.1,
+          opacity: 0.2,
+          pointerEvents: "none",
         }}
         animate={{
-          y: [0, -20, 0],
-          x: [0, 10, 0],
-          opacity: [0.1, 0.2, 0.1],
+          y: [0, -10, 0],
+          x: [0, 5, 0],
+          opacity: [0.1, 0.3, 0.1],
         }}
         transition={{
           duration: 4 + index * 0.5,

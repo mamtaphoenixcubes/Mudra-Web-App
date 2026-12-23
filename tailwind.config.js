@@ -5,6 +5,7 @@ module.exports = {
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/theme/**/*.{js,ts}', // <-- 1. ADDED THIS LINE
   ],
   theme: {
     extend: {
@@ -18,7 +19,12 @@ module.exports = {
         error: colors.error,
         warning: colors.warning,
       },
-      fontFamily: typography.fontFamily,
+      // <-- 2. REPLACED fontFamily with proper CSS font stacks
+      fontFamily: {
+        raleway: ['Raleway', 'sans-serif'],
+        sfpro: ['SF Pro Display', 'sans-serif'],
+        sans: ['ui-sans-serif', 'system-ui', 'sans-serif'],
+      },
       fontSize: {
         'xs-mobile': typography.fontSize.xs.mobile,
         'sm-mobile': typography.fontSize.sm.mobile,
