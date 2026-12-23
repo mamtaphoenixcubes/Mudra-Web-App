@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import {
   SlidersHorizontal,
   Play,
@@ -8,6 +9,7 @@ import {
 import { useRouter } from "next/navigation";
 import { spacing } from "../../../theme";
 import { useTheme } from "../../../context/ThemeContext";
+import { MUSIC_OPTIONS } from "../../AsanasMeditation/backgroundMusic";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 const SESSION_INFO = {
@@ -24,9 +26,14 @@ export default function MeditationCardBar({
   onOpenSettings,
   mudra = null,
   meditation = null,
+  selectedTrack = MUSIC_OPTIONS[0],
+  onSelectTrack,
+  isTimerOpen = false,
 }) {
   const { dark, textColor } = useTheme();
   const router = useRouter();
+  const audioRef = useRef(null);
+  const [showMusicMenu, setShowMusicMenu] = useState(false);
   const data = meditation?.data || meditation || {};
 
   const title = data?.name || session.title || SESSION_INFO.title;
@@ -35,7 +42,26 @@ export default function MeditationCardBar({
     session.subtitle ||
     SESSION_INFO.subtitle;
 
-  const isMusicOn = session.musicLabel && session.musicLabel !== "None";
+  const isMusicOn = Boolean(selectedTrack?.src);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (isTimerOpen || !selectedTrack?.src) {
+      audio.pause();
+      if (!selectedTrack?.src) audio.currentTime = 0;
+      return;
+    }
+
+    if (audio.getAttribute("src") !== selectedTrack.src) {
+      audio.src = selectedTrack.src;
+      audio.load();
+    }
+    audio.play().catch(() => {
+      console.warn("Autoplay was blocked for selected meditation music.");
+    });
+  }, [selectedTrack, isTimerOpen]);
 
   const handleStartPractice = () => {
     const params = new URLSearchParams();
@@ -103,24 +129,56 @@ export default function MeditationCardBar({
           </button>
 
           {/* Music */}
-          <div
-            className="flex flex-col items-center gap-2 flex-1"
-            aria-label="Background music"
-          >
-            <Music2
-              size={22}
-              className={isMusicOn ? "text-white" : "text-white/90"}
-              strokeWidth={1.75}
-            />
-            <span
-              className={`text-[12px] sm:text-[13px] font-medium text-center leading-tight ${
-                isMusicOn ? "text-white" : "text-white/80"
-              }`}
+          <div className="relative flex flex-col items-center gap-2 flex-1" aria-label="Background music">
+            <button
+              type="button"
+              onClick={() => setShowMusicMenu((prev) => !prev)}
+              className="flex flex-col items-center gap-2 bg-transparent border-0 cursor-pointer"
+              aria-label="Choose background music"
             >
-              {session.musicLabel}
-            </span>
+              <Music2
+                size={22}
+                className={isMusicOn ? "text-white" : "text-white/90"}
+                strokeWidth={1.75}
+              />
+              <span className={`text-[12px] sm:text-[13px] font-medium text-center leading-tight ${isMusicOn ? "text-white" : "text-white/80"}`}>
+                {selectedTrack?.label || "Background Music"}
+              </span>
+            </button>
+
+            {showMusicMenu && (
+              <div
+                className="absolute left-1/2 top-full z-20 mt-2 w-40 -translate-x-1/2 rounded-2xl border shadow-xl"
+                style={{
+                  backgroundColor: dark ? "#1f2937" : "#ffffff",
+                  borderColor: dark ? "#374151" : "#e5e7eb",
+                }}
+              >
+                <div className="max-h-52 overflow-y-auto p-2">
+                  {MUSIC_OPTIONS.map((track) => (
+                    <button
+                      key={track.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectTrack?.(track);
+                        setShowMusicMenu(false);
+                      }}
+                      className="w-full rounded-xl px-3 py-2 text-left text-[12px] sm:text-[13px] transition-colors"
+                      style={{
+                        backgroundColor: selectedTrack?.id === track.id ? (dark ? "#374151" : "#f3f4f6") : "transparent",
+                        color: dark ? "#f9fafb" : "#111827",
+                      }}
+                    >
+                      {track.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
+
+        <audio ref={audioRef} preload="auto" loop />
 
         {/* Drag handle */}
         <div className="flex justify-center mt-4 sm:mt-5">

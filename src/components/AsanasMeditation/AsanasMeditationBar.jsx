@@ -5,14 +5,7 @@ import { SlidersHorizontal, Play, Music2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { spacing } from "../../theme";
 import { useTheme } from "../../context/ThemeContext";
-
-const MUSIC_OPTIONS = [
-  { id: "peace", label: "Peace Tune", src: "/audio/peace-tune.mp3" },
-  { id: "song1", label: "Song 1", src: "/audio/song1.mp3" },
-  { id: "song2", label: "Song 2", src: "/audio/song2.mp3" },
-  { id: "song3", label: "Song 3", src: "/audio/song3.mp3" },
-  { id: "song4", label: "Song 4", src: "/audio/song4.mp3" },
-];
+import { MUSIC_OPTIONS } from "./backgroundMusic";
 
 export default function AsanasMeditationBar({
   session = null,
@@ -20,15 +13,14 @@ export default function AsanasMeditationBar({
   mudra = null,
   asana = null,
   duration: selectedDuration,
+  selectedTrack = MUSIC_OPTIONS[0],
+  onSelectTrack,
+  isTimerOpen = false,
 }) {
   const { dark, textColor } = useTheme();
   const router = useRouter();
   const audioRef = useRef(null);
   const [showMusicMenu, setShowMusicMenu] = useState(false);
-  const [selectedMusic, setSelectedMusic] = useState(() => {
-    const current = session?.musicLabel || "Peace Tune";
-    return MUSIC_OPTIONS.some((track) => track.label === current) ? current : "Peace Tune";
-  });
 
   const source = mudra || asana || session || {};
   const title = session?.title || source?.name || source?.title || "Practice Session";
@@ -38,20 +30,32 @@ export default function AsanasMeditationBar({
   const subtitle = session?.subtitle || `${duration} min · ${level} · ${element} Element`;
   const settingsLabel = session?.settingsLabel || "Settings";
   const playLabel = session?.playLabel || "Start Practice";
-  const selectedTrack = MUSIC_OPTIONS.find((track) => track.label === selectedMusic) || MUSIC_OPTIONS[0];
-  const isMusicOn = Boolean(selectedMusic && selectedMusic !== "None");
+  const isMusicOn = Boolean(selectedTrack?.src);
 
   useEffect(() => {
     if (!audioRef.current) return;
 
-    if (!selectedTrack?.src) return;
+    if (isTimerOpen) {
+      audioRef.current.pause();
+      return;
+    }
 
-    audioRef.current.src = selectedTrack.src;
-    audioRef.current.load();
+    if (!selectedTrack?.src) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current.removeAttribute("src");
+      audioRef.current.load();
+      return;
+    }
+
+    if (audioRef.current.getAttribute("src") !== selectedTrack.src) {
+      audioRef.current.src = selectedTrack.src;
+      audioRef.current.load();
+    }
     audioRef.current.play().catch(() => {
       console.warn("Autoplay was blocked for selected music.");
     });
-  }, [selectedTrack]);
+  }, [selectedTrack, isTimerOpen]);
 
   const handleStartPractice = () => {
     const params = new URLSearchParams();
@@ -117,7 +121,7 @@ export default function AsanasMeditationBar({
             >
               <Music2 size={22} className={isMusicOn ? "text-white" : "text-white/90"} strokeWidth={1.75} />
               <span className={`text-[12px] sm:text-[13px] font-medium text-center leading-tight ${isMusicOn ? "text-white" : "text-white/80"}`}>
-                {selectedMusic}
+                {selectedTrack?.label || "Background Music"}
               </span>
             </button>
 
@@ -135,12 +139,12 @@ export default function AsanasMeditationBar({
                       key={track.id}
                       type="button"
                       onClick={() => {
-                        setSelectedMusic(track.label);
+                        onSelectTrack?.(track);
                         setShowMusicMenu(false);
                       }}
                       className="w-full rounded-xl px-3 py-2 text-left text-[12px] sm:text-[13px] transition-colors"
                       style={{
-                        backgroundColor: selectedMusic === track.label ? (dark ? "#374151" : "#f3f4f6") : "transparent",
+                        backgroundColor: selectedTrack?.id === track.id ? (dark ? "#374151" : "#f3f4f6") : "transparent",
                         color: dark ? "#f9fafb" : "#111827",
                       }}
                     >

@@ -7,6 +7,7 @@ import MudraMeditationCard from "../../components/MudraMeditation/MudraMeditatio
 import AffirmationDurationSection from "../../components/MudraMeditation/AffirmationDurationSection";
 import PracticeActionBar from "../../components/MudraMeditation/PracticeActionBar";
 import { mudraService } from "../../services/apiService";
+import { MUSIC_OPTIONS } from "../../components/AsanasMeditation/backgroundMusic";
 
 function MudraMeditationContent() {
   const searchParams = useSearchParams();
@@ -15,6 +16,9 @@ function MudraMeditationContent() {
   const [mudra, setMudra] = useState(null);
   const [loading, setLoading] = useState(true);
   const [duration, setDuration] = useState(10); // Default to 10 minutes
+  const [selectedMusicId, setSelectedMusicId] = useState("off");
+  const [isTimerOpen, setIsTimerOpen] = useState(false);
+  const selectedTrack = MUSIC_OPTIONS.find((track) => track.id === selectedMusicId) || MUSIC_OPTIONS[0];
 
   useEffect(() => {
     async function loadMudra() {
@@ -99,10 +103,18 @@ function MudraMeditationContent() {
         mudra={mudra} 
         duration={duration} 
         setDuration={setDuration} 
+        selectedTrack={selectedTrack}
+        timerOpen={isTimerOpen}
+        setTimerOpen={setIsTimerOpen}
       />
 
       {/* Bottom action controls */}
-      <PracticeActionBar onStartPractice={handleStartPractice} />
+      <PracticeActionBar
+        onStartPractice={handleStartPractice}
+        selectedTrack={selectedTrack}
+        onSelectTrack={(track) => setSelectedMusicId(track.id)}
+        isTimerOpen={isTimerOpen}
+      />
     </main>
   );
 }

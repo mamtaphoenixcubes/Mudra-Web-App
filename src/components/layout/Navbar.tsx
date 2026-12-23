@@ -8,7 +8,7 @@ import { IMAGES } from "../../assets/assets";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { spacing, typography, btn } from "../../theme";
 import { useTheme } from "../../context/ThemeContext";
-import { elementsService } from "../../services/apiService";
+import { elementsService, elementTrackerService } from "../../services/apiService";
 import useAuthStore from "../../store/useAuthStore";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
@@ -420,6 +420,9 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
   const [mounted, setMounted] = useState(false);
   const [showFiveElementsSubmenu, setShowFiveElementsSubmenu] = useState(false);
+  const [showElementTrackerDialog, setShowElementTrackerDialog] = useState(false);
+  const [startingTracking, setStartingTracking] = useState(false);
+  const [trackingError, setTrackingError] = useState("");
   const [elements, setElements] = useState<ElementItem[]>([]);
   const { open, setOpen, ref, hoverProps } = useDropdown();
 
@@ -470,7 +473,7 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
   const topLevelItems = [
     { id: "element", label: "Element", path: "/FiveElements" },
     { id: "five-elements", label: "Five Elements", hasChildren: true },
-    { id: "element-tracker", label: "Element Tracker", path: "/FiveElements" },
+    { id: "element-tracker", label: "Element Tracker", path: "/PersonelAssessment" },
   ];
 
   return (
@@ -516,27 +519,44 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
           }`}
         >
           {!showFiveElementsSubmenu ? (
-            topLevelItems.map((item) =>
-              item.hasChildren ? (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setShowFiveElementsSubmenu(true)}
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-left text-[0.95rem] xl:text-[1.05rem] font-medium text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15"
-                >
-                  <span>{item.label}</span>
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
+            topLevelItems.map((item) => {
+              if (item.hasChildren) {
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setShowFiveElementsSubmenu(true)}
+                    className="flex w-full items-center justify-between px-4 py-2.5 text-left text-[0.95rem] xl:text-[1.05rem] font-medium text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15"
                   >
-                    <polyline points="9 6 15 12 9 18" />
-                  </svg>
-                </button>
-              ) : (
+                    <span>{item.label}</span>
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                    >
+                      <polyline points="9 6 15 12 9 18" />
+                    </svg>
+                  </button>
+                );
+              }
+
+              if (item.id === "element-tracker") {
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={handleElementTrackerClick}
+                    className="block w-full px-4 py-2.5 text-left text-[0.95rem] xl:text-[1.05rem] font-medium text-[#9A85FE] transition-colors hover:bg-[#F1EDFF] hover:text-[#8068E8] dark:hover:bg-[#9A85FE]/15"
+                  >
+                    {item.label}
+                  </button>
+                );
+              }
+
+              return (
                 <Link
                   key={item.id}
                   href={item.path}
@@ -545,8 +565,8 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
                 >
                   {item.label}
                 </Link>
-              )
-            )
+              );
+            })
           ) : (
             <div>
               <button
@@ -579,6 +599,54 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Element Tracker Dialog */}
+      {showElementTrackerDialog && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm bg-white/10"
+        >
+          <div
+            className={`pointer-events-auto w-full max-w-md rounded-2xl p-6 shadow-lg transition-all ${
+              dark ? "bg-gray-800" : "bg-white"
+            }`}
+          >
+            <h3
+              className="text-lg font-semibold leading-tight"
+              style={{ color: NAV_ACCENT }}
+            >
+              Continue Your Personalization
+            </h3>
+            <p className="mt-2 text-sm text-gray-600">
+              Continue by sharing your personalization details to start tracking
+your elements and receive a more personalized wellness experience.
+            </p>
+
+            {trackingError && (
+              <p className="mt-2 text-sm text-red-500">{trackingError}</p>
+            )}
+
+            <div className="mt-4 flex gap-2">
+              <button
+                onClick={() => setShowElementTrackerDialog(false)}
+                className="flex-1 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleStartElementTracking}
+                disabled={startingTracking}
+                className={`flex-1 rounded-md px-4 py-2 text-sm font-medium transition-colors ${
+                  startingTracking
+                    ? "cursor-not-allowed opacity-50"
+                    : "bg-[#9A85FE] text-white hover:bg-[#8068E8]"
+                }`}
+              >
+                {startingTracking ? "Starting..." : "Start"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

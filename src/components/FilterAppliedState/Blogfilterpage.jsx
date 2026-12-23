@@ -17,17 +17,8 @@ import { useTheme } from "../../context/ThemeContext";
 import { blogService } from "../../services/apiService";
 import SiteContainer from "../../common/SiteContainer";
 
-const getImgBaseUrl = () => {
-  if (typeof window !== "undefined") {
-    const hostname = window.location.hostname;
-    if (hostname && hostname !== "localhost" && hostname !== "127.0.0.1") {
-      return `http://${hostname}:1337`;
-    }
-  }
-  return "http://192.168.1.14:1337";
-};
-
-const IMAGE_BASE_URL = getImgBaseUrl();
+const IMAGE_BASE_URL =
+  process.env.NEXT_PUBLIC_IMAGE_BASE_URL || "";
 
 // ── Article Card ──────────────────────────────────────────────────
 function ArticleCard({ article, dark, textColor, index }) {
@@ -171,9 +162,9 @@ export default function Blogfilterpage() {
     sort: [],
   });
 
-  const [selectedTypes, setSelectedTypes] = useState(["Yoga Nidra"]);
+  const [selectedTypes, setSelectedTypes] = useState([]);
   const [selectedCategories, setSelectedCategories] = useState([]);
-  const [selectedLevels, setSelectedLevels] = useState(["Beginner"]);
+  const [selectedLevels, setSelectedLevels] = useState([]);
   const [sortBy, setSortBy] = useState("newest");
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
@@ -198,14 +189,57 @@ export default function Blogfilterpage() {
     async function loadFilters() {
       try {
         const res = await blogService.getBlogFilters();
-        if (res) {
-          setFilterOptions(res);
-          const sleepTopic = res.category?.find(
-            (c) => c.Name === "Deep Sleep" || c.Name === "Sleep"
-          );
-          if (sleepTopic) {
-            setSelectedCategories([sleepTopic.documentId]);
-          }
+        // The API may return the filter object directly or inside one or more
+        // `data` envelopes, depending on the backend response wrapper.
+        let filters = res;
+        while (filters && !Array.isArray(filters.category) && filters.data) {
+          filters = filters.data;
+        }
+
+        if (filters) {
+          const normalizedFilters = {
+            category: Array.isArray(filters.category)
+              ? filters.category.map((item) => ({
+                  ...item,
+                  documentId: item.documentId || item.id || item._id,
+                }))
+              : [],
+            blogTypes: Array.isArray(filters.blogTypes)
+              ? filters.blogTypes.map((item) => ({
+                  ...item,
+                  value:
+                    item.value ||
+                    item.Value ||
+                    item.slug ||
+                    item.name ||
+                    item.Name ||
+                    item.documentId,
+                }))
+              : [],
+            levels: Array.isArray(filters.levels)
+              ? filters.levels.map((item) => ({
+                  ...item,
+                  value:
+                    item.value ||
+                    item.Value ||
+                    item.slug ||
+                    item.name ||
+                    item.Name,
+                }))
+              : [],
+            sort: Array.isArray(filters.sort)
+              ? filters.sort.map((item) => ({
+                  ...item,
+                  value:
+                    item.value ||
+                    item.Value ||
+                    item.slug ||
+                    item.name ||
+                    item.Name,
+                }))
+              : [],
+          };
+          setFilterOptions(normalizedFilters);
         }
       } catch (err) {
         console.warn("Failed to load blog filters:", err);
@@ -224,7 +258,7 @@ export default function Blogfilterpage() {
           pageSize: 9,
           search: searchQuery,
           type: selectedTypes.join(","),
-          category: selectedCategories.join(","),
+          need: selectedCategories.join(","),
           level: selectedLevels.join(","),
           sort: sortBy,
         };
@@ -313,6 +347,8 @@ export default function Blogfilterpage() {
   };
 
   const getBlogTypeLabel = (val) => {
+    const option = filterOptions.blogTypes?.find((item) => item.value === val);
+    if (option?.label) return option.label;
     if (val === "Elements") return "Five Elements";
     if (val === "Well-being") return "Benefits";
     if (val === "History & Philosophy" || val === "Practice & Guides") return "Library";
@@ -322,14 +358,16 @@ export default function Blogfilterpage() {
   const getTopicLabel = (documentId) => {
     const cat = filterOptions.category?.find((c) => c.documentId === documentId);
     if (cat) {
+      if (cat.Name || cat.name) return cat.Name || cat.name;
       if (cat.Name === "Deep Sleep") return "Sleep";
       if (cat.Name === "Stress & Anxiety") return "Stress Relief";
-      return cat.Name;
     }
     return documentId;
   };
 
   const getLevelLabel = (val) => {
+    const option = filterOptions.levels?.find((item) => item.value === val);
+    if (option?.label) return option.label;
     if (val === "Experianced") return "Intermediate";
     if (val === "Advance") return "Advanced";
     return val;
@@ -682,7 +720,10 @@ export default function Blogfilterpage() {
                     <input
                       type="checkbox"
                       checked={selectedTypes.length === 0}
-                      onChange={() => setSelectedTypes([])}
+                      onChange={() => {
+                        setPage(1);
+                        setSelectedTypes([]);
+                      }}
                       className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 border-gray-300"
                     />
                     All Categories
@@ -699,7 +740,7 @@ export default function Blogfilterpage() {
                         onChange={() => toggleBlogType(item.value)}
                         className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 border-gray-300"
                       />
-                      {getBlogTypeLabel(item.value)}
+                      {item.label || getBlogTypeLabel(item.value)}
                     </label>
                   ))}
                 </div>
@@ -729,7 +770,10 @@ export default function Blogfilterpage() {
                     <input
                       type="checkbox"
                       checked={selectedCategories.length === 0}
-                      onChange={() => setSelectedCategories([])}
+                      onChange={() => {
+                        setPage(1);
+                        setSelectedCategories([]);
+                      }}
                       className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 border-gray-300"
                     />
                     All Topics
@@ -746,7 +790,7 @@ export default function Blogfilterpage() {
                         onChange={() => toggleCategory(cat.documentId)}
                         className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 border-gray-300"
                       />
-                      {getTopicLabel(cat.documentId)}
+                      {cat.Name || cat.name || getTopicLabel(cat.documentId)}
                     </label>
                   ))}
                 </div>
@@ -776,7 +820,10 @@ export default function Blogfilterpage() {
                     <input
                       type="checkbox"
                       checked={selectedLevels.length === 0}
-                      onChange={() => setSelectedLevels([])}
+                      onChange={() => {
+                        setPage(1);
+                        setSelectedLevels([]);
+                      }}
                       className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 border-gray-300"
                     />
                     All Levels
@@ -793,7 +840,7 @@ export default function Blogfilterpage() {
                         onChange={() => toggleLevel(lvl.value)}
                         className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 border-gray-300"
                       />
-                      {getLevelLabel(lvl.value)}
+                      {lvl.label || getLevelLabel(lvl.value)}
                     </label>
                   ))}
                 </div>

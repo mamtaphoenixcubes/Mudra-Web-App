@@ -7,6 +7,7 @@ import MeditationCardHero from "./MeditationCardHero";
 import MeditationPracticeSteps from "./MeditationPracticeSteps";
 import MeditationCardSection from "./MeditationCardSection";
 import MeditationCardBar from "./MeditationCardBar";
+import { MUSIC_OPTIONS } from "../../AsanasMeditation/backgroundMusic";
 
 function MeditationCardInner() {
   const searchParams = useSearchParams();
@@ -14,6 +15,9 @@ function MeditationCardInner() {
   const [meditation, setMeditation] = useState(null);
   const [duration, setDuration] = useState(10);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [selectedMusicId, setSelectedMusicId] = useState("off");
+  const [isTimerOpen, setIsTimerOpen] = useState(false);
+  const selectedTrack = MUSIC_OPTIONS.find((track) => track.id === selectedMusicId) || MUSIC_OPTIONS[0];
 
   const meditationId =
     searchParams.get("id") ||
@@ -65,6 +69,9 @@ function MeditationCardInner() {
         meditation={meditation}
         duration={duration}
         setDuration={setDuration}
+        selectedTrack={selectedTrack}
+        timerOpen={isTimerOpen}
+        setTimerOpen={setIsTimerOpen}
       />
 
       <hr className="w-full border-t border-gray-200" />
@@ -72,6 +79,9 @@ function MeditationCardInner() {
       <MeditationCardBar
         meditation={meditation}
         session={{ duration }}
+        selectedTrack={selectedTrack}
+        onSelectTrack={(track) => setSelectedMusicId(track.id)}
+        isTimerOpen={isTimerOpen}
         onOpenSettings={() => setSettingsOpen(true)}
       />
     </main>

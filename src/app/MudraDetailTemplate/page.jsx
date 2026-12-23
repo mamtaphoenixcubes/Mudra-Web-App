@@ -10,7 +10,6 @@ import PracticeInfoGrid from "../../components/MudraDetailTemplate/PracticeInfoG
 import RelatedMudras from "../../components/MudraDetailTemplate/RelatedMudras";
 import { mudraService } from "../../services/apiService";
 import { useAuthStore } from "../../store/useAuthStore";
-import { toast } from "react-toastify";
 
 function MudraDetailContent() {
   const searchParams = useSearchParams();
@@ -120,38 +119,6 @@ function MudraDetailContent() {
       } catch (sErr) {
         console.warn("Failed to increment share count:", sErr);
       }
-    }
-    const textToCopy = window.location.href;
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: mudra?.name || "Mudra",
-          text: mudra?.description || "",
-          url: textToCopy,
-        });
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(textToCopy);
-        toast.success("Link copied to clipboard!");
-      } else {
-        // Fallback for non-secure HTTP contexts
-        const textArea = document.createElement("textarea");
-        textArea.value = textToCopy;
-        textArea.style.position = "fixed";
-        textArea.style.opacity = "0";
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
-        const successful = document.execCommand("copy");
-        document.body.removeChild(textArea);
-        if (successful) {
-          toast.success("Link copied to clipboard!");
-        } else {
-          toast.error("Failed to copy link.");
-        }
-      }
-    } catch (err) {
-      console.error("Failed to share:", err);
-      toast.error("Failed to copy link.");
     }
   };
 

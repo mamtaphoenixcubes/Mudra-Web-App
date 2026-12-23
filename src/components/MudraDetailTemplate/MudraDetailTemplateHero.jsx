@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { Heart, Share2 } from "lucide-react";
+import { Check, Heart, Link2, Share2, X } from "lucide-react";
 
 import { IMAGES } from "../../assets/assets";
 import { spacing, typography } from "../../theme";
@@ -13,6 +13,117 @@ import { useTheme } from "../../context/ThemeContext";
 import Container from "../../common/Container";
 import Section from "../../common/Section";
 import SiteContainer from "../../common/SiteContainer";
+
+function WhatsAppIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.173-1.289.173-1.413-.074-.124-.272-.223-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+    </svg>
+  );
+}
+
+function FacebookIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+    </svg>
+  );
+}
+
+function InstagramIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+    </svg>
+  );
+}
+
+function MudraShareModal({ open, onClose, title, shareUrl, onShare }) {
+  const [copied, setCopied] = useState(false);
+
+  if (!open) return null;
+
+  const trackShare = () => onShare?.();
+  const copyShareLink = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = shareUrl;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        textarea.remove();
+      }
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error("Failed to copy share link:", error);
+    }
+  };
+
+  const handleWhatsApp = () => {
+    trackShare();
+    const text = `Check out ${title} on Mudras`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${shareUrl}`)}`, "_blank", "noopener,noreferrer");
+    onClose();
+  };
+
+  const handleFacebook = () => {
+    trackShare();
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`, "_blank", "noopener,noreferrer");
+    onClose();
+  };
+
+  const handleInstagram = async () => {
+    trackShare();
+    window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
+    await copyShareLink();
+  };
+
+  const handleCopy = async () => {
+    trackShare();
+    await copyShareLink();
+  };
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-labelledby="mudra-share-title">
+      <button type="button" onClick={onClose} aria-label="Close share dialog" className="absolute inset-0 h-full w-full" style={{ backgroundColor: "rgba(0,0,0,0.38)", backdropFilter: "blur(7px)", WebkitBackdropFilter: "blur(7px)" }} />
+      <div className="relative z-10 w-full max-w-[386px] rounded-[17px] bg-white px-5 py-5 shadow-[0_20px_60px_rgba(0,0,0,0.22)]">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h2 id="mudra-share-title" className="truncate text-[18px] font-semibold text-[#182234]">Share {title}</h2>
+            <p className="mt-1 text-[12px] text-[#7D8491]">Share this mudra with your friends</p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close" className="text-[#7B8492]"><X size={18} /></button>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-2.5">
+          <button type="button" onClick={handleWhatsApp} className="flex h-16 items-center gap-3 rounded-[11px] border border-[#E3E6EB] px-3.5 text-left hover:bg-[#FAFAFA]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#DCFCE7] text-[#16A34A]"><WhatsAppIcon /></span>
+            <span><span className="block text-[13px] font-medium text-[#182234]">WhatsApp</span><span className="block text-[9px] text-[#8A919D]">Share link</span></span>
+          </button>
+          <button type="button" onClick={handleFacebook} className="flex h-16 items-center gap-3 rounded-[11px] border border-[#E3E6EB] px-3.5 text-left hover:bg-[#FAFAFA]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E4EEFF] text-[#1877F2]"><FacebookIcon /></span>
+            <span><span className="block text-[13px] font-medium text-[#182234]">Facebook</span><span className="block text-[9px] text-[#8A919D]">Share link</span></span>
+          </button>
+          <button type="button" onClick={handleInstagram} className="flex h-16 items-center gap-3 rounded-[11px] border border-[#E3E6EB] px-3.5 text-left hover:bg-[#FAFAFA]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FCE7F3] text-[#E1306C]"><InstagramIcon /></span>
+            <span><span className="block text-[13px] font-medium text-[#182234]">Instagram</span><span className="block text-[9px] text-[#8A919D]">{copied ? "Link copied—paste in Instagram" : "Copy & open"}</span></span>
+          </button>
+          <button type="button" onClick={handleCopy} className="flex h-16 items-center gap-3 rounded-[11px] border border-[#E3E6EB] px-3.5 text-left hover:bg-[#FAFAFA]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F1E8FF] text-[#9333EA]">{copied ? <Check size={18} /> : <Link2 size={17} />}</span>
+            <span><span className="block text-[13px] font-medium text-[#182234]">{copied ? "Copied!" : "Copy Link"}</span><span className="block text-[9px] text-[#8A919D]">{copied ? "Link copied" : "Copy website URL"}</span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function MudraDetailHero({
   mudra,
@@ -46,6 +157,7 @@ export default function MudraDetailHero({
 
   const { dark } = useTheme();
 
+  const [shareModalOpen, setShareModalOpen] = useState(false);
   const sectionRef = useRef(null);
 
   const isInView = useInView(sectionRef, {
@@ -295,7 +407,8 @@ export default function MudraDetailHero({
                 </motion.button>
 
                 <motion.button
-                  onClick={onShareClick}
+                  onClick={() => setShareModalOpen(true)}
+                  type="button"
                   className="flex items-center gap-2 font-medium text-sm rounded-lg px-4 py-2.5 transition-colors shadow-2xs border"
                   style={{
                     backgroundColor: dark ? "#1f2937" : "#ffffff",
@@ -375,6 +488,13 @@ export default function MudraDetailHero({
           </motion.div>
         </Container>
       </SiteContainer>
+      <MudraShareModal
+        open={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        title={title}
+        shareUrl={typeof window !== "undefined" ? window.location.href : ""}
+        onShare={onShareClick}
+      />
     </Section>
   );
 }

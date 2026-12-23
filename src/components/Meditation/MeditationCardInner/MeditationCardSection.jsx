@@ -8,6 +8,7 @@ import { useTheme } from "../../../context/ThemeContext";
 import { IMAGES } from "../../../assets/assets";
 import { useAuthStore } from "../../../store/useAuthStore";
 import { meditationService } from "../../../services/apiService";
+import { MUSIC_OPTIONS } from "../../AsanasMeditation/backgroundMusic";
 
 function QuoteIcon({ color }) {
   return (
@@ -97,7 +98,7 @@ const TIP_TEXT =
   "Practice daily for best results. You can increase the duration as you feel comfortable";
 
 // ─── Meditation Timer Popup ─────────────────────────────────
-function MeditationTimerModal({ dark, duration, onClose, meditation = null }) {
+function MeditationTimerModal({ dark, duration, onClose, meditation = null, selectedTrack = MUSIC_OPTIONS[0] }) {
   const { textColor } = useTheme();
   const { user } = useAuthStore();
   const profileDocId = user?.profileDocumentId || user?.profileDocId || (typeof user?.id === "string" && user.id.length > 5 ? user.id : null) || "nh0p1vtynpr7mge2orest5mt";
@@ -107,11 +108,32 @@ function MeditationTimerModal({ dark, duration, onClose, meditation = null }) {
   const [isRunning, setIsRunning] = useState(false);
   const [playTune, setPlayTune] = useState(false);
   const intervalRef = useRef(null);
+  const audioRef = useRef(null);
 
   useEffect(() => {
     setSecondsLeft(totalSeconds);
     setIsRunning(false);
   }, [totalSeconds]);
+
+  useEffect(() => () => {
+    audioRef.current?.pause();
+    if (audioRef.current) audioRef.current.currentTime = 0;
+  }, []);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (!isRunning || !playTune || !selectedTrack?.src) {
+      audio.pause();
+      return;
+    }
+
+    audio.play().catch((error) => {
+      console.warn("Unable to play selected meditation background music:", error);
+      setPlayTune(false);
+    });
+  }, [isRunning, playTune, selectedTrack?.src]);
 
   const playSingingBowlSound = () => {
     if (typeof window === "undefined") return;
@@ -170,6 +192,8 @@ function MeditationTimerModal({ dark, duration, onClose, meditation = null }) {
     if (secondsLeft === 0 && isRunning) {
       const finalizeMeditation = async () => {
         setIsRunning(false);
+        audioRef.current?.pause();
+        if (audioRef.current) audioRef.current.currentTime = 0;
         if (meditationId && profileDocId) {
           try {
             await meditationService.completeMeditation(meditationId, profileDocId, totalSeconds, totalSeconds);
@@ -190,20 +214,30 @@ function MeditationTimerModal({ dark, duration, onClose, meditation = null }) {
   };
 
   const handlePauseToggle = async () => {
-    if (isRunning && meditationId && profileDocId) {
-      try {
-        await meditationService.saveMeditationProgress(meditationId, profileDocId, Math.max(0, secondsLeft), totalSeconds);
-      } catch (err) {
-        console.warn("Failed to save meditation timer progress on pause:", err);
+    if (isRunning) {
+      setIsRunning(false);
+      audioRef.current?.pause();
+      if (meditationId && profileDocId) {
+        try {
+          await meditationService.saveMeditationProgress(meditationId, profileDocId, Math.max(0, secondsLeft), totalSeconds);
+        } catch (err) {
+          console.warn("Failed to save meditation timer progress on pause:", err);
+        }
       }
+      return;
     }
 
-    setIsRunning((prev) => !prev);
+    if (secondsLeft > 0) setIsRunning(true);
   };
 
   const handleStop = () => {
     setIsRunning(false);
     setSecondsLeft(totalSeconds);
+    setPlayTune(false);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
   };
 
   const minutes = Math.floor(secondsLeft / 60);
@@ -222,6 +256,7 @@ function MeditationTimerModal({ dark, duration, onClose, meditation = null }) {
       style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
       onClick={onClose}
     >
+      <audio ref={audioRef} src={selectedTrack?.src || undefined} loop preload="auto" />
       <div
         className="relative w-full max-w-sm rounded-3xl px-6 py-8 flex flex-col items-center text-center"
         style={{
@@ -253,10 +288,11 @@ function MeditationTimerModal({ dark, duration, onClose, meditation = null }) {
             type="checkbox"
             checked={playTune}
             onChange={(e) => setPlayTune(e.target.checked)}
+            disabled={!selectedTrack?.src}
             className="w-4 h-4 rounded"
           />
           <span className="text-sm" style={{ color: dark ? "#e5e7eb" : "#3A362E" }}>
-            Play background peace tune
+            Play selected background music{selectedTrack?.src ? ` · ${selectedTrack.label}` : " · select a track first"}
           </span>
         </label>
 
@@ -462,6 +498,9 @@ export default function MeditationCardSection({
   meditation = null,
   duration,
   setDuration,
+  selectedTrack = MUSIC_OPTIONS[0],
+  timerOpen: controlledTimerOpen,
+  setTimerOpen: setControlledTimerOpen,
 }) {
   const { dark, textColor } = useTheme();
   const [localDuration, setLocalDuration] = useState(10);
@@ -490,7 +529,9 @@ export default function MeditationCardSection({
     return DURATION_OPTIONS;
   })();
 
-  const [timerOpen, setTimerOpen] = useState(false);
+  const [localTimerOpen, setLocalTimerOpen] = useState(false);
+  const timerOpen = controlledTimerOpen ?? localTimerOpen;
+  const setTimerOpen = setControlledTimerOpen ?? setLocalTimerOpen;
 
   return (
     <div
@@ -517,6 +558,7 @@ export default function MeditationCardSection({
         <MeditationTimerModal
           dark={dark}
           duration={activeDuration}
+          selectedTrack={selectedTrack}
           onClose={() => setTimerOpen(false)}
           meditation={meditation}
         />

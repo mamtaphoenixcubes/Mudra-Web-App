@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
@@ -18,17 +18,9 @@ import {
 } from "lucide-react";
 import { spacing, typography } from "../../theme";
 import { useTheme } from "../../context/ThemeContext";
+import { MUSIC_OPTIONS } from "../AsanasMeditation/backgroundMusic";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
-const MUSIC_TRACKS = [
-  { id: "none", label: "None" },
-  { id: "rain", label: "Gentle Rain" },
-  { id: "ocean", label: "Ocean Waves" },
-  { id: "forest", label: "Forest Ambience" },
-  { id: "bowls", label: "Singing Bowls" },
-  { id: "silence", label: "Silence" },
-];
-
 // ─── Sheet Wrapper (now portaled) ───────────────────────────────────────────
 function BottomSheet({ title, onClose, dark, children }) {
   if (typeof document === "undefined") return null;
@@ -192,7 +184,7 @@ function MusicPanel({ selectedTrack, onSelectTrack, volume, onVolumeChange, onCl
       </div>
 
       <div className="space-y-1">
-        {MUSIC_TRACKS.map((track) => {
+        {MUSIC_OPTIONS.map((track) => {
           const isSelected = track.id === selectedTrack;
           return (
             <button
@@ -225,6 +217,9 @@ export default function PracticeActionBar({
   onStartPractice,
   playing: playingProp,
   onTogglePlay,
+  selectedTrack = MUSIC_OPTIONS[0],
+  onSelectTrack,
+  isTimerOpen = false,
 }) {
   const { dark, textColor } = useTheme();
   const router = useRouter();
@@ -242,9 +237,29 @@ export default function PracticeActionBar({
     autoPlayNext: false,
   });
 
-  const [selectedTrack, setSelectedTrack] = useState("rain");
   const [volume, setVolume] = useState(60);
-  const isMusicOn = selectedTrack !== "none" && selectedTrack !== "silence";
+  const audioRef = useRef(null);
+  const isMusicOn = Boolean(selectedTrack?.src);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (isTimerOpen || !selectedTrack?.src) {
+      audio.pause();
+      if (!selectedTrack?.src) audio.currentTime = 0;
+      return;
+    }
+
+    if (audio.getAttribute("src") !== selectedTrack.src) {
+      audio.src = selectedTrack.src;
+      audio.load();
+    }
+    audio.volume = volume / 100;
+    audio.play().catch(() => {
+      console.warn("Autoplay was blocked for selected mudra meditation music.");
+    });
+  }, [selectedTrack, isTimerOpen, volume]);
 
   function handlePlayToggle() {
     if (onStartPractice) {
@@ -336,6 +351,8 @@ export default function PracticeActionBar({
         </div>
       </div>
 
+      <audio ref={audioRef} preload="auto" loop />
+
       {settingsOpen && (
         <SettingsPanel
           settings={settings}
@@ -347,8 +364,11 @@ export default function PracticeActionBar({
 
       {musicOpen && (
         <MusicPanel
-          selectedTrack={selectedTrack}
-          onSelectTrack={setSelectedTrack}
+          selectedTrack={selectedTrack.id}
+          onSelectTrack={(trackId) => {
+            const track = MUSIC_OPTIONS.find((option) => option.id === trackId);
+            if (track) onSelectTrack?.(track);
+          }}
           volume={volume}
           onVolumeChange={setVolume}
           onClose={() => setMusicOpen(false)}

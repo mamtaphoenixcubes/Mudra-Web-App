@@ -8,6 +8,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { IMAGES } from "../../assets/assets";
 import { useAuthStore } from "../../store/useAuthStore";
 import { asanaService } from "../../services/apiService";
+import { MUSIC_OPTIONS } from "./backgroundMusic";
 function QuoteIcon({ color }) {
   return (
     <svg width="32" height="26" viewBox="0 0 32 26" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -96,7 +97,7 @@ const TIP_TEXT =
   "Practice daily for best results. You can increase the duration as you feel comfortable";
 
 // ─── Meditation Timer Popup ─────────────────────────────────
-function MeditationTimerModal({ dark, duration, asana = null, onClose }) {
+function MeditationTimerModal({ dark, duration, asana = null, selectedTrack = MUSIC_OPTIONS[0], onClose }) {
   const { textColor } = useTheme();
   const totalSeconds = duration * 60;
   const [secondsLeft, setSecondsLeft] = useState(totalSeconds);
@@ -104,25 +105,7 @@ function MeditationTimerModal({ dark, duration, asana = null, onClose }) {
   const [playTune, setPlayTune] = useState(false);
   const intervalRef = useRef(null);
 const audioRef = useRef(null);
-const BACKGROUND_TUNE = "/audio/peace-tune.mp3";
-const handleBackgroundTuneChange = async (checked) => {
-  setPlayTune(checked);
-
-  if (!audioRef.current) return;
-
-  if (checked) {
-    try {
-      audioRef.current.currentTime = 0;
-      await audioRef.current.play();
-    } catch (error) {
-      console.warn("Unable to play background music:", error);
-      setPlayTune(false);
-    }
-  } else {
-    audioRef.current.pause();
-    audioRef.current.currentTime = 0;
-  }
-};
+const handleBackgroundTuneChange = (checked) => setPlayTune(checked);
   const { user } = useAuthStore();
   const profileDocId = user?.profileDocumentId || user?.profileDocId || (typeof user?.id === "string" && user.id.length > 5 ? user.id : null) || "nh0p1vtynpr7mge2orest5mt";
   const asanaDocId = asana?.data?.documentId || asana?.id;
@@ -235,6 +218,21 @@ const handleBackgroundTuneChange = async (checked) => {
 }, []);
 
   useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (!isRunning || !playTune || !selectedTrack?.src) {
+      audio.pause();
+      return;
+    }
+
+    audio.play().catch((error) => {
+      console.warn("Unable to play selected background music:", error);
+      setPlayTune(false);
+    });
+  }, [isRunning, playTune, selectedTrack?.src]);
+
+  useEffect(() => {
     if (secondsLeft === 0 && isRunning) {
       handleTimerComplete();
     }
@@ -245,29 +243,19 @@ const handleBackgroundTuneChange = async (checked) => {
     setIsRunning(true);
   };
 
- const handlePauseToggle = async () => {
-  const nextRunning = !isRunning;
-
-  if (!nextRunning) {
-    // Pause background music
-    if (audioRef.current && playTune) {
-      audioRef.current.pause();
+  const handlePauseToggle = () => {
+    if (isRunning) {
+      // Pause immediately; saving progress must not delay the timer controls.
+      setIsRunning(false);
+      audioRef.current?.pause();
+      void sendTimerProgress(secondsLeft);
+      return;
     }
 
-    await sendTimerProgress(secondsLeft);
-  } else {
-    // Resume background music from where it paused
-    if (audioRef.current && playTune) {
-      try {
-        await audioRef.current.play();
-      } catch (error) {
-        console.warn("Unable to resume background music:", error);
-      }
+    if (secondsLeft > 0) {
+      setIsRunning(true);
     }
-  }
-
-  setIsRunning(nextRunning);
-};
+  };
 
   const handleStop = async () => {
     setIsRunning(false);
@@ -311,10 +299,9 @@ setPlayTune(false);
       onClick={onClose}
     >
 
-    {/* ADD AUDIO HERE - Line 296 */}
     <audio
       ref={audioRef}
-      src={BACKGROUND_TUNE}
+      src={selectedTrack?.src || undefined}
       loop
       preload="auto"
     />
@@ -349,10 +336,11 @@ setPlayTune(false);
   type="checkbox"
   checked={playTune}
   onChange={(e) => handleBackgroundTuneChange(e.target.checked)}
+          disabled={!selectedTrack?.src}
   className="w-4 h-4 rounded"
 />
           <span className="text-sm" style={{ color: dark ? "#e5e7eb" : "#3A362E" }}>
-            Play background peace tune
+            Play selected background music{selectedTrack?.src ? ` · ${selectedTrack.label}` : " · select a track first"}
           </span>
         </label>
 
@@ -561,14 +549,23 @@ function TipBanner({ dark }) {
 }
 
 // ─── Combined Component ──────────────────────────────────────
-export default function AffirmationDurationSection({ asana = null, duration, setDuration }) {
+export default function AffirmationDurationSection({
+  asana = null,
+  duration,
+  setDuration,
+  selectedTrack = MUSIC_OPTIONS[0],
+  timerOpen: controlledTimerOpen,
+  setTimerOpen: setControlledTimerOpen,
+}) {
   const { dark, textColor } = useTheme();
   const defaultDuration = asana?.data?.durationPickerCard?.defaultDuration || 5;
   const [localDuration, setLocalDuration] = useState(defaultDuration);
   const activeDuration = duration !== undefined ? duration : localDuration;
   const activeSetDuration = setDuration || setLocalDuration;
 
-  const [timerOpen, setTimerOpen] = useState(false);
+  const [localTimerOpen, setLocalTimerOpen] = useState(false);
+  const timerOpen = controlledTimerOpen ?? localTimerOpen;
+  const setTimerOpen = setControlledTimerOpen ?? setLocalTimerOpen;
 
   useEffect(() => {
     if (duration === undefined) {
@@ -602,6 +599,7 @@ export default function AffirmationDurationSection({ asana = null, duration, set
           dark={dark}
           duration={activeDuration}
           asana={asana}
+          selectedTrack={selectedTrack}
           onClose={() => setTimerOpen(false)}
         />
       )}

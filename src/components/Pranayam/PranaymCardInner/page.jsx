@@ -7,6 +7,7 @@ import PranaymCardHero from "./PranaymCardHero";
 import PranaymPracticeSteps from "./PranaymPracticeSteps";
 import PranaymCardSection from "./PranaymCardSection";
 import PranaymCardBar from "./PranaymCardBar";
+import { MUSIC_OPTIONS } from "../../AsanasMeditation/backgroundMusic";
 
 function PranaymCardInner() {
   const searchParams = useSearchParams();
@@ -14,6 +15,9 @@ function PranaymCardInner() {
   const [pranayama, setPranayama] = useState(null);
   const [duration, setDuration] = useState(10);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [selectedMusicId, setSelectedMusicId] = useState("off");
+  const [isTimerOpen, setIsTimerOpen] = useState(false);
+  const selectedTrack = MUSIC_OPTIONS.find((track) => track.id === selectedMusicId) || MUSIC_OPTIONS[0];
 
   const pranayamId =
     searchParams.get("id") ||
@@ -67,6 +71,9 @@ console.log("pranayamService.getPranayamById", payload);
         duration={duration}
         setDuration={setDuration}
         pranayamId={pranayamId}
+        selectedTrack={selectedTrack}
+        timerOpen={isTimerOpen}
+        setTimerOpen={setIsTimerOpen}
       />
 
       <hr className="w-full border-t border-gray-200" />
@@ -75,6 +82,9 @@ console.log("pranayamService.getPranayamById", payload);
         meditation={pranayama}
         pranayama={pranayama}
         session={{ duration }}
+        selectedTrack={selectedTrack}
+        onSelectTrack={(track) => setSelectedMusicId(track.id)}
+        isTimerOpen={isTimerOpen}
         onOpenSettings={() => setSettingsOpen(true)}
       />
     </main>

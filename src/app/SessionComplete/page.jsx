@@ -69,7 +69,10 @@ export default function SessionComplete() {
         date={formatted.date}
         time={formatted.time}
       />
-      <SessionFeedback sessionType={sessionType} />
+      <SessionFeedback
+        sessionType={sessionType}
+        timeSpent={formatDuration(lastSessionDuration)}
+      />
       <SessionCompleteActions />
     </main>
   );

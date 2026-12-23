@@ -7,13 +7,17 @@ import AsanasPracticeSteps from "./AsanasPracticeSteps";
 import AsanasMeditationBar from "./AsanasMeditationBar";
 import AsanasMeditationCard from "./AsanasMeditationCard";
 import AsanasMeditationSection from "./AsanasMeditationSection";
+import { MUSIC_OPTIONS } from "./backgroundMusic";
 
 export default function AsanasMeditation() {
   const searchParams = useSearchParams();
   const id = searchParams.get("id");
   const [asana, setAsana] = useState(null);
   const [selectedDuration, setSelectedDuration] = useState(5);
+  const [selectedMusicId, setSelectedMusicId] = useState("off");
+  const [isTimerOpen, setIsTimerOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(Boolean(id));
+  const selectedTrack = MUSIC_OPTIONS.find((track) => track.id === selectedMusicId) || MUSIC_OPTIONS[0];
 
   useEffect(() => {
     const nextDefault = asana?.data?.durationPickerCard?.defaultDuration || 5;
@@ -85,9 +89,23 @@ export default function AsanasMeditation() {
       <hr className="w-full border-t border-gray-200" />
       <AsanasPracticeSteps asana={asana} />
       <hr className="w-full border-t border-gray-200" />
-      <AsanasMeditationSection asana={asana} duration={selectedDuration} setDuration={setSelectedDuration} />
+      <AsanasMeditationSection
+        asana={asana}
+        duration={selectedDuration}
+        setDuration={setSelectedDuration}
+        selectedTrack={selectedTrack}
+        timerOpen={isTimerOpen}
+        setTimerOpen={setIsTimerOpen}
+      />
       <hr className="w-full border-t border-gray-200" />
-      <AsanasMeditationBar asana={asana} mudra={asana} duration={selectedDuration} />
+      <AsanasMeditationBar
+        asana={asana}
+        mudra={asana}
+        duration={selectedDuration}
+        selectedTrack={selectedTrack}
+        onSelectTrack={(track) => setSelectedMusicId(track.id)}
+        isTimerOpen={isTimerOpen}
+      />
     </main>
   );
 }

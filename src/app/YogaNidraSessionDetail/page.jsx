@@ -125,16 +125,6 @@ function SessionDetailContent() {
   const handleShare = async () => {
     try {
       await yogaNidraService.shareYogaNidra(id, profileDocId);
-      if (navigator.share) {
-        await navigator.share({
-          title: heroName,
-          text: shortDescription,
-          url: window.location.href,
-        });
-      } else {
-        await navigator.clipboard.writeText(window.location.href);
-        alert("Link copied to clipboard!");
-      }
     } catch (err) {
       console.error("Failed to share:", err);
     }

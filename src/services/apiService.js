@@ -1022,5 +1022,58 @@ export const profileService = {
   },
 };
 
+export const elementTrackerService = {
+  // Start user element tracking
+  startElementTracking: async (profileDocumentId) => {
+    const response = await api.post(
+      `${MOBILE_API_BASE_URL}/user-element-trackings/start`,
+      {
+        app_profile: profileDocumentId,
+      }
+    );
+
+    return response.data;
+  },
+  getElementTrackingQuestions: async () => {
+    const response = await api.get(
+      "/element-tracking-questions"
+    );
+
+    return response.data;
+  },
+
+    // Submit all element assessment answers in one request
+  submitElementAnswer: async (answers) => {
+    const response = await api.post(
+      "/user-element-answers",
+      answers
+    );
+
+    return response.data;
+  },
+    completeElementTracking: async (trackingId) => {
+    const response = await api.post(
+      `/user-element-trackings/${trackingId}/complete`
+    );
+
+    return response.data;
+  },
+    getElementTracking: async (trackingId) => {
+    const response = await api.get(
+      `/user-element-trackings/${trackingId}`
+    );
+    return response.data;
+  },
+
+    // Get profile recommendations
+  getProfileRecommendations: async (profileDocumentId) => {
+    const response = await api.get(
+      `/app-profile/${profileDocumentId}/recommendations`
+    );
+
+    return response.data;
+  },
+};
+
 
 export default api;

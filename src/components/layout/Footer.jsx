@@ -52,7 +52,7 @@ const linkGroups = {
   resources: [
     ["Mudra Library", "/MudraLibrary"],
     ["Yoga Nidra", "/YogaNidraLibrary"],
-    ["Element Tracker", "/FiveElements"],
+    ["Element Tracker", "/ElementTracker"],
     ["Asanas", "/feature-three"],
     ["Meditation", "/feature-four"],
     ["Pranayam", "/feature-five"],

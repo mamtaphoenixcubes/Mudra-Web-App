@@ -8,6 +8,7 @@ import { useTheme } from "../../../context/ThemeContext";
 import { IMAGES } from "../../../assets/assets";
 import { pranayamService } from "../../../services/apiService";
 import { useAuthStore } from "../../../store/useAuthStore";
+import { MUSIC_OPTIONS } from "../../AsanasMeditation/backgroundMusic";
 function QuoteIcon({ color }) {
   return (
     <svg width="32" height="26" viewBox="0 0 32 26" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -58,6 +59,7 @@ function PranayamaTimerModal({
     onClose,
     pranayamId,
     profileDocId,
+    selectedTrack = MUSIC_OPTIONS[0],
 }) {
   const { textColor } = useTheme();
   const totalSeconds = duration * 60;
@@ -65,11 +67,32 @@ function PranayamaTimerModal({
   const [isRunning, setIsRunning] = useState(false);
   const [playTune, setPlayTune] = useState(false);
   const intervalRef = useRef(null);
+  const audioRef = useRef(null);
 
   useEffect(() => {
     setSecondsLeft(totalSeconds);
     setIsRunning(false);
   }, [totalSeconds]);
+
+  useEffect(() => () => {
+    audioRef.current?.pause();
+    if (audioRef.current) audioRef.current.currentTime = 0;
+  }, []);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (!isRunning || !playTune || !selectedTrack?.src) {
+      audio.pause();
+      return;
+    }
+
+    audio.play().catch((error) => {
+      console.warn("Unable to play selected pranayama background music:", error);
+      setPlayTune(false);
+    });
+  }, [isRunning, playTune, selectedTrack?.src]);
 
   const playSingingBowlSound = () => {
     if (typeof window === "undefined") return;
@@ -120,6 +143,8 @@ useEffect(() => {
   if (secondsLeft !== 0 || !isRunning || completionCalled) return;
 
   setIsRunning(false);
+  audioRef.current?.pause();
+  if (audioRef.current) audioRef.current.currentTime = 0;
   setCompletionCalled(true);
 
   if (playTune) {
@@ -159,7 +184,10 @@ useEffect(() => {
 
 
   const handleStart = () => {
-    if (secondsLeft === 0) setSecondsLeft(totalSeconds);
+    if (secondsLeft === 0) {
+      setSecondsLeft(totalSeconds);
+      setCompletionCalled(false);
+    }
     setIsRunning(true);
   };
 
@@ -173,6 +201,7 @@ const handlePauseToggle = async () => {
 
     // Pause timer immediately
     setIsRunning(false);
+    audioRef.current?.pause();
 
     try {
         if (!pranayamId || !profileDocId) {
@@ -196,6 +225,12 @@ const handlePauseToggle = async () => {
   const handleStop = () => {
     setIsRunning(false);
     setSecondsLeft(totalSeconds);
+    setPlayTune(false);
+    setCompletionCalled(false);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
   };
 
   const minutes = Math.floor(secondsLeft / 60);
@@ -208,6 +243,7 @@ const handlePauseToggle = async () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: "rgba(0,0,0,0.6)" }} onClick={onClose}>
+      <audio ref={audioRef} src={selectedTrack?.src || undefined} loop preload="auto" />
       <div className="relative w-full max-w-sm rounded-3xl px-6 py-8 flex flex-col items-center text-center" style={{ backgroundColor: dark ? "#1a1625" : "#ffffff", boxShadow: "0 20px 60px rgba(0,0,0,0.3)" }} onClick={(e) => e.stopPropagation()}>
         <button onClick={onClose} className="absolute top-4 right-4 p-1.5 rounded-full transition-colors" style={{ color: dark ? "#9ca3af" : "#6B6659" }}>
           <X size={20} />
@@ -217,8 +253,10 @@ const handlePauseToggle = async () => {
         <p className="text-sm mb-5" style={{ color: dark ? "#9ca3af" : "#6B6659" }}>{duration} minute practice</p>
 
         <label className="w-full flex items-center gap-3 rounded-xl px-4 py-3 mb-6 cursor-pointer" style={{ backgroundColor: dark ? "#241f33" : "#f3f4f6" }}>
-          <input type="checkbox" checked={playTune} onChange={(e) => setPlayTune(e.target.checked)} className="w-4 h-4 rounded" />
-          <span className="text-sm" style={{ color: dark ? "#e5e7eb" : "#3A362E" }}>Play background peace tune</span>
+          <input type="checkbox" checked={playTune} onChange={(e) => setPlayTune(e.target.checked)} disabled={!selectedTrack?.src} className="w-4 h-4 rounded" />
+          <span className="text-sm" style={{ color: dark ? "#e5e7eb" : "#3A362E" }}>
+            Play selected background music{selectedTrack?.src ? ` · ${selectedTrack.label}` : " · select a track first"}
+          </span>
         </label>
 
         <div className="relative w-[220px] h-[220px] mb-6 flex items-center justify-center">
@@ -320,6 +358,9 @@ export default function PranaymCardSection({
   duration,
   setDuration,
   pranayamId,
+  selectedTrack = MUSIC_OPTIONS[0],
+  timerOpen: controlledTimerOpen,
+  setTimerOpen: setControlledTimerOpen,
 }) {
 
   const { dark, textColor } = useTheme();
@@ -333,7 +374,9 @@ const profileDocId =
   const [localDuration, setLocalDuration] = useState(10);
   const activeDuration = duration !== undefined ? Number(duration) : localDuration;
   const activeSetDuration = setDuration || setLocalDuration;
-  const [timerOpen, setTimerOpen] = useState(false);
+  const [localTimerOpen, setLocalTimerOpen] = useState(false);
+  const timerOpen = controlledTimerOpen ?? localTimerOpen;
+  const setTimerOpen = setControlledTimerOpen ?? setLocalTimerOpen;
 
   const durationOptions = (() => {
     const raw = meditation?.durationPickerCard ? [
@@ -366,6 +409,7 @@ const profileDocId =
     duration={activeDuration}
     pranayamId={pranayamId || meditation?.documentId || meditation?.id}
     profileDocId={profileDocId}
+    selectedTrack={selectedTrack}
     onClose={() => setTimerOpen(false)}
   />
 )}

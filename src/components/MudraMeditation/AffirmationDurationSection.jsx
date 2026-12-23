@@ -8,6 +8,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { IMAGES } from "../../assets/assets";
 import { useAuthStore } from "../../store/useAuthStore";
 import { mudraService } from "../../services/apiService";
+import { MUSIC_OPTIONS } from "../AsanasMeditation/backgroundMusic";
 
 function QuoteIcon({ color }) {
   return (
@@ -97,13 +98,14 @@ const TIP_TEXT =
   "Practice daily for best results. You can increase the duration as you feel comfortable";
 
 // ─── Meditation Timer Popup ─────────────────────────────────
-function MeditationTimerModal({ dark, duration, mudra = null, onClose }) {
+function MeditationTimerModal({ dark, duration, mudra = null, onClose, selectedTrack = MUSIC_OPTIONS[0] }) {
   const { textColor } = useTheme();
   const totalSeconds = duration * 60;
   const [secondsLeft, setSecondsLeft] = useState(totalSeconds);
   const [isRunning, setIsRunning] = useState(false);
   const [playTune, setPlayTune] = useState(false);
   const intervalRef = useRef(null);
+  const audioRef = useRef(null);
 
   const { user } = useAuthStore();
   const profileDocId = user?.profileDocumentId || user?.profileDocId || (typeof user?.id === "string" && user.id.length > 5 ? user.id : null) || "nh0p1vtynpr7mge2orest5mt";
@@ -113,6 +115,26 @@ function MeditationTimerModal({ dark, duration, mudra = null, onClose }) {
     setSecondsLeft(totalSeconds);
     setIsRunning(false);
   }, [totalSeconds]);
+
+  useEffect(() => () => {
+    audioRef.current?.pause();
+    if (audioRef.current) audioRef.current.currentTime = 0;
+  }, []);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (!isRunning || !playTune || !selectedTrack?.src) {
+      audio.pause();
+      return;
+    }
+
+    audio.play().catch((error) => {
+      console.warn("Unable to play selected mudra meditation background music:", error);
+      setPlayTune(false);
+    });
+  }, [isRunning, playTune, selectedTrack?.src]);
 
   const sendTimerProgress = async (secondsLeftVal) => {
     if (!mudraDocId) return;
@@ -125,6 +147,8 @@ function MeditationTimerModal({ dark, duration, mudra = null, onClose }) {
 
   const handleTimerComplete = async () => {
     setIsRunning(false);
+    audioRef.current?.pause();
+    if (audioRef.current) audioRef.current.currentTime = 0;
     if (playTune) {
       playSingingBowlSound();
     }
@@ -216,6 +240,7 @@ function MeditationTimerModal({ dark, duration, mudra = null, onClose }) {
     const nextRunning = !isRunning;
     setIsRunning(nextRunning);
     if (!nextRunning) {
+      audioRef.current?.pause();
       await sendTimerProgress(secondsLeft);
     }
   };
@@ -223,6 +248,11 @@ function MeditationTimerModal({ dark, duration, mudra = null, onClose }) {
   const handleStop = async () => {
     setIsRunning(false);
     setSecondsLeft(totalSeconds);
+    setPlayTune(false);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
     
     const elapsed = totalSeconds - secondsLeft;
     if (mudraDocId && elapsed > 0) {
@@ -250,6 +280,7 @@ function MeditationTimerModal({ dark, duration, mudra = null, onClose }) {
       style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
       onClick={onClose}
     >
+      <audio ref={audioRef} src={selectedTrack?.src || undefined} loop preload="auto" />
       <div
         className="relative w-full max-w-sm rounded-3xl px-6 py-8 flex flex-col items-center text-center"
         style={{
@@ -281,10 +312,11 @@ function MeditationTimerModal({ dark, duration, mudra = null, onClose }) {
             type="checkbox"
             checked={playTune}
             onChange={(e) => setPlayTune(e.target.checked)}
+            disabled={!selectedTrack?.src}
             className="w-4 h-4 rounded"
           />
           <span className="text-sm" style={{ color: dark ? "#e5e7eb" : "#3A362E" }}>
-            Play background peace tune
+            Play selected background music{selectedTrack?.src ? ` · ${selectedTrack.label}` : " · select a track first"}
           </span>
         </label>
 
@@ -493,13 +525,22 @@ function TipBanner({ dark }) {
 }
 
 // ─── Combined Component ──────────────────────────────────────
-export default function AffirmationDurationSection({ mudra = null, duration, setDuration }) {
+export default function AffirmationDurationSection({
+  mudra = null,
+  duration,
+  setDuration,
+  selectedTrack = MUSIC_OPTIONS[0],
+  timerOpen: controlledTimerOpen,
+  setTimerOpen: setControlledTimerOpen,
+}) {
   const { dark, textColor } = useTheme();
   const [localDuration, setLocalDuration] = useState(10);
   const activeDuration = duration !== undefined ? duration : localDuration;
   const activeSetDuration = setDuration || setLocalDuration;
 
-  const [timerOpen, setTimerOpen] = useState(false);
+  const [localTimerOpen, setLocalTimerOpen] = useState(false);
+  const timerOpen = controlledTimerOpen ?? localTimerOpen;
+  const setTimerOpen = setControlledTimerOpen ?? setLocalTimerOpen;
 
   return (
     <div
@@ -527,6 +568,7 @@ export default function AffirmationDurationSection({ mudra = null, duration, set
           dark={dark}
           duration={activeDuration}
           mudra={mudra}
+          selectedTrack={selectedTrack}
           onClose={() => setTimerOpen(false)}
         />
       )}

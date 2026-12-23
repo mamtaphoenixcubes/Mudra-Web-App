@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -74,12 +73,43 @@ const balanceLevels = [
   },
 ];
 
-export default function ElementTrackerHome() {
+export default function ElementTrackerHome({ trackingData }) {
   const [showInfo, setShowInfo] = useState(false);
 
   const s = spacing.elementTracker;
   const t = typography.elementTracker;
   const c = colors.elementTracker;
+
+  const getTrackingValue = (field) =>
+    trackingData?.[field] ?? trackingData?.attributes?.[field];
+
+  const formatLevel = (level) => {
+    if (!level) return "Not Available";
+
+    return String(level)
+      .replace(/_/g, " ")
+      .toLowerCase()
+      .replace(/\b\w/g, (character) => character.toUpperCase());
+  };
+
+  const getProgressScore = (score) => {
+    if (typeof score !== "number") return 0;
+
+    return Math.max(0, Math.min(4, Math.round(score / 25)));
+  };
+
+  const liveElements = elements.map((element) => {
+    const elementName = element.name;
+    const score = getTrackingValue(`${elementName}Score`);
+    const level = getTrackingValue(`${elementName}Level`);
+
+    return {
+      ...element,
+      level: formatLevel(level),
+      score: getProgressScore(score),
+      percentage: typeof score === "number" ? score : null,
+    };
+  });
 
   return (
     <main
@@ -139,7 +169,7 @@ export default function ElementTrackerHome() {
           className={s.cardsGrid}
           aria-label="Five elements balance"
         >
-          {elements.map((element) => (
+          {liveElements.map((element) => (
             <article
               key={element.name}
               className={s.card}
@@ -178,6 +208,7 @@ export default function ElementTrackerHome() {
                 style={{ color: c.levelText }}
               >
                 {element.level}
+                {element.percentage !== null && ` · ${element.percentage}%`}
               </p>
 
               {/* Progress Indicator */}
