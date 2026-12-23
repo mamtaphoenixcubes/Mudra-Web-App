@@ -184,6 +184,7 @@ export default function ImbalanceStates() {
 
   const labelChars = "IMBALANCE STATES".split("");
   const headingChars = "Signs of Elemental Imbalance".split("");
+  
 
   return (
     <motion.section
