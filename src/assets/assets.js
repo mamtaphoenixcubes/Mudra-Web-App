@@ -214,6 +214,19 @@ import Petalrightfirst1 from "./Image/Petalrightfirst1.png";
 import Petalrightfirst2 from "./Image/Petalrightfirst2.png";
 import Petalrightfirst3 from "./Image/Petalrightfirst3.png";
 import Petalrightfirst4 from "./Image/Petalrightfirst4.png";
+import Petalcenter from "./Image/Petalcenter.png";
+import leftfirst1 from "./Image/leftfirst1.png";
+import leftfirst2 from "./Image/leftfirst2.png";
+import leftfirst3 from "./Image/leftfirst3.png";
+import rightfirst1 from "./Image/rightfirst1.png";
+import rightfirst2 from "./Image/rightfirst2.png";
+import rightfirst3 from "./Image/rightfirst3.png";
+import darkright1 from "./Image/darkright1.png";
+import darkright2 from "./Image/darkright2.png";
+import darkright3 from "./Image/darkright3.png";
+import darkleft1 from "./Image/darkleft1.png";
+import darkleft2 from "./Image/darkleft2.png";
+import darkleft3 from "./Image/darkleft3.png";
 import SunriseLotus from "./Image/SunriseLotus.png";
 import MeditationBanner from "./Image/MeditationBanner.png";
 import LavenderLotus from "./Image/LavenderLotus.png";
@@ -234,6 +247,13 @@ export const IMAGES = {
   MeditationBanner,
   LavenderLotus,
   YogaWellnessBanner,
+  Petalcenter,
+  darkright1,
+  darkright2,
+  darkright3,
+  darkleft1,
+  darkleft2,
+  darkleft3,
   Petalleftfirst1,
   Petalleftfirst2,
   Petalleftfirst3,
@@ -241,6 +261,12 @@ export const IMAGES = {
   Petalrightfirst2,
   Petalrightfirst3,
   Petalrightfirst4,
+  leftfirst1,
+  leftfirst2,
+  leftfirst3,
+  rightfirst1,
+  rightfirst2,
+  rightfirst3,
   YogaNidra,
   Mudras,
   Elements,
