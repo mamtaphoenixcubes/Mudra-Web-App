@@ -8,7 +8,7 @@ import { IMAGES } from "../../assets/assets";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { spacing, typography, btn } from "../../theme";
 import { useTheme } from "../../context/ThemeContext";
-import { elementsService, elementTrackerService } from "../../services/apiService";
+import { elementsService } from "../../services/apiService";
 import useAuthStore from "../../store/useAuthStore";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
@@ -418,11 +418,10 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+  const user = useAuthStore((state) => state.user);
   const [mounted, setMounted] = useState(false);
   const [showFiveElementsSubmenu, setShowFiveElementsSubmenu] = useState(false);
   const [showElementTrackerDialog, setShowElementTrackerDialog] = useState(false);
-  const [startingTracking, setStartingTracking] = useState(false);
-  const [trackingError, setTrackingError] = useState("");
   const [elements, setElements] = useState<ElementItem[]>([]);
   const { open, setOpen, ref, hoverProps } = useDropdown();
 
@@ -440,6 +439,30 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
       return;
     }
     router.push(targetUrl);
+  };
+
+  const handleElementTrackerClick = () => {
+    setOpen(false);
+    setShowFiveElementsSubmenu(false);
+
+    if (!isLoggedIn) {
+      const targetUrl = "/ElementTracker";
+      router.push(`/Login?redirectTo=${encodeURIComponent(targetUrl)}`);
+      return;
+    }
+
+    const trackings = user?.element_trackings || user?.elementTrackings || [];
+    if (Array.isArray(trackings) && trackings.length > 0) {
+      router.push("/ElementTracker");
+      return;
+    }
+
+    setShowElementTrackerDialog(true);
+  };
+
+  const handleStartElementTracking = () => {
+    setShowElementTrackerDialog(false);
+    router.push("/PersonelAssessment");
   };
 
   useEffect(() => {
@@ -623,10 +646,6 @@ function ElementsDropdown({ dark }: { dark: boolean }) {
 your elements and receive a more personalized wellness experience.
             </p>
 
-            {trackingError && (
-              <p className="mt-2 text-sm text-red-500">{trackingError}</p>
-            )}
-
             <div className="mt-4 flex gap-2">
               <button
                 onClick={() => setShowElementTrackerDialog(false)}
@@ -636,14 +655,9 @@ your elements and receive a more personalized wellness experience.
               </button>
               <button
                 onClick={handleStartElementTracking}
-                disabled={startingTracking}
-                className={`flex-1 rounded-md px-4 py-2 text-sm font-medium transition-colors ${
-                  startingTracking
-                    ? "cursor-not-allowed opacity-50"
-                    : "bg-[#9A85FE] text-white hover:bg-[#8068E8]"
-                }`}
+                className="flex-1 rounded-md bg-[#9A85FE] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#8068E8]"
               >
-                {startingTracking ? "Starting..." : "Start"}
+                Start
               </button>
             </div>
           </div>
