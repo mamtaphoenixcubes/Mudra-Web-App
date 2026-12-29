@@ -139,7 +139,7 @@ export const typography = {
 
   // ── Button text ────────────────────────────────────────────
   btnText:
-    "font-[Raleway] font-medium " +
+    `${fontFamily.sfProDisplay} ${fontWeight.medium} `+
     "text-[7px] sm:text-[14px] md:text-[10px] lg:text-[16px] 2xl:text-[18px]",
 
   btnTextMd:
@@ -211,12 +211,12 @@ export const typography = {
   // ── Benefits of Yoga Nidra cards ──────────────────────────
   benefitsCardTitle:
     `${fontFamily.sfProDisplay} ${fontWeight.medium} ` +
-    "text-[15.98px] sm:text-[15.98px] md:text-[12.98px] lg:text-[16.98px] xl:text-[17.98px] 2xl:text-[20.98px] " +
+    "text-[15.98px] sm:text-[15.98px] md:text-[11.98px] lg:text-[16.98px] xl:text-[17.98px] 2xl:text-[20.98px] " +
     "leading-[131%] tracking-normal text-center",
 
   benefitsCardBody:
     `${fontFamily.sfProDisplay} ${fontWeight.medium} ` +
-    "text-[14.52px] sm:text-[14.52px] md:text-[10.52px] lg:text-[15.52px] xl:text-[15.52px] 2xl:text-[17.52px] " +
+    "text-[14.52px] sm:text-[14.52px] md:text-[10.52px] lg:text-[12.52px] xl:text-[15.52px] 2xl:text-[17.52px] " +
     "leading-[140%] tracking-normal text-center",
 
   benefitsSectionLabel:
@@ -261,8 +261,8 @@ export const typography = {
     "font-[Raleway] font-bold " +
     "text-base sm:text-lg md:text-xl lg:text-2xl xl:text-[26px]",
 
-  textfull:
-    "font-['SF_Pro_Display'] font-normal " +
+textfull:
+    `${fontFamily.sfProDisplay} ${fontWeight.medium} ` +
     "text-base sm:text-lg md:text-xl lg:text-2xl xl:text-[26px]",
 
   // ── Disclaimer ────────────────────────────────────────────

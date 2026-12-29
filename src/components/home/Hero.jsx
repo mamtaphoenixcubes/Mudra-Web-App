@@ -305,7 +305,7 @@ export default function Hero() {
                   fontWeight: 500,
                   lineHeight: "140%",
                   letterSpacing: "1%",
-                  color: dark ? "#9ca3af" : "#0F0F0F",
+                  color: dark ? "#ffffff" : "#0F0F0F",
                 }}
                 variants={itemVariants}
               >
@@ -410,9 +410,12 @@ export default function Hero() {
                     className="flex items-center gap-2 relative"
                   >
                     {/* Icon */}
+                    {/* Icon */}
                     <div
                       className="relative w-6 h-6 sm:w-8 sm:h-8 lg:w-12 lg:h-12 xl:w-12 xl:h-12 flex-shrink-0"
-                      style={{ color: "#000000" }}
+                      style={{
+                        filter: dark ? "brightness(0) invert(1)" : "none",
+                      }}
                     >
                       <Image
                         src={icon}
@@ -426,7 +429,7 @@ export default function Hero() {
                     {/* Text Container */}
                     <div
                       className="flex flex-col justify-center text-[8px] sm:text-[10px] md:text-[12px] lg:text-[16px] xl:text-[18px] leading-[120%] font-medium"
-                      style={{ color: "#0F0F0FCC" }}
+                      style={{ color: dark ? "#ffffff" : "#0F0F0F", }}
                     >
                       <span className="whitespace-nowrap">{line1}</span>
                       <span className="whitespace-nowrap">{line2}</span>

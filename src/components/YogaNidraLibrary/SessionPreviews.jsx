@@ -2,11 +2,16 @@
 
 import { useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { IMAGES } from "../../assets/assets";
 import { yogaNidraService } from "../../services/apiService";
 import useAuthStore from "../../store/useAuthStore";
 import SiteContainer from "../../common/SiteContainer";
-import SectionHeader from "../../common/SectionHeader";
+import { typography } from "../../theme";
+import { useTheme } from "../../context/ThemeContext";
+
+const SF_PRO =
+  '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
 
 const IMAGE_BASE_URL =
   process.env.NEXT_PUBLIC_IMAGE_BASE_URL || "http://192.168.1.14:1337";
@@ -64,8 +69,8 @@ function SessionCard({ session }) {
     <div
       onClick={handleCardClick}
       className={`
-        ${isHex ? "" : session.bg} rounded-2xl p-4 flex flex-row gap-4
-        cursor-pointer shadow-sm transition-transform hover:-translate-y-1 w-full h-full
+        ${isHex ? "" : session.bg} rounded-2xl p-4 flex flex-row gap-4 items-stretch
+        cursor-pointer shadow-sm transition-transform hover:-translate-y-1 w-full h-full text-left
       `}
       style={{ backgroundColor: isHex ? session.bg : undefined }}
     >
@@ -104,21 +109,36 @@ function SessionCard({ session }) {
       </div>
 
       {/* Right Content */}
-      <div className="flex flex-col justify-between flex-1 min-w-0 py-0.5">
-        <div>
-          <h3 className="font-bold text-base sm:text-lg text-gray-900 mb-0.5 truncate">
+      {/* Right Content */}
+      <div className="flex flex-col justify-between flex-1 min-w-0 py-0.5 items-start text-left">
+        <div className="w-full text-left">
+          {/* Title */}
+          <h3
+            className={`${typography.benefitTitle} text-gray-900 mb-2 truncate text-left`}
+          >
             {session.title}
           </h3>
-          <p className="text-xs text-gray-500 font-medium mb-1.5">
+
+          {/* Meta */}
+          <p
+            className={`${typography.benefitBody} max-w-[200px] text-gray-500 mb-1.5 text-left`}
+          >
             {session.duration} • {session.level}
           </p>
-          <p className="text-xs text-gray-600 leading-relaxed line-clamp-2">
+
+          {/* Description */}
+          <p
+            className={`${typography.benefitBody} max-w-[200px] text-gray-600 line-clamp-2 text-left`}
+          >
             {session.description}
           </p>
         </div>
 
         {/* Tag Pill */}
-        <span className="mt-3 self-start inline-block bg-white text-gray-700 text-xs font-medium px-3 py-1 rounded-full shadow-sm">
+        <span
+          className="mt-3 self-start inline-block bg-white text-gray-700 text-xs font-medium px-3 py-1 shadow-sm"
+          style={{ borderRadius: "4.57px" }}
+        >
           {session.tag}
         </span>
       </div>
@@ -127,11 +147,15 @@ function SessionCard({ session }) {
 }
 
 export default function SessionPreviewsSection() {
+  const theme = useTheme();
+  const dark = theme?.dark ?? false;
+  const textColor = theme?.textColor ?? "#1f2937";
+
   const [sessionsList, setSessionsList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-const { user } = useAuthStore();
+  const { user } = useAuthStore();
 
-const authId = user?.id;
+  const authId = user?.id;
   const [durationsList, setDurationsList] = useState([
     { label: "All Durations", value: "all" },
   ]);
@@ -148,7 +172,7 @@ const authId = user?.id;
 
   const [search, setSearch] = useState("");
   const [duration, setDuration] = useState("all");
-  const [theme, setTheme] = useState("all");
+  const [themeFilter, setThemeFilter] = useState("all");
   const [benefit, setBenefit] = useState("all");
   const [level, setLevel] = useState("All Levels");
   const [sortBy, setSortBy] = useState("all");
@@ -207,7 +231,7 @@ const authId = user?.id;
 
         if (search) queryParams.search = search;
         if (duration !== "all") queryParams.duration = parseInt(duration);
-        if (theme !== "all") queryParams.theme = theme;
+        if (themeFilter !== "all") queryParams.theme = themeFilter;
         if (benefit !== "all") queryParams.benefit = benefit;
         if (level !== "All Levels") queryParams.level = level;
         if (sortBy !== "all") queryParams.sort = sortBy;
@@ -274,13 +298,15 @@ const authId = user?.id;
     }
 
     fetchFilteredSessions();
-  }, [authId, search, duration, theme, benefit, level, sortBy]);
+  }, [authId, search, duration, themeFilter, benefit, level, sortBy]);
 
   return (
     <section className="w-full bg-white">
       <SiteContainer>
         {/* Filter Bar Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-10 w-full items-center">
+        <div
+          className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 pb-10 ${typography.sectionMb} w-full items-center`}
+        >
           {/* Search Input */}
           <div className="relative w-full">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -302,32 +328,42 @@ const authId = user?.id;
           </div>
 
           <FilterSelect options={durationsList} value={duration} onChange={setDuration} />
-          <FilterSelect options={themesList} value={theme} onChange={setTheme} />
+          <FilterSelect options={themesList} value={themeFilter} onChange={setThemeFilter} />
           <FilterSelect options={benefitsList} value={benefit} onChange={setBenefit} />
           <FilterSelect options={levelsList} value={level} onChange={setLevel} />
           <FilterSelect options={sortList} value={sortBy} onChange={setSortBy} />
         </div>
 
-        {/* Section Heading */}
-        <SectionHeader
-          title="Session Previews"
-          subtitle="Short previews to help you find the right session for you."
-          align="center"
-          sx={{
-            mb: 5,
-            "& h2": {
-              color: "#9A85FE",
-              fontSize: {
-                xs: "1.875rem",
-                sm: "2.25rem",
-                lg: "3rem",
-              },
-            },
-            "& p": {
-              color: "#4b5563",
-            },
-          }}
-        />
+        {/* Popular Mudras Heading */}
+        <motion.div
+          className="text-center mb-12"
+          initial={{ opacity: 0, y: -20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+        >
+          <h2
+            className={`${typography.solutionSectionHeading} mb-3`}
+            style={{
+              color: textColor,
+              fontWeight: 500,
+            }}
+          >
+            Popular Mudras
+          </h2>
+
+          <p
+            className={`${typography.sectionMb} max-w-2xl mx-auto`}
+            style={{
+              color: dark ? "#e5e7eb" : "#0F0F0FCC",
+              fontFamily: SF_PRO,
+              fontWeight: 500,
+              fontStyle: "normal",
+            }}
+          >
+            Browse a selection of commonly used and effective mudras.
+          </p>
+        </motion.div>
 
         {/* 3-Column Card Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
@@ -362,7 +398,9 @@ const authId = user?.id;
 
         {/* View More Button */}
         <div className="flex justify-center">
-          <button className="bg-[#9A85FE] text-white font-semibold text-sm px-8 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-sm cursor-pointer">
+          <button
+            className={`bg-[#9A85FE] text-white px-8 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-sm cursor-pointer ${typography.btnText}`}
+          >
             View More Previews
           </button>
         </div>

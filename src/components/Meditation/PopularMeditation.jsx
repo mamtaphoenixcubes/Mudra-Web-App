@@ -2,8 +2,12 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { IMAGES } from "../../assets/assets";
 import useAuthStore from "../../store/useAuthStore";
+import SiteContainer from "../../common/SiteContainer";
+import { typography } from "../../theme";
+import { useTheme } from "../../context/ThemeContext";
 
 const pastelPalette = [
   "bg-[#FEF9C3]",
@@ -85,13 +89,19 @@ function MeditationCard({ meditation }) {
 
       <div className="flex flex-col justify-between flex-1 min-w-0 py-0.5">
         <div>
-          <h3 className="font-bold text-base sm:text-lg text-gray-900 mb-0.5 truncate">
+          <h3
+            className={`${typography.benefitTitle} text-gray-900 mb-2 truncate text-left`}
+          >
             {meditation.title}
           </h3>
-          <p className="text-xs text-gray-500 font-medium mb-1.5">
+          <p
+            className={`${typography.benefitBody} max-w-[200px] text-gray-500 mb-1.5 text-left`}
+          >
             {meditation.duration} • {meditation.level}
           </p>
-          <p className="text-xs text-gray-600 leading-relaxed line-clamp-2">
+          <p
+            className={`${typography.benefitBody} max-w-[200px] text-gray-600 line-clamp-2 text-left`}
+          >
             {meditation.description}
           </p>
         </div>
@@ -106,6 +116,7 @@ function MeditationCard({ meditation }) {
 
 export default function PopularMeditation({ meditations = [] }) {
   const router = useRouter();
+  const { textColor, dark, isLoaded } = useTheme();
 
   const handleViewMore = () => {
     router.push("/Meditations");
@@ -116,16 +127,39 @@ export default function PopularMeditation({ meditations = [] }) {
     : [];
 
   return (
-    <section className="w-full bg-white py-12 md:py-16 px-6 sm:px-10 lg:px-16">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#9A85FE] mb-2">
-            Popular Meditation
+    <section className="w-full bg-white">
+      <SiteContainer> 
+        <motion.div
+          className="text-center mb-12"
+          initial={{ opacity: 0, y: -20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+        >
+          {/* Main Heading */}
+          <h2
+            className={`${typography.solutionSectionHeading} mb-3`}
+            style={{
+              color: isLoaded ? textColor : "#1f2937",
+              fontWeight: 500,
+              fontStyle: "normal",
+            }}
+          >
+            Popular Mudras
           </h2>
-          <p className="text-sm sm:text-base text-gray-600">
-            Explore the meditations our community practices most — find your calm.
+
+          {/* Subtitle */}
+          <p
+            className={`${typography.sectionMb} max-w-2xl mx-auto`}
+            style={{
+              color: isLoaded && dark ? "#e5e7eb" : "#0F0F0FCC",
+              fontWeight: 500,
+              fontStyle: "normal",
+            }}
+          >
+            Browse a selection of commonly used and effective mudras.
           </p>
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
           {mappedMeditations.map((meditation) => (
@@ -136,12 +170,12 @@ export default function PopularMeditation({ meditations = [] }) {
         <div className="flex justify-center">
           <button
             onClick={handleViewMore}
-            className="bg-[#9A85FE] text-white font-semibold text-sm px-8 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-xs cursor-pointer"
+            className={`bg-[#9A85FE] text-white px-8 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-sm cursor-pointer ${typography.btnText}`}
           >
-            View More Meditations
+            View More Previews
           </button>
         </div>
-      </div>
+      </SiteContainer>
     </section>
   );
 }

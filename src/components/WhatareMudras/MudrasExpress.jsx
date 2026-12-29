@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -11,6 +10,7 @@ import { IMAGES } from "../../assets/assets";
 import { spacing, typography } from "../../theme";
 import { useTheme } from "../../context/ThemeContext";
 import useAuthStore from "../../store/useAuthStore";
+import { FeatureCard } from "../../common/Card";
 
 const IMAGE_BASE_URL =
   process.env.NEXT_PUBLIC_IMAGE_BASE_URL || "http://192.168.1.14:1337";
@@ -259,7 +259,7 @@ export default function MudrasExpress({ mudraDetails = [] }) {
 
         {/* FOUR MUDRA CARDS */}
         <motion.div
-          className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-6 items-stretch"
+          className="grid grid-cols-2 sm:grid-cols-4 gap-3 lg:gap-10 items-stretch mx-auto max-w-sm sm:max-w-full md:max-w-3xl lg:max-w-2xl xl:max-w-5xl 2xl:max-w-5xl"
           variants={containerVariants}
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
@@ -268,73 +268,60 @@ export default function MudrasExpress({ mudraDetails = [] }) {
             <motion.div
               key={item.id || item.title || i}
               onClick={() => handleCardClick(item.id)}
-              className="rounded-2xl p-6 flex flex-col items-center text-center shadow-xs hover:shadow-md transition-all cursor-pointer"
-              style={{
-                backgroundColor: item.cardBg,
-                border: dark ? "1px solid transparent" : "none",
-              }}
+              className="cursor-pointer"
               variants={itemVariants}
-              whileHover={{
-                y: -8,
-                scale: 1.02,
-                transition: {
-                  duration: 0.3,
-                },
-              }}
-              whileTap={{
-                scale: 0.98,
-              }}
             >
-              {/* WHITE ICON CIRCLE */}
-              <motion.div
-                className="w-14 h-14 rounded-full bg-white flex items-center justify-center mb-4 shadow-xs shrink-0"
-                whileHover={{
-                  scale: 1.1,
-                  rotate: 5,
-                  transition: {
-                    duration: 0.3,
-                  },
-                }}
+              <FeatureCard
+                bg={item.cardBg}
+                width="100%"
+                maxWidth="none"
+                className="shadow-xs hover:shadow-md"
               >
-                {item.isRemote && item.iconUrl ? (
-                  <Image
-                    src={item.iconUrl}
-                    alt={item.title}
-                    width={28}
-                    height={28}
-                    className="w-7 h-7 object-contain"
-                    unoptimized
-                  />
-                ) : (
-                  <Image
-                    src={item.icon}
-                    alt={item.title}
-                    width={28}
-                    height={28}
-                    className="w-7 h-7 object-contain"
-                  />
-                )}
-              </motion.div>
+                {/* WHITE ICON CIRCLE */}
+                <motion.div
+                  className="w-14 h-14 rounded-full bg-white flex items-center justify-center mb-4 shadow-xs shrink-0"
+                  whileHover={{
+                    scale: 1.1,
+                    rotate: 5,
+                    transition: { duration: 0.3 },
+                  }}
+                >
+                  {item.isRemote && item.iconUrl ? (
+                    <Image
+                      src={item.iconUrl}
+                      alt={item.title}
+                      width={28}
+                      height={28}
+                      className="w-7 h-7 object-contain"
+                      unoptimized
+                    />
+                  ) : (
+                    <Image
+                      src={item.icon}
+                      alt={item.title}
+                      width={28}
+                      height={28}
+                      className="w-7 h-7 object-contain"
+                    />
+                  )}
+                </motion.div>
 
-              {/* TITLE */}
-              <h3
-                className={`${typography.benefitTitle} mb-2`}
-                style={{
-                  color: dark ? "#000000" : "#0F0F0F",
-                }}
-              >
-                {item.title}
-              </h3>
+                {/* TITLE */}
+                <h3
+                  className={`${typography.benefitTitle} mb-2`}
+                  style={{ color: dark ? "#000000" : "#0F0F0F" }}
+                >
+                  {item.title}
+                </h3>
 
-              {/* DESCRIPTION */}
-              <p
-                className={`${typography.benefitBody} max-w-[200px]`}
-                style={{
-                  color: dark ? "#363636" : "#0F0F0F80",
-                }}
-              >
-                {item.description}
-              </p>
+                {/* DESCRIPTION */}
+                <p
+                  className={`${typography.benefitBody} max-w-[200px]`}
+                  style={{ color: dark ? "#363636" : "#0F0F0F80" }}
+                >
+                  {item.description}
+                </p>
+              </FeatureCard>
             </motion.div>
           ))}
         </motion.div>

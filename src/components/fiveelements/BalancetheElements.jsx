@@ -1,373 +1,115 @@
+
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
 import { IMAGES } from "../../assets/assets";
-import { spacing, typography } from "../../theme";
-import { useTheme } from "../../context/ThemeContext";
 import { useRouter } from "next/navigation";
+import { useTheme } from "../../context/ThemeContext";
+import { motion } from "framer-motion";
+import { spacing, typography } from "../../theme";
 
-export default function BalancetheElements() {
-  const { dark, textColor } = useTheme();
+export default function BridgeBalance() {
   const router = useRouter();
-  const sectionRef = useRef(null);
-  const isInView = useInView(sectionRef, { 
-    once: true, 
-    amount: 0.2,
-    margin: "-50px"
-  });
-
-  // Character animation for heading
-  const charVariants = {
-    hidden: { opacity: 0, y: 20, rotateX: -10 },
-    visible: (i) => ({
-      opacity: 1,
-      y: 0,
-      rotateX: 0,
-      transition: {
-        delay: i * 0.04,
-        duration: 0.5,
-        ease: [0.22, 1, 0.36, 1],
-      },
-    }),
-  };
-
-  // Word animation for body text
-  const wordVariants = {
-    hidden: { opacity: 0, y: 10 },
-    visible: (i) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        delay: i * 0.05,
-        duration: 0.4,
-        ease: [0.22, 1, 0.36, 1],
-      },
-    }),
-  };
-
-  // Image animation
-  const imageVariants = {
-    hidden: { opacity: 0, scale: 0.9, x: -30, rotateY: -5 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      x: 0,
-      rotateY: 0,
-      transition: { 
-        duration: 0.7, 
-        ease: [0.22, 1, 0.36, 1],
-        delay: 0.2
-      }
-    }
-  };
-
-  // Button animation
-  const buttonVariants = {
-    hidden: { opacity: 0, y: 20, scale: 0.9 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { 
-        duration: 0.5, 
-        ease: [0.22, 1, 0.36, 1],
-        delay: 0.4
-      }
-    }
-  };
-
-  // Container animation
-  const containerVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: [0.22, 1, 0.36, 1],
-        staggerChildren: 0.15,
-        delayChildren: 0.2,
-      }
-    }
-  };
-
-  // Split text
-  const headingText = "Balance the Elements. Balance Your Life.";
-  const headingLines = headingText.split(". ");
-  const headingChars = headingText.split("");
-  
-  const bodyText = "Explore personalized tools, mudras and practices to balance elements and thrive every day.";
-  const bodyWords = bodyText.split(" ");
-
-  // Floating particles
-  const particles = [
-    { id: 1, x: 10, y: 20, size: 3, duration: 6, delay: 0 },
-    { id: 2, x: 85, y: 15, size: 4, duration: 8, delay: 1 },
-    { id: 3, x: 20, y: 80, size: 2, duration: 5, delay: 2 },
-    { id: 4, x: 75, y: 85, size: 3, duration: 7, delay: 0.5 },
-  ];
+  const { dark } = useTheme();
 
   return (
-    <motion.section 
-      ref={sectionRef}
-      className={`w-full ${spacing.sectionPadding} relative overflow-hidden`} 
+    <section
+      className={`${spacing.sectionPaddingX} ${spacing.sectionPaddingYY}`}
       style={{
         backgroundColor: dark ? "#111827" : "#ffffff",
       }}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.6 }}
     >
-      {/* Background decorative elements */}
-      <motion.div
-        className="absolute -top-40 -left-40 w-80 h-80 rounded-full blur-3xl opacity-5"
-        style={{ backgroundColor: textColor }}
-        animate={{
-          scale: [1, 1.5, 1],
-          opacity: [0.05, 0.08, 0.05],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
-      />
-      <motion.div
-        className="absolute -bottom-40 -right-40 w-80 h-80 rounded-full blur-3xl opacity-5"
-        style={{ backgroundColor: textColor }}
-        animate={{
-          scale: [1, 1.3, 1],
-          opacity: [0.05, 0.08, 0.05],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 2
-        }}
-      />
-
-      {/* Floating Particles */}
-      {particles.map((p) => (
+      <div className="w-full">
         <motion.div
-          key={p.id}
-          className="absolute rounded-full pointer-events-none"
-          style={{
-            width: p.size,
-            height: p.size,
-            backgroundColor: textColor,
-            left: `${p.x}%`,
-            top: `${p.y}%`,
-            opacity: 0.05,
-          }}
-          animate={{
-            y: [0, -30 - p.id * 5, 0],
-            x: [0, (p.id % 2 === 0 ? 1 : -1) * 15, 0],
-            opacity: [0.05, 0.1, 0.05],
-          }}
-          transition={{
-            duration: p.duration,
-            delay: p.delay,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-      ))}
-
-      <div className="w-full max-w-7xl sm:max-w-[90%] md:max-w-[1000px] lg:max-w-[1100px] xl:max-w-[1200px] 2xl:max-w-[2100px] mx-auto">
-
-        {/* Card */}
-        <motion.div 
-          className={`bg-[#E9FFDB] ${spacing.ctaCardRadius} ${spacing.ctaCardPad} flex flex-col sm:flex-row items-center ${spacing.ctaCardGap} relative`}
-          variants={containerVariants}
-          initial="hidden"
-          animate={isInView ? "visible" : "hidden"}
-          whileHover={{
-            boxShadow: dark 
-              ? "0 20px 60px rgba(0,0,0,0.3)"
-              : "0 20px 60px rgba(0,0,0,0.1)",
-            transition: { duration: 0.3 }
-          }}
+          className="w-full h-auto md:h-[300px] lg:h-[320px] xl:h-[300px] 2xl:h-[500px] rounded-3xl p-6 sm:p-8 md:p-10 lg:p-12 flex flex-col md:flex-row items-center gap-8 lg:gap-12"
+          style={{ backgroundColor: "#E9FFDB" }}
+          initial={{ opacity: 0, y: 50 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+          viewport={{ once: true, margin: "-50px" }}
         >
-          {/* Image with zoom on hover */}
-          <motion.div 
-            className={`${spacing.ctaImgWidth} aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden shrink-0 cursor-pointer relative`} 
-            style={{
-              backgroundColor: dark ? "#374151" : "#e5e7eb",
+          {/* Left Sunset Image */}
+          <motion.div
+            className="w-full md:w-1/2 h-[260px] sm:h-[300px] md:h-[200px] lg:h-[250px] 2xl:h-[400px] rounded-2xl overflow-hidden shrink-0 shadow-xs"
+            initial={{ opacity: 0, x: -50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            transition={{
+              duration: 0.6,
+              delay: 0.2,
+              ease: "easeOut",
             }}
-            variants={imageVariants}
-            whileHover={{ 
-              scale: 1.05,
-              boxShadow: `0 12px 40px ${textColor}25`,
-              transition: { duration: 0.3, ease: "easeOut" }
-            }}
+            viewport={{ once: true }}
           >
-            {IMAGES.JourneyInward && (
-              <motion.div
-                className="w-full h-full"
-                whileHover={{ 
-                  scale: 1.12,
-                  transition: { duration: 0.4, ease: "easeOut" }
-                }}
-              >
-                <Image
-                  src={IMAGES.JourneyInward}
-                  alt="Transform Your Life"
-                  width={600}
-                  height={450}
-                  className="w-full h-full object-cover"
-                />
-              </motion.div>
-            )}
-            
-            {/* Zoom indicator overlay - optional */}
-            <motion.div
-              className="absolute inset-0 flex items-center justify-center bg-black/0"
-              whileHover={{ 
-                backgroundColor: "rgba(0,0,0,0.1)",
-                transition: { duration: 0.3 }
-              }}
-            >
-              <motion.div
-                className="opacity-0 flex items-center gap-2 text-white text-sm font-medium px-4 py-2 rounded-full bg-black/50 backdrop-blur-sm"
-                whileHover={{ 
-                  opacity: 1,
-                  transition: { duration: 0.3 }
-                }}
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
-                </svg>
-                Zoom
-              </motion.div>
-            </motion.div>
+            <Image
+              src={IMAGES.Transform || IMAGES.journeySunset}
+              alt="Transform Your Life"
+              width={600}
+              height={450}
+              className="w-full h-full object-cover"
+            />
           </motion.div>
 
-          {/* Text */}
-          <motion.div 
-            className="flex flex-col items-start w-full sm:flex-1"
-            variants={containerVariants}
+          {/* Right Text Content */}
+          <motion.div
+            className="flex flex-col items-start justify-center w-full md:w-1/2 h-full"
+            initial={{ opacity: 0, x: 50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            transition={{
+              duration: 0.6,
+              delay: 0.3,
+              ease: "easeOut",
+            }}
+            viewport={{ once: true }}
           >
-            {/* Heading - Character by character with line breaks */}
-            <motion.h2 
-              className={`${typography.ctaHeading} ${spacing.ctaTitleMb}`} 
-               style={{ color: dark ? "#141414" : "#0F0F0F" }}
+            <motion.h2
+              className={`${typography.ctaHeading} mb-4`}
+              style={{
+                color: dark ? "#070707" : "#0F0F0F",
+              }}
+              initial={{ opacity: 0, y: -20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.4 }}
+              viewport={{ once: true }}
             >
-              {headingLines.map((line, lineIndex) => (
-                <motion.span
-                  key={lineIndex}
-                  className="block"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-                  transition={{
-                    delay: lineIndex * 0.2 + 0.2,
-                    duration: 0.6,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                >
-                  {line.split("").map((char, charIndex) => (
-                    <motion.span
-                      key={charIndex}
-                      custom={charIndex}
-                      variants={charVariants}
-                      initial="hidden"
-                      animate={isInView ? "visible" : "hidden"}
-                      style={{ display: "inline-block" }}
-                      transition={{ delay: charIndex * 0.03 + lineIndex * 0.2 + 0.2 }}
-                    >
-                      {char === " " ? "\u00A0" : char}
-                      {charIndex === line.length - 1 && lineIndex === 0 && "."}
-                    </motion.span>
-                  ))}
-                </motion.span>
-              ))}
+              Balance the Elements.<br/> Balance Your Life.
             </motion.h2>
 
-            {/* Body - Word by word */}
-            <motion.p 
-              className={`${typography.ctaBody} ${spacing.ctaBodyMb}`} 
-              style={{ color: dark ? "#000000" : "#0F0F0F80" }}
+            <motion.p
+              className={`${typography.ctaBody} mb-8`}
+              style={{
+                color: dark ? "#0e0e0e" : "#0F0F0F80",
+              }}
+              initial={{ opacity: 0, y: -10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.5 }}
+              viewport={{ once: true }}
             >
-              {bodyWords.map((word, i) => (
-                <motion.span
-                  key={i}
-                  custom={i}
-                  variants={wordVariants}
-                  initial="hidden"
-                  animate={isInView ? "visible" : "hidden"}
-                  style={{ display: "inline-block", marginRight: "0.25em" }}
-                  transition={{ delay: i * 0.05 + 0.3 }}
-                >
-                  {word}
-                </motion.span>
-              ))}
+              Explore personalized tools, mudras and practices<br/> to balance elements and thrive every day.
             </motion.p>
 
-            {/* CTA button */}
-            <motion.button 
-              className={`
-                ${typography.ctaBtnText} ${spacing.ctaBtnPad} ${spacing.ctaBtnMb}
-                rounded-lg sm:rounded-xl
-                transition-all duration-200 cursor-pointer
-                shadow-[7.19px_8.13px_2.65px_0px_rgba(0,0,0,0.06)]
-                relative overflow-hidden group
-              `}
+            <motion.button
+              onClick={() => router.push("/PricingMembership")}
+              className={`${typography.ctaBtnText} px-6 py-3.5 rounded-xl font-bold transition-all mb-4 cursor-pointer`}
               style={{
                 backgroundColor: "#ffffff",
-                color: "#0F0F0F",
+                color: dark ? "#000000" : "#0F0F0F",
+                boxShadow: "5.47px 6.19px 2.01px 0px #0000000F",
               }}
-              variants={buttonVariants}
-              whileHover={{ 
+              whileHover={{
                 scale: 1.05,
-                boxShadow: `0 8px 40px ${textColor}40`,
-                transition: { duration: 0.2 }
+                boxShadow: "5.47px 6.19px 8px 0px #0000001A",
               }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => router.push("/MudraLibrary")}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.6 }}
+              viewport={{ once: true }}
             >
-              <motion.span
-                className="absolute inset-0 bg-white/20"
-                initial={{ x: "-100%" }}
-                whileHover={{ x: "100%" }}
-                transition={{ duration: 0.6 }}
-              />
-              <span className="relative flex items-center gap-2">
-                Explore Element Tracker
-                <motion.span
-                  animate={{ x: [0, 5, 0] }}
-                  transition={{
-                    duration: 1.5,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
-                >
-                  →
-                </motion.span>
-              </span>
+              Explore Element Tracker
             </motion.button>
-          </motion.div>
-
-          {/* Decorative corner accents */}
-          <motion.div
-            className="absolute top-0 right-0 w-20 h-20"
-            initial={{ opacity: 0, scale: 0 }}
-            animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
-            transition={{ delay: 0.8, duration: 0.5 }}
-          >
-            <div className="absolute top-0 right-0 w-12 h-12 border-t-2 border-r-2" style={{ borderColor: textColor + "20" }} />
-          </motion.div>
-          <motion.div
-            className="absolute bottom-0 left-0 w-20 h-20"
-            initial={{ opacity: 0, scale: 0 }}
-            animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
-            transition={{ delay: 0.9, duration: 0.5 }}
-          >
-            <div className="absolute bottom-0 left-0 w-12 h-12 border-b-2 border-l-2" style={{ borderColor: textColor + "20" }} />
           </motion.div>
         </motion.div>
       </div>
-    </motion.section>
+    </section>
   );
 }

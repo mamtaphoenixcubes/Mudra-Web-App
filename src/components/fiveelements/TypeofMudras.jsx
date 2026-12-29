@@ -1,229 +1,129 @@
 "use client";
 
-import Image from "next/image";
 import { useRef } from "react";
+import Image from "next/image";
 import { motion, useInView } from "framer-motion";
-import { useRouter } from "next/navigation";
-import { card, spacing, typography, maxW } from "../../theme";
+
 import { IMAGES } from "../../assets/assets";
 import { useTheme } from "../../context/ThemeContext";
+import { spacing } from "../../theme/spacing";
+import { typography } from "../../theme/typography";
+import { FeatureCard } from "../../common/Card";
 
-const MUDRAS = [
+const PROBLEMS = [
   {
     title: "Earth",
     icon: IMAGES.EarthIcon,
-    bg: "bg-problem-1",
-    color: "#4CAF50",
-    affirmations: [
-      "I am grounded.",
-      "I am supported.",
-      "I create stability.",
-    ],
+    bg: "#FFF5BD",
+    bullets: ["I am grounded.", "I am supported.", "I create stability."],
   },
   {
     title: "Water",
     icon: IMAGES.WaterIcon,
-    bg: "bg-problem-2",
-    color: "#2196F3",
-    affirmations: [
-      "I flow with ease.",
-      "I honor my emotions.",
-      "I embrace change.",
-    ],
+    bg: "#EBCDFB",
+    bullets: ["I flow with ease.", "I honor my emotions.", "I embrace change."],
   },
   {
     title: "Fire",
     icon: IMAGES.FireIcon,
-    bg: "bg-problem-3",
-    color: "#f44336",
-    affirmations: [
-      "I transform.",
-      "I am confident.",
-      "I radiate energy.",
-    ],
+    bg: "#C9EBFA",
+    bullets: ["I transform.", "I am confident.", "I radiate energy."],
   },
   {
     title: "Air",
     icon: IMAGES.AirIcon,
-    bg: "bg-problem-4",
-    color: "#9C27B0",
-    affirmations: [
-      "I breathe.",
-      "I express freely.",
-      "I move with lightness.",
-    ],
+    bg: "#FAD5E3",
+    bullets: ["I breathe.", "I express freely.", "I move with lightness."],
   },
   {
     title: "Space",
     icon: IMAGES.SpaceIcon,
-    bg: "bg-problem-5",
-    color: "#FF9800",
-    affirmations: [
-      "I connect.",
-      "I trust the universe.",
-      "I expand in awareness.",
-    ],
+    bg: "#E4FBD9",
+    bullets: ["I connect.", "I trust the universe.", "I expand in awareness."],
   },
 ];
 
-function Card({ item, dark, textColor, index, isInView }) {
-  const router = useRouter();
-  // Card animation
-  const cardVariants = {
-    hidden: { opacity: 0, y: 40, scale: 0.9 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        duration: 0.6,
-        ease: [0.22, 1, 0.36, 1],
-        delay: index * 0.08
-      }
-    }
-  };
+const titleCharVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: (i) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.35, delay: i * 0.025, ease: [0.22, 1, 0.36, 1] },
+  }),
+};
 
-  // Title character animation
-  const titleCharVariants = {
-    hidden: { opacity: 0, y: 10, scale: 0.8 },
-    visible: (i) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        delay: i * 0.05 + index * 0.08 + 0.3,
-        duration: 0.4,
-        ease: [0.22, 1, 0.36, 1],
-      },
-    }),
-  };
+const bulletVariants = {
+  hidden: { opacity: 0, x: -8 },
+  visible: (i) => ({
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.3, delay: 0.15 + i * 0.06 },
+  }),
+};
 
-  // Affirmation animation
-  const affirmationVariants = {
-    hidden: { opacity: 0, x: -10 },
-    visible: (i) => ({
-      opacity: 1,
-      x: 0,
-      transition: {
-        delay: i * 0.08 + index * 0.08 + 0.4,
-        duration: 0.4,
-        ease: [0.22, 1, 0.36, 1],
-      },
-    }),
-  };
-
+function Card({ item, index, isInView, dark }) {
   const titleChars = item.title.split("");
 
   return (
     <motion.div
-      onClick={() => router.push(`/MudraLibrary?element=${item.title}`)}
-      className={`${item.bg} ${card.radius} ${card.hover} ${spacing.cardPadding} ${spacing.cardMinH} flex flex-col items-center w-full h-full relative overflow-hidden cursor-pointer`}
-      variants={cardVariants}
-      initial="hidden"
-      animate={isInView ? "visible" : "hidden"}
-      whileHover={{
-        y: -8,
-        scale: 1.02,
-        boxShadow: `0 12px 40px ${item.color}30`,
-        transition: { duration: 0.3 }
-      }}
+      initial={{ opacity: 0, y: 35 }}
+      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 35 }}
+      transition={{ duration: 0.6, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
+      className="h-full w-full"
     >
-      {/* Background glow effect */}
-      <motion.div
-        className="absolute -top-20 -right-20 w-40 h-40 rounded-full blur-2xl opacity-10"
-        style={{ backgroundColor: item.color }}
-        animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.05, 0.12, 0.05],
-        }}
-        transition={{
-          duration: 4,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: index * 0.15,
-        }}
-      />
-
-      {/* Icon circle */}
-      <motion.div
-        className={`rounded-full ${spacing.cardIconBox} ${spacing.cardIconBoxMb} flex items-center justify-center shrink-0 relative`}
-        style={{
-          backgroundColor: dark ? "#ffffff" : "#ffffff",
-        }}
-        whileHover={{
-          scale: 1.15,
-          rotate: 5,
-          boxShadow: `0 8px 30px ${item.color}40`,
-          transition: { duration: 0.3 }
+      <FeatureCard
+        bg={item.bg}
+        sx={{
+          borderColor: dark ? "#374151" : "#0000001F",
+          cursor: "pointer",
         }}
       >
-        <Image
-          src={item.icon}
-          alt={item.title}
-          width={28}
-          height={28}
-          className={`${spacing.cardIconInner} object-contain relative z-10`}
-        />
+        {/* White icon circle */}
+        <div className="flex h-[78px] w-[78px] shrink-0 items-center justify-center rounded-full bg-white">
+          <Image
+            src={item.icon}
+            alt={item.title}
+            width={34}
+            height={34}
+            className="h-[34px] w-[34px] object-contain"
+          />
+        </div>
 
-        {/* Pulsing ring */}
-        <motion.div
-          className="absolute inset-0 rounded-full"
-          style={{ border: `2px solid ${item.color}30` }}
-          animate={{
-            scale: [1, 1.4, 1],
-            opacity: [0.3, 0, 0.3],
-          }}
-          transition={{
-            duration: 2.5,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: index * 0.15,
-          }}
-        />
-      </motion.div>
+        {/* Title */}
+        <motion.h3
+          className={`${typography.benefitTitle} mt-3 mb-2`}
+          style={{ color: dark ? "#ffffff" : "#0F0F0F" }}
+        >
+          {titleChars.map((char, i) => (
+            <motion.span
+              key={i}
+              custom={i}
+              variants={titleCharVariants}
+              initial="hidden"
+              animate={isInView ? "visible" : "hidden"}
+              style={{ display: "inline-block" }}
+            >
+              {char === " " ? "\u00A0" : char}
+            </motion.span>
+          ))}
+        </motion.h3>
 
-      {/* Title - Character by character */}
-      <motion.h3
-        className={`${typography.cardTitle} ${spacing.cardTitleMb} text-center`}
-        style={{ color: dark ? "#ffffff" : "#0F0F0F" }}
-        whileHover={{
-          color: item.color,
-          scale: 1.05,
-          transition: { duration: 0.2 }
-        }}
-      >
-        {titleChars.map((char, i) => (
-          <motion.span
-            key={i}
-            custom={i}
-            variants={titleCharVariants}
-            initial="hidden"
-            animate={isInView ? "visible" : "hidden"}
-            style={{ display: "inline-block" }}
-          >
-            {char}
-          </motion.span>
-        ))}
-      </motion.h3>
-
-      {/* Affirmations list */}
-      <ul className="w-full mt-1 sm:mt-1.5 md:mt-2 space-y-0.5 sm:space-y-1 flex flex-col items-center">
-        {item.affirmations.map((affirmation, i) => (
-          <motion.li
-            key={i}
-            custom={i}
-            variants={affirmationVariants}
-            initial="hidden"
-            animate={isInView ? "visible" : "hidden"}
-            className={`${typography.cardBody} flex items-center justify-center gap-1 sm:gap-1.5 text-center`}
-          >
-            <span style={{ color: dark ? "#141414" : "#0F0F0F80" }}>
-              {affirmation}
-            </span>
-          </motion.li>
-        ))}
-      </ul>
-
+        {/* Bullets */}
+        <ul className={`${typography.benefitBody} mx-auto w-full max-w-[200px] text-center`}>
+          {item.bullets.map((bullet, i) => (
+            <motion.li
+              key={i}
+              custom={i}
+              variants={bulletVariants}
+              initial="hidden"
+              animate={isInView ? "visible" : "hidden"}
+              style={{ color: dark ? "#D1D5DB" : "#0F0F0F99" }}
+            >
+              {bullet}
+            </motion.li>
+          ))}
+        </ul>
+      </FeatureCard>
     </motion.div>
   );
 }
@@ -234,67 +134,36 @@ export default function TypeofMudras() {
   const isInView = useInView(sectionRef, {
     once: true,
     amount: 0.15,
-    margin: "-50px"
+    margin: "-50px",
   });
 
-  // Letter animation for label
   const letterVariants = {
     hidden: { opacity: 0, y: 20, rotateX: -10 },
     visible: (i) => ({
       opacity: 1,
       y: 0,
       rotateX: 0,
-      transition: {
-        delay: i * 0.04,
-        duration: 0.5,
-        ease: [0.22, 1, 0.36, 1],
-      },
+      transition: { delay: i * 0.04, duration: 0.5, ease: [0.22, 1, 0.36, 1] },
     }),
   };
 
-  // Character animation for heading
   const charVariants = {
     hidden: { opacity: 0, y: 15, scale: 0.9 },
     visible: (i) => ({
       opacity: 1,
       y: 0,
       scale: 1,
-      transition: {
-        delay: i * 0.03,
-        duration: 0.5,
-        ease: [0.22, 1, 0.36, 1],
-      },
+      transition: { delay: i * 0.03, duration: 0.5, ease: [0.22, 1, 0.36, 1] },
     }),
   };
 
-  // Word animation for subtitle
-  const wordVariants = {
-    hidden: { opacity: 0, y: 10 },
-    visible: (i) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        delay: i * 0.05,
-        duration: 0.4,
-        ease: [0.22, 1, 0.36, 1],
-      },
-    }),
-  };
-
-  // Split text
-  const labelText = "HEALING AFFIRMATIONS";
-  const labelChars = labelText.split("");
-
-  const headingText = "Restore Balance with Affirmations";
-  const headingChars = headingText.split("");
-
-  const subtitleText = "Each element carries powerful affirmations to restore harmony and balance.";
-  const subtitleWords = subtitleText.split(" ");
+  const labelChars = "TYPE OF MUDRAS".split("");
+  const headingChars = "Mudras Express in Many Ways".split("");
 
   return (
     <motion.section
       ref={sectionRef}
-      className={`w-full ${spacing.sectionPadding} relative overflow-hidden`}
+      className={`w-full ${spacing.sectionPaddingX} ${spacing.sectionPaddingY}`}
       style={{
         backgroundColor: dark ? "#111827" : "#ffffff",
       }}
@@ -302,43 +171,12 @@ export default function TypeofMudras() {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6 }}
     >
-      {/* Background decorative elements */}
-      <motion.div
-        className="absolute -top-40 -left-40 w-80 h-80 rounded-full blur-3xl opacity-5"
-        style={{ backgroundColor: textColor }}
-        animate={{
-          scale: [1, 1.5, 1],
-          opacity: [0.05, 0.08, 0.05],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
-      />
-      <motion.div
-        className="absolute -bottom-40 -right-40 w-80 h-80 rounded-full blur-3xl opacity-5"
-        style={{ backgroundColor: textColor }}
-        animate={{
-          scale: [1, 1.3, 1],
-          opacity: [0.05, 0.08, 0.05],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 2
-        }}
-      />
-
-      <div className={spacing.container}>
-
+      <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {/* Heading */}
-        <div className={`text-center ${spacing.headingBlockMb}`}>
-          {/* Label - Character by character */}
-          <motion.p
-            className={`${typography.sectionLabel}`}
-            style={{ color: dark ? "#ffffff" : "#0F0F0F99" }}
+        <div className="text-center mb-10">
+          <p
+            className="text-[13px] sm:text-[14px] font-semibold uppercase tracking-[0.12em] mb-3"
+            style={{ color: dark ? "#ffffff" : "#707070" }}
           >
             {labelChars.map((char, i) => (
               <motion.span
@@ -349,14 +187,13 @@ export default function TypeofMudras() {
                 animate={isInView ? "visible" : "hidden"}
                 style={{ display: "inline-block" }}
               >
-                {char}
+                {char === " " ? "\u00A0" : char}
               </motion.span>
             ))}
-          </motion.p>
+          </p>
 
-          {/* Heading - Character by character */}
-          <motion.h2
-            className={`${typography.sectionMbHeading} ${spacing.labelMt}`}
+          <h2
+            className="text-[26px] sm:text-[32px] md:text-[38px] lg:text-[42px] font-medium leading-tight"
             style={{ color: textColor }}
           >
             {headingChars.map((char, i) => (
@@ -367,60 +204,40 @@ export default function TypeofMudras() {
                 initial="hidden"
                 animate={isInView ? "visible" : "hidden"}
                 style={{ display: "inline-block" }}
-                transition={{ delay: i * 0.03 + 0.2 }}
               >
                 {char === " " ? "\u00A0" : char}
               </motion.span>
             ))}
-          </motion.h2>
+          </h2>
 
-          {/* Subtitle - Word by word */}
-          <motion.p
-            className={`${typography.sectionMbBody} ${maxW.sectionBody} ${spacing.bodyMt}`}
-            style={{ color: dark ? "#ffffff" : "#0F0F0FCC" }}
+          <p
+            className="mt-3 text-[14px] sm:text-[16px]"
+            style={{ color: dark ? "#D1D5DB" : "#0F0F0F" }}
           >
-            {subtitleWords.map((word, i) => (
-              <motion.span
-                key={i}
-                custom={i}
-                variants={wordVariants}
-                initial="hidden"
-                animate={isInView ? "visible" : "hidden"}
-                style={{ display: "inline-block", marginRight: "0.25em" }}
-                transition={{ delay: i * 0.05 + 0.4 }}
-              >
-                {word}
-              </motion.span>
-            ))}
-          </motion.p>
+            Mudras can be practiced through the hands, body, mind and energy locks.
+          </p>
         </div>
 
-        {/* Desktop: 5-col grid */}
-        <div className={`hidden md:grid md:grid-cols-5 ${spacing.cardMbGap} items-stretch`}>
-          {MUDRAS.map((item, i) => (
-            <Card key={i} item={item} dark={dark} textColor={textColor} index={i} isInView={isInView} />
+        {/* Desktop 5 columns */}
+        <div className="hidden md:grid md:grid-cols-5 gap-5 lg:gap-[32px] items-stretch">
+          {PROBLEMS.map((item, i) => (
+            <Card key={item.title} item={item} index={i} isInView={isInView} dark={dark} />
           ))}
         </div>
 
-        {/* Mobile: 2-col grid + last card centred */}
+        {/* Mobile 2 columns + centered 5th */}
         <div className="md:hidden">
-          <div className={`grid grid-cols-2 ${spacing.cardGapSm}`}>
-            {MUDRAS.slice(0, 4).map((item, i) => (
-              <Card key={i} item={item} dark={dark} textColor={textColor} index={i} isInView={isInView} />
+          <div className="grid grid-cols-2 gap-5">
+            {PROBLEMS.slice(0, 4).map((item, i) => (
+              <Card key={item.title} item={item} index={i} isInView={isInView} dark={dark} />
             ))}
           </div>
-          <motion.div
-            className="flex justify-center mt-3 sm:mt-4"
-            initial={{ opacity: 0, y: 30 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-            transition={{ delay: 0.6, duration: 0.5 }}
-          >
-            <div className="w-[calc(50%-6px)] sm:w-[calc(50%-8px)]">
-              <Card item={MUDRAS[4]} dark={dark} textColor={textColor} index={4} isInView={isInView} />
+          <div className="flex justify-center mt-5">
+            <div className="w-[calc(50%-10px)]">
+              <Card item={PROBLEMS[4]} index={4} isInView={isInView} dark={dark} />
             </div>
-          </motion.div>
+          </div>
         </div>
-
       </div>
     </motion.section>
   );

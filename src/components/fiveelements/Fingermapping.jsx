@@ -9,12 +9,20 @@ import { useTheme } from "../../context/ThemeContext";
 import useAuthStore from "../../store/useAuthStore";
 import { useRouter } from "next/navigation";
 
-
+// Pastel circle color for each element (falls back by position)
+const CIRCLE_COLORS = {
+  earth: "#FFF5BF",
+  water: "#EBCFFF",
+  fire: "#CCEBFF",
+  air: "#FFDBE7",
+  space: "#E8FFD9",
+};
+const FALLBACK_COLORS = Object.values(CIRCLE_COLORS);
 
 
 function VDivider({ dark }) {
   return <div className="self-stretch w-px shrink-0" style={{
-    backgroundColor: dark ? "#374151" : "#00000066",
+    backgroundColor: dark ? "#374151" : "#00000033",
   }} />;
 }
 
@@ -102,7 +110,7 @@ function ElementCard({ el, dark, textColor, index, isInView, onCardClick }) {
       <motion.div
         className={`relative rounded-full overflow-hidden mb-2 sm:mb-3 md:mb-4 shrink-0 ${spacing.fingerImageCircle}`}
         style={{
-          backgroundColor: dark ? "#374151" : "#f3f4f6",
+          backgroundColor: el.circleColor,
         }}
         whileHover={{
           scale: 1.1,
@@ -115,7 +123,7 @@ function ElementCard({ el, dark, textColor, index, isInView, onCardClick }) {
           src={`${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}${el.image}`}
           alt={el.name}
           fill
-          className="object-cover"
+          className="object-contain p-[28%]"
         />
 
         {/* Pulsing ring */}
@@ -137,7 +145,7 @@ function ElementCard({ el, dark, textColor, index, isInView, onCardClick }) {
 
       {/* Name - Character by character */}
       <motion.p
-        className={`${typography.fingerName} mb-0.5 sm:mb-1`}
+        className={`${typography.benefitTitle} mb-2`}
         style={{ color: dark ? "#ffffff" : "#0F0F0F" }}
         whileHover={{
           color: el.color,
@@ -162,7 +170,7 @@ function ElementCard({ el, dark, textColor, index, isInView, onCardClick }) {
       {/* Finger - Word by word */}
       <motion.p
         className={`${typography.fingerText} mb-2 sm:mb-2.5 md:mb-3`}
-        style={{ color: dark ? "#ffffff" : "#0F0F0F80" }}
+        style={{ color: dark ? "#d1d5db" : "#0F0F0F80" }}
       >
         {fingerWords.map((word, i) => (
           <motion.span
@@ -183,10 +191,10 @@ function ElementCard({ el, dark, textColor, index, isInView, onCardClick }) {
         className={`${spacing.fingerDivider} mb-2 sm:mb-2.5 md:mb-3`}
         style={{
           backgroundColor: "#4b5563",
-          opacity: 0.3,
+          height: 1,
         }}
         initial={{ width: 0, opacity: 0 }}
-        animate={isInView ? { width: "2rem", opacity: 0.3 } : { width: 0, opacity: 0 }}
+        animate={isInView ? { width: "3.5rem", opacity: 0.3 } : { width: 0, opacity: 0 }}
         transition={{
           duration: 0.6,
           delay: 0.3 + index * 0.1,
@@ -196,8 +204,8 @@ function ElementCard({ el, dark, textColor, index, isInView, onCardClick }) {
 
       {/* Description - Word by word */}
       <motion.p
-        className={`${typography.fingerDesc} ${spacing.fingerDescMaxW}`}
-        style={{ color: dark ? "#fcfcfc" : "#0F0F0F80" }}
+        className={`${typography.benefitBody} max-w-[200px]`}
+        style={{ color: dark ? "#d1d5db" : "#0F0F0F80" }}
       >
         {descWords.map((word, i) => (
           <motion.span
@@ -226,7 +234,7 @@ export default function FingerMapping({ elements = [], loading }) {
     amount: 0.15,
     margin: "-50px"
   });
-  const formattedElements = elements.map((item) => ({
+  const formattedElements = elements.map((item, index) => ({
     key: item.Name,
     name: item.Name || "",
     finger: item.Finger || "",
@@ -242,6 +250,9 @@ export default function FingerMapping({ elements = [], loading }) {
         documentId: characteristic.documentId,
       })),
     color: "#9C27B0",
+    circleColor:
+      CIRCLE_COLORS[(item.Name || "").trim().toLowerCase()] ||
+      FALLBACK_COLORS[index % FALLBACK_COLORS.length],
   }));
 
   const handleCardClick = (id) => {
@@ -331,7 +342,7 @@ export default function FingerMapping({ elements = [], loading }) {
           {/* Label - Character by character */}
           <motion.p
             className={`${typography.fingerLabel} mb-2 sm:mb-3`}
-            style={{ color: dark ? "#ffffff" : "#0F0F0F99" }}
+            style={{ color: dark ? "#d1d5db" : "#0F0F0F99" }}
           >
             {labelChars.map((char, i) => (
               <motion.span
@@ -342,7 +353,7 @@ export default function FingerMapping({ elements = [], loading }) {
                 animate={isInView ? "visible" : "hidden"}
                 style={{ display: "inline-block" }}
               >
-                {char}
+                {char === " " ? "\u00A0" : char}
               </motion.span>
             ))}
           </motion.p>
@@ -350,7 +361,7 @@ export default function FingerMapping({ elements = [], loading }) {
           {/* Heading - Character by character */}
           <motion.h2
             className={`${typography.fingerHeading} mb-2 sm:mb-3 md:mb-4`}
-            style={{ color: textColor }}
+            style={{ color: "#9B87F5" }}
           >
             {headingChars.map((char, i) => (
               <motion.span
@@ -370,7 +381,7 @@ export default function FingerMapping({ elements = [], loading }) {
           {/* Subtitle - Word by word */}
           <motion.p
             className={`${typography.fingerSubheading} ${spacing.maxWSectionBody}`}
-            style={{ color: dark ? "#ffffff" : "#0F0F0FCC" }}
+            style={{ color: dark ? "#ffffff" : "#0F0F0FE6" }}
           >
             {subtitleWords.map((word, i) => (
               <motion.span
@@ -389,7 +400,7 @@ export default function FingerMapping({ elements = [], loading }) {
         </div>
 
         {/* Desktop: single horizontal row (md and above) */}
-        <div className="hidden md:flex flex-row items-start justify-between">
+        <div className="hidden md:flex flex-row items-stretch justify-between">
           {formattedElements.map((el, i) => (
             <div
               key={el.documentId}

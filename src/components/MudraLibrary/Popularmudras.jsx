@@ -3,12 +3,17 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, useInView } from "framer-motion";
 import Image from "next/image";
+import Typography from "@mui/material/Typography";
 import { useRouter, useSearchParams } from "next/navigation";
 import { IMAGES } from "../../assets/assets";
-import { mudraService,combinedBenefitService } from "../../services/apiService";
+import { mudraService, combinedBenefitService } from "../../services/apiService";
 import { useAuthStore } from "../../store/useAuthStore";
 import SiteContainer from "../../common/SiteContainer";
-import SectionHeader from "../../common/SectionHeader";
+import { typography } from "../../theme";
+import { useTheme } from "../../context/ThemeContext";
+
+const SF_PRO =
+  '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
 
 const IMAGE_BASE_URL =
   process.env.NEXT_PUBLIC_IMAGE_BASE_URL || "http://192.168.1.14:1337";
@@ -69,13 +74,14 @@ const ArrowRight = () => (
 );
 
 export default function PopularMudras() {
+  const { dark, textColor } = useTheme();
   const searchParams = useSearchParams();
   const elementParam = searchParams.get("element");
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, amount: 0.05 });
- const { user } = useAuthStore();
+  const { user } = useAuthStore();
   const profileDocId = user?.id || user?.profileDocId || (typeof user?.id === "string" && user.id.length > 5 ? user.id : null) || "";
- 
+
   const router = useRouter();
   const { isLoggedIn } = useAuthStore();
 
@@ -83,7 +89,7 @@ export default function PopularMudras() {
   const [isLoading, setIsLoading] = useState(true);
   const [categoriesList, setCategoriesList] = useState(CATEGORIES);
   const [benefitsList, setBenefitsList] = useState(["All Benefits"]);
-const [combinedBenefits, setCombinedBenefits] = useState([]);
+  const [combinedBenefits, setCombinedBenefits] = useState([]);
   const [elementsList, setElementsList] = useState(ELEMENTS);
 
   const [search, setSearch] = useState("");
@@ -110,31 +116,31 @@ const [combinedBenefits, setCombinedBenefits] = useState([]);
   }, [elementParam]);
 
   useEffect(() => {
-  const fetchCombinedBenefits = async () => {
-    try {
-      const response =
-        await combinedBenefitService.getCombinedBenefits();
+    const fetchCombinedBenefits = async () => {
+      try {
+        const response =
+          await combinedBenefitService.getCombinedBenefits();
 
-      if (response?.success && Array.isArray(response.data)) {
-        // Only get Mudra benefits
-        const mudraBenefits = response.data.filter(
-          (item) => item.type === "MUDRA"
-        );
+        if (response?.success && Array.isArray(response.data)) {
+          // Only get Mudra benefits
+          const mudraBenefits = response.data.filter(
+            (item) => item.type === "MUDRA"
+          );
 
-        setCombinedBenefits(mudraBenefits);
+          setCombinedBenefits(mudraBenefits);
 
-        setBenefitsList([
-          "All Benefits",
-          ...mudraBenefits.map((item) => item.title),
-        ]);
+          setBenefitsList([
+            "All Benefits",
+            ...mudraBenefits.map((item) => item.title),
+          ]);
+        }
+      } catch (error) {
+        console.error("Error fetching combined benefits:", error);
       }
-    } catch (error) {
-      console.error("Error fetching combined benefits:", error);
-    }
-  };
+    };
 
-  fetchCombinedBenefits();
-}, []);
+    fetchCombinedBenefits();
+  }, []);
 
   useEffect(() => {
     async function fetchMudras() {
@@ -148,18 +154,18 @@ const [combinedBenefits, setCombinedBenefits] = useState([]);
           sortBy === "Newest"
             ? "createdAt:desc"
             : sortBy === "Oldest"
-            ? "createdAt:asc"
-            : sortBy === "A–Z"
-            ? "name:asc"
-            : sortBy === "Z–A"
-            ? "name:desc"
-            : null;
+              ? "createdAt:asc"
+              : sortBy === "A–Z"
+                ? "name:asc"
+                : sortBy === "Z–A"
+                  ? "name:desc"
+                  : null;
 
         const json = await mudraService.getAllMudras(
-  profileDocId,
-  elementFilter,
-  sortQuery ? { sort: sortQuery } : {}
-);
+          profileDocId,
+          elementFilter,
+          sortQuery ? { sort: sortQuery } : {}
+        );
 
         let rawList = [];
 
@@ -178,62 +184,62 @@ const [combinedBenefits, setCombinedBenefits] = useState([]);
           rawList = json.data;
         }
 
-      const mapped = rawList.map((item, idx) => {
-  const firstCategory = item.categories?.[0];
-  const categoryName = firstCategory?.Name || "Healing";
+        const mapped = rawList.map((item, idx) => {
+          const firstCategory = item.categories?.[0];
+          const categoryName = firstCategory?.Name || "Healing";
 
-  // Get all benefits from web.Benefits
-  const mudraBenefits = Array.isArray(item.web?.Benefits)
-    ? item.web.Benefits
-    : [];
+          // Get all benefits from web.Benefits
+          const mudraBenefits = Array.isArray(item.web?.Benefits)
+            ? item.web.Benefits
+            : [];
 
-  const benefitNames = mudraBenefits
-    .map((benefit) => benefit.title)
-    .filter(Boolean);
+          const benefitNames = mudraBenefits
+            .map((benefit) => benefit.title)
+            .filter(Boolean);
 
-  const elementVal = item.element || "Earth";
+          const elementVal = item.element || "Earth";
 
-  let iconUrl = null;
+          let iconUrl = null;
 
-  if (item.web?.IntroCardWeb?.IntrocardImage?.url) {
-    iconUrl = `${IMAGE_BASE_URL}${item.web.IntroCardWeb.IntrocardImage.url}`;
-  } else if (item.thumbnail?.url) {
-    iconUrl = `${IMAGE_BASE_URL}${item.thumbnail.url}`;
-  } else if (item.image?.url) {
-    iconUrl = `${IMAGE_BASE_URL}${item.image.url}`;
-  } else if (Array.isArray(item.image) && item.image[0]?.url) {
-    iconUrl = `${IMAGE_BASE_URL}${item.image[0].url}`;
-  }
+          if (item.web?.IntroCardWeb?.IntrocardImage?.url) {
+            iconUrl = `${IMAGE_BASE_URL}${item.web.IntroCardWeb.IntrocardImage.url}`;
+          } else if (item.thumbnail?.url) {
+            iconUrl = `${IMAGE_BASE_URL}${item.thumbnail.url}`;
+          } else if (item.image?.url) {
+            iconUrl = `${IMAGE_BASE_URL}${item.image.url}`;
+          } else if (Array.isArray(item.image) && item.image[0]?.url) {
+            iconUrl = `${IMAGE_BASE_URL}${item.image[0].url}`;
+          }
 
-  const imgKey = item.name
-    ? item.name
-        .toLowerCase()
-        .replace(/\s+mudra/g, "Mudra")
-        .replace(/\s+/g, "")
-    : "";
+          const imgKey = item.name
+            ? item.name
+              .toLowerCase()
+              .replace(/\s+mudra/g, "Mudra")
+              .replace(/\s+/g, "")
+            : "";
 
-  return {
-    id: item.documentId || item.id,
-    name: item.name,
-    elements: `${categoryName} • ${elementVal}`,
-    desc:
-      item.web?.IntroCardWeb?.Description ||
-      item.description ||
-      "",
-    bg: CARD_COLORS[idx % CARD_COLORS.length],
-    imgKey,
-    category: categoryName,
-    benefits: benefitNames,
-    element: elementVal,
-    createdAt:
-      item.createdAt ||
-      item.publishedAt ||
-      item.created_at ||
-      item.id,
-    iconUrl,
-    isRemote: !!iconUrl,
-  };
-});
+          return {
+            id: item.documentId || item.id,
+            name: item.name,
+            elements: `${categoryName} • ${elementVal}`,
+            desc:
+              item.web?.IntroCardWeb?.Description ||
+              item.description ||
+              "",
+            bg: CARD_COLORS[idx % CARD_COLORS.length],
+            imgKey,
+            category: categoryName,
+            benefits: benefitNames,
+            element: elementVal,
+            createdAt:
+              item.createdAt ||
+              item.publishedAt ||
+              item.created_at ||
+              item.id,
+            iconUrl,
+            isRemote: !!iconUrl,
+          };
+        });
 
         setMudrasList(mapped);
 
@@ -241,7 +247,6 @@ const [combinedBenefits, setCombinedBenefits] = useState([]);
           "All Categories",
           ...new Set(mapped.map((m) => m.category).filter(Boolean)),
         ];
-
 
         setCategoriesList(uniqueCategories);
         setElementsList(ELEMENTS);
@@ -268,9 +273,9 @@ const [combinedBenefits, setCombinedBenefits] = useState([]);
       if (category !== "All Categories" && m.category !== category)
         return false;
       if (
-          benefit !== "All Benefits" &&
-          !m.benefits.includes(benefit)
-        )
+        benefit !== "All Benefits" &&
+        !m.benefits.includes(benefit)
+      )
         return false;
       if (element !== "All Elements" && m.element !== element)
         return false;
@@ -283,26 +288,26 @@ const [combinedBenefits, setCombinedBenefits] = useState([]);
         const timeA = a.createdAt
           ? new Date(a.createdAt).getTime()
           : typeof a.id === "number"
-          ? a.id
-          : 0;
+            ? a.id
+            : 0;
         const timeB = b.createdAt
           ? new Date(b.createdAt).getTime()
           : typeof b.id === "number"
-          ? b.id
-          : 0;
+            ? b.id
+            : 0;
         return timeB - timeA;
       }
       if (sortBy === "Oldest") {
         const timeA = a.createdAt
           ? new Date(a.createdAt).getTime()
           : typeof a.id === "number"
-          ? a.id
-          : 0;
+            ? a.id
+            : 0;
         const timeB = b.createdAt
           ? new Date(b.createdAt).getTime()
           : typeof b.id === "number"
-          ? b.id
-          : 0;
+            ? b.id
+            : 0;
         return timeA - timeB;
       }
       return 0;
@@ -320,7 +325,7 @@ const [combinedBenefits, setCombinedBenefits] = useState([]);
     <section ref={sectionRef} className="w-full bg-white">
       <SiteContainer>
         {/* ── 1. FILTER BAR ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5 mb-12 items-center">
+        <div className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5 items-center pb-10 ${typography.sectionMb}`}>
           {/* Search Box */}
           <div className="relative w-full">
             <div className="absolute left-3.5 top-1/2 -translate-y-1/2">
@@ -353,24 +358,23 @@ const [combinedBenefits, setCombinedBenefits] = useState([]);
             </div>
           </div>
 
-         {/* Benefit Dropdown */}
-<div className="relative w-full">
-  <select
-    value={benefit}
-    onChange={(e) => setBenefit(e.target.value)}
-    className="appearance-none w-full bg-white border border-gray-200 rounded-lg pl-4 pr-10 py-2.5 text-xs sm:text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#9A85FE]/30 cursor-pointer shadow-sm"
-  >
-    {benefitsList.map((b, index) => (
-      <option key={`${b}-${index}`} value={b}>
-        {b}
-      </option>
-    ))}
-  </select>
-
-  <div className="absolute right-3 top-1/2 -translate-y-1/2">
-    <ChevronDown />
-  </div>
-</div>
+          {/* Benefit Dropdown */}
+          <div className="relative w-full">
+            <select
+              value={benefit}
+              onChange={(e) => setBenefit(e.target.value)}
+              className="appearance-none w-full bg-white border border-gray-200 rounded-lg pl-4 pr-10 py-2.5 text-xs sm:text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#9A85FE]/30 cursor-pointer shadow-sm"
+            >
+              {benefitsList.map((b, index) => (
+                <option key={`${b}-${index}`} value={b}>
+                  {b}
+                </option>
+              ))}
+            </select>
+            <div className="absolute right-3 top-1/2 -translate-y-1/2">
+              <ChevronDown />
+            </div>
+          </div>
 
           {/* Element Dropdown */}
           <div className="relative w-full">
@@ -409,31 +413,39 @@ const [combinedBenefits, setCombinedBenefits] = useState([]);
           </div>
         </div>
 
-        {/* ── 2. SECTION HEADING ── */}
-        <SectionHeader
-          title="Popular Mudras"
-          subtitle="Browse a selection of commonly used and effective mudras."
-          align="center"
-          sx={{
-            mb: 5,
-            "& h2": {
-              color: "#9A85FE",
-              fontFamily:
-                '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif',
+        <motion.div
+          className="text-center mb-12"
+          initial={{ opacity: 0, y: -20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+        >
+
+          {/* Main Heading */}
+          <h2
+            className={`${typography.solutionSectionHeading} mb-3`}
+            style={{
+              color: textColor,
               fontWeight: 500,
-              fontSize: {
-                xs: "1.875rem",
-                sm: "2.25rem",
-                lg: "44px",
-              },
-            },
-            "& p": {
-              color: "#374151",
-              fontWeight: 600,
-              maxWidth: "32rem",
-            },
-          }}
-        />
+              fontStyle: "normal",
+            }}
+          >
+            Popular Mudras
+          </h2>
+
+          {/* Subtitle */}
+          <p
+            className={`${typography.sectionMb} max-w-2xl mx-auto`}
+            style={{
+              color: dark ? "#e5e7eb" : "#0F0F0FCC",
+              fontFamily: SF_PRO,
+              fontWeight: 500,
+              fontStyle: "normal",
+            }}
+          >
+            Browse a selection of commonly used and effective mudras.
+          </p>
+        </motion.div>
 
         {/* ── 3. CARDS GRID ── */}
         {isLoading ? (
@@ -485,7 +497,7 @@ const [combinedBenefits, setCombinedBenefits] = useState([]);
                   </div>
 
                   {/* Name */}
-                  <h3 className="text-base font-bold text-gray-900 mb-0.5 leading-snug">
+                  <h3 className={`${typography.benefitTitle} text-gray-900 mb-2`}>
                     {item.name}
                   </h3>
 
@@ -495,7 +507,7 @@ const [combinedBenefits, setCombinedBenefits] = useState([]);
                   </p>
 
                   {/* Description */}
-                  <p className="text-xs text-gray-600 leading-relaxed mb-4 flex-1">
+                  <p className={`${typography.benefitBody} max-w-[200px] text-gray-600 mb-4 flex-1`}>
                     {item.desc}
                   </p>
 

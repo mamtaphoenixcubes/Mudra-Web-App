@@ -1,204 +1,318 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
-import { Box, Typography } from "@mui/material";
+import { useRef, useState, useEffect } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
+
 import { IMAGES } from "../../assets/assets";
+import { typography, spacing, maxW } from "../../theme";
 import { useTheme } from "../../context/ThemeContext";
 
-// ✅ common components
 import Section from "../../common/Section";
 import SiteContainer from "../../common/SiteContainer";
+import LotusBloom from "../../common/LotusBloom";
 
-export default function MudraLibraryHero() {
-  const { dark } = useTheme();
+// =========================================
+// BLOOM TIMING
+// =========================================
+
+const EASE = [0.33, 1, 0.68, 1];
+
+const T = {
+  glow: 0.1,
+  open: 3.0,
+  flash: 7.0,
+  bloom: 7.2,
+  particles: 7.0,
+  sparkles: 7.2,
+  bubbles: 7.0,
+  hand: 8.5,
+};
+
+// =========================================
+// HERO COMPONENT
+// =========================================
+
+export default function Hero() {
   const sectionRef = useRef(null);
-  const isInView = useInView(sectionRef, { once: true, amount: 0.3 });
+
+  // Hydration-safe reduced-motion detection:
+  // - On server and first client render: mounted = false
+  // - After mount: mounted = true, then real reduced-motion value applies
+  const [mounted, setMounted] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const reduceMotion = mounted && prefersReducedMotion;
+
+  const isInView = useInView(sectionRef, {
+    once: true,
+    amount: 0.3,
+  });
+
+  const { dark } = useTheme();
+
+  // Helper: returns a transition, zeroed out when reduced motion is active
+  const t = (config) =>
+    reduceMotion ? { duration: 0, delay: 0 } : config;
+
+  // =========================================
+  // TEXT ANIMATION VARIANTS
+  // =========================================
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: t({
+        staggerChildren: 0.12,
+        delayChildren: 0.2,
+      }),
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 40 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: t({
+        duration: 0.7,
+        ease: EASE,
+      }),
+    },
+  };
+
+  const buttonVariants = {
+    hidden: { opacity: 0, y: 30, scale: 0.9 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: t({
+        duration: 0.6,
+        ease: EASE,
+        delay: 0.2,
+      }),
+    },
+  };
+
+  const checklistItemVariants = {
+    hidden: { opacity: 0, x: -30 },
+    visible: {
+      opacity: 1,
+      x: 0,
+      transition: t({
+        duration: 0.6,
+        ease: EASE,
+      }),
+    },
+  };
+
+  // =========================================
+  // ICON ANIMATION
+  // =========================================
+
+  const iconVariants = {
+    hidden: {
+      opacity: 0,
+      scale: 0.7,
+      rotate: -15,
+    },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      rotate: 0,
+      transition: t({
+        duration: 0.6,
+        ease: EASE,
+      }),
+    },
+  };
+
+  // =========================================
+  // CARD TEXT ANIMATION
+  // =========================================
+
+  const lineVariants = {
+    hidden: {
+      opacity: 0,
+      y: 15,
+    },
+    visible: (i) => ({
+      opacity: 1,
+      y: 0,
+      transition: t({
+        duration: 0.5,
+        delay: i * 0.15,
+        ease: EASE,
+      }),
+    }),
+  };
+
+  // =========================================
+  // INFO CARD CONTENT
+  // =========================================
+
+  const cardLines = [
+    "This is a simplified library.",
+    "For complete details, guided practices ",
+    "and personalization, try the Mudras App.",
+  ];
+
+  // =========================================
+  // RENDER
+  // =========================================
 
   return (
-    // ✅ Section = outer <section>, forwards ref + className + sx
-    //    Section handles: background + vertical padding + min-height only
     <Section
-      ref={sectionRef}
-      className="mudra-library-hero"
+      className="hero-section"
       sx={{
         backgroundColor: dark ? "#111827" : "#ffffff",
-        minHeight: { md: "90vh" },
-        pt: { xs: "40px", md: "80px" },
-        pb: { xs: "40px", md: "80px" },
+        overflow: "hidden",
       }}
     >
-      <motion.div
+      <motion.section
+        ref={sectionRef}
+        className={`relative ${spacing.sectionPaddingY} ${spacing.heroGap} ${spacing.heroSectionMinH}`}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.6 }}
-        style={{ display: "contents" }}
+        transition={t({ duration: 0.6 })}
       >
-        {/* ✅ SiteContainer = max-width + horizontal padding + 2-col grid */}
-        <SiteContainer
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "1.15fr 0.85fr" },
-            alignItems: "center",
-            gap: { xs: 4, lg: 6 },
-            py: 0, // Section already handles vertical padding
-          }}
-        >
-          {/* LEFT COLUMN */}
+        {/* TWO COLUMN LAYOUT */}
+
+        <SiteContainer className="grid grid-cols-2 items-center gap-x-2 sm:gap-x-6 md:gap-x-10">
+
+          {/* ================================= */}
+          {/* LEFT COLUMN - TEXT + INFO CARD */}
+          {/* ================================= */}
+
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-            transition={{ duration: 0.6 }}
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-start",
-              justifyContent: "center",
-              width: "100%",
-            }}
+            animate={
+              isInView
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 20 }
+            }
+            transition={t({ duration: 0.6 })}
+            className="col-span-1 flex flex-col items-start justify-center w-full min-w-0"
           >
-            {/* Main Title */}
-            <Typography
-              component="h1"
-              sx={{
-                color: "#9A85FE",
-                fontFamily:
-                  '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif',
-                fontWeight: 500,
-                fontSize: {
-                  xs: "2rem",
-                  sm: "3rem",
-                  lg: "64px",
-                },
-                lineHeight: 1.2,
-                mb: 1,
+            {/* MAIN TITLE */}
+
+            <motion.h2
+              className={`${typography.MainHeading} w-full mb-0`}
+              style={{
+                color: dark ? "#B5A5FF" : "#9A85FE",
               }}
             >
               Mudra Library
-            </Typography>
+            </motion.h2>
 
-            {/* Underline accent */}
-            <Box
-              sx={{
-                width: 64,
-                height: "3px",
+            {/* HEADING UNDERLINE */}
+
+            <motion.div
+              initial={{ width: 0 }}
+              animate={isInView ? { width: "68px" } : { width: 0 }}
+              transition={t({ duration: 0.6, delay: 0.3 })}
+              className="h-[3px] rounded-full mt-2"
+              style={{
                 backgroundColor: "#9A85FE",
-                mb: 2.5,
-                borderRadius: "999px",
               }}
             />
 
-            {/* Subtitle */}
-            <Typography
-              component="p"
-              sx={{
-                color: dark ? "#ffffff" : "#111827",
-                fontWeight: 600,
-                fontSize: { xs: "0.875rem", sm: "1rem", lg: "1.125rem" },
-                lineHeight: 1.6,
-                mb: 3,
-                maxWidth: 512,
-              }}
-            >
-              Explore powerful hand gestures.
-              <br />
-              Simple to learn. Profound in effect.
-            </Typography>
+            {/* DESCRIPTION */}
 
-            {/* Info Card Banner */}
-            <Box
-              sx={{
-                borderRadius: 1.5,
-                p: { xs: 2, sm: 2.5 },
-                display: "flex",
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 2,
-                backgroundColor: "#EDE9FE",
-                maxWidth: 448,
+            <p
+              className={`${typography.heroBody} ${spacing.maxWHeroBody} mt-3 sm:mt-4 mb-0`}
+              style={{
+                color: dark ? "#EDEFF3" : "#0F0F0F",
+                lineHeight: 1.5,
               }}
             >
-              <Box
-                sx={{
-                  width: 40,
-                  height: 40,
-                  flexShrink: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "#9A85FE",
-                }}
+              Explore powerful hand gestures.<br /> Simple to learn. Profound in effect.
+            </p>
+
+            {/* INFO CARD */}
+
+            <motion.div
+              className={`
+                w-full
+                ${maxW.yogaNidraCardW}
+                mt-4 sm:mt-5
+                flex flex-row items-center
+                gap-3 sm:gap-5
+                px-3 sm:px-5
+                py-4
+                rounded-md
+                relative overflow-hidden
+              `}
+              style={{
+                backgroundColor: dark ? "#374151" : "#E3DEFF",
+                minHeight: "108px",
+              }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={
+                isInView
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: 20 }
+              }
+              transition={t({ duration: 0.6, delay: 0.4 })}
+            >
+              {/* LOTUS ICON */}
+
+              <motion.div
+                className="shrink-0 flex items-center justify-center relative z-10"
+                variants={iconVariants}
+                initial="hidden"
+                animate={isInView ? "visible" : "hidden"}
               >
                 <Image
-                  src={IMAGES.MudraIcon || IMAGES.Energy}
+                  src={IMAGES.Energy}
                   alt="Lotus icon"
-                  width={36}
-                  height={36}
+                  width={56}
+                  height={48}
+                  className="w-10 h-10 sm:w-12 sm:h-12 lg:w-15 lg:h-15 object-contain"
                   style={{
-                    width: 32,
-                    height: 32,
-                    objectFit: "contain",
+                    filter: dark ? "brightness(0) invert(1)" : "none",
                   }}
                 />
-              </Box>
-              <Box
-                sx={{
-                  fontSize: { xs: "0.75rem", sm: "0.875rem" },
-                  color: "#111827",
-                  fontWeight: 500,
-                  lineHeight: 1.6,
-                }}
-              >
-                <p>This is a simplified library.</p>
-                <p>For complete details, guided practices</p>
-                <p>and personalization, try the Mudras App.</p>
-              </Box>
-            </Box>
+              </motion.div>
+
+              {/* CARD TEXT */}
+
+              <div className="flex flex-col flex-1 min-w-0 gap-2 relative z-10">
+                {cardLines.map((line, i) => (
+                  <motion.p
+                    key={i}
+                    className={typography.yogaNidraCard}
+                    style={{
+                      color: dark ? "#EDEFF3" : "#0F0F0F",
+                    }}
+                    custom={i}
+                    variants={lineVariants}
+                    initial="hidden"
+                    animate={isInView ? "visible" : "hidden"}
+                  >
+                    {line}
+                  </motion.p>
+                ))}
+              </div>
+            </motion.div>
           </motion.div>
 
-          {/* RIGHT COLUMN — Lotus illustration */}
-             <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={isInView ? { opacity: 1 } : { opacity: 0 }}
-                    transition={{ duration: 0.6 }}
-                    style={{
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      width: "100%",
-                    }}
-                  >
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={
-                        isInView
-                          ? { opacity: 1, scale: 1 }
-                          : { opacity: 0, scale: 0.95 }
-                      }
-                      transition={{ duration: 0.7, delay: 0.2 }}
-                      style={{
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        width: "100%",
-                      }}
-                    >
-                      <div className="relative w-full max-w-[440px] lg:max-w-[800px]">
-                        <Image
-                          src={IMAGES.hero}
-                          alt="Mudra Lotus Hand"
-                          width={800}
-                          height={800}
-                          priority
-                          sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 800px"
-                          className="w-full h-auto object-contain"
-                        />
-                      </div>
-                    </motion.div>
-                  </motion.div>
+          {/* ================================= */}
+          {/* RIGHT COLUMN - LOTUS BLOOM */}
+          {/* ================================= */}
+
+          <div className="col-span-1 flex justify-center items-center w-full min-w-0">
+            <LotusBloom />
+          </div>
+
         </SiteContainer>
-      </motion.div>
+      </motion.section>
     </Section>
   );
 }

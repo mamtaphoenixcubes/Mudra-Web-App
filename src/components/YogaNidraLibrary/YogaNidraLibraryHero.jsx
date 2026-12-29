@@ -1,143 +1,321 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
-import { IMAGES } from "../../assets/assets";
-import { useTheme } from "../../context/ThemeContext";
-import SiteContainer from "../../common/SiteContainer";     // ← adjust depth
+import { useRef, useState, useEffect } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 
-export default function YogaNidraLibraryHero() {
-  const { dark, textColor } = useTheme();
+import { IMAGES } from "../../assets/assets";
+import { typography, spacing, maxW } from "../../theme";
+import { useTheme } from "../../context/ThemeContext";
+
+import Section from "../../common/Section";
+import SiteContainer from "../../common/SiteContainer";
+import LotusBloom from "../../common/LotusBloom";
+
+// =========================================
+// BLOOM TIMING
+// =========================================
+
+const EASE = [0.33, 1, 0.68, 1];
+
+const T = {
+  glow: 0.1,
+  open: 3.0,
+  flash: 7.0,
+  bloom: 7.2,
+  particles: 7.0,
+  sparkles: 7.2,
+  bubbles: 7.0,
+  hand: 8.5,
+};
+
+// =========================================
+// HERO COMPONENT
+// =========================================
+
+export default function Hero() {
   const sectionRef = useRef(null);
+
+  // Hydration-safe reduced-motion detection:
+  // - On server and first client render: mounted = false
+  // - After mount: mounted = true, then real reduced-motion value applies
+  const [mounted, setMounted] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const reduceMotion = mounted && prefersReducedMotion;
+
   const isInView = useInView(sectionRef, {
     once: true,
-    amount: 0.1,
-    margin: "-50px 0px",
+    amount: 0.3,
   });
 
-  const fadeUp = {
-    hidden: { opacity: 0, y: 24 },
+  const { dark } = useTheme();
+
+  // Helper: returns a transition, zeroed out when reduced motion is active
+  const t = (config) =>
+    reduceMotion ? { duration: 0, delay: 0 } : config;
+
+  // =========================================
+  // TEXT ANIMATION VARIANTS
+  // =========================================
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      y: 0,
-      transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+      transition: t({
+        staggerChildren: 0.12,
+        delayChildren: 0.2,
+      }),
     },
   };
 
+  const itemVariants = {
+    hidden: { opacity: 0, y: 40 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: t({
+        duration: 0.7,
+        ease: EASE,
+      }),
+    },
+  };
+
+  const buttonVariants = {
+    hidden: { opacity: 0, y: 30, scale: 0.9 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: t({
+        duration: 0.6,
+        ease: EASE,
+        delay: 0.2,
+      }),
+    },
+  };
+
+  const checklistItemVariants = {
+    hidden: { opacity: 0, x: -30 },
+    visible: {
+      opacity: 1,
+      x: 0,
+      transition: t({
+        duration: 0.6,
+        ease: EASE,
+      }),
+    },
+  };
+
+  // =========================================
+  // ICON ANIMATION
+  // =========================================
+
+  const iconVariants = {
+    hidden: {
+      opacity: 0,
+      scale: 0.7,
+      rotate: -15,
+    },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      rotate: 0,
+      transition: t({
+        duration: 0.6,
+        ease: EASE,
+      }),
+    },
+  };
+
+  // =========================================
+  // CARD TEXT ANIMATION
+  // =========================================
+
+  const lineVariants = {
+    hidden: {
+      opacity: 0,
+      y: 15,
+    },
+    visible: (i) => ({
+      opacity: 1,
+      y: 0,
+      transition: t({
+        duration: 0.5,
+        delay: i * 0.15,
+        ease: EASE,
+      }),
+    }),
+  };
+
+  // =========================================
+  // INFO CARD CONTENT
+  // =========================================
+
+  const cardLines = [
+    "This is a simplified library.",
+    "For the full experience with complete sessions, ",
+    "guided variations and personalization,",
+    "try the Mudras App"
+  ];
+
+  // =========================================
+  // RENDER
+  // =========================================
+
   return (
-    <section
-      ref={sectionRef}
-      className="w-full"
-      style={{ backgroundColor: dark ? "#111827" : "#ffffff" }}
+    <Section
+      className="hero-section"
+      sx={{
+        backgroundColor: dark ? "#111827" : "#ffffff",
+        overflow: "hidden",
+      }}
     >
-      <SiteContainer>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
-          {/* ── LEFT CONTENT ── */}
+      <motion.section
+        ref={sectionRef}
+        className={`relative ${spacing.sectionPaddingY} ${spacing.heroGap} ${spacing.heroSectionMinH}`}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={t({ duration: 0.6 })}
+      >
+        {/* TWO COLUMN LAYOUT */}
+
+        <SiteContainer className="grid grid-cols-2 items-center gap-x-2 sm:gap-x-6 md:gap-x-10">
+
+          {/* ================================= */}
+          {/* LEFT COLUMN - TEXT + INFO CARD */}
+          {/* ================================= */}
+
           <motion.div
-            className="flex flex-col items-start"
-            variants={fadeUp}
-            initial="hidden"
-            animate={isInView ? "visible" : "hidden"}
+            initial={{ opacity: 0, y: 20 }}
+            animate={
+              isInView
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 20 }
+            }
+            transition={t({ duration: 0.6 })}
+            className="col-span-1 flex flex-col items-start justify-center w-full min-w-0"
           >
-            <h1
-              className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#9A85FE] tracking-tight mb-2"
-              style={{ color: "#9A85FE" }}
-            >
-              Yoga Nidra Library
-            </h1>
+            {/* MAIN TITLE */}
 
-            {/* Underline matching Figma */}
-            <div className="w-12 h-[3px] bg-[#9A85FE] mb-4" />
-
-            {/* Subtitle text matching Figma */}
-            <p
-              className="text-sm sm:text-base lg:text-lg font-medium leading-relaxed mb-6 max-w-xl"
-              style={{ color: dark ? "#9ca3af" : "#0F0F0F" }}
-            >
-              Rest deeply. Reset completely. Explore guided Yoga Nidra sessions
-              for every need and moment.
-            </p>
-
-            {/* Info Card Banner matching Figma */}
-            <motion.div
-              className="bg-[#EDE9FE] rounded-2xl p-4 sm:p-5 flex items-start sm:items-center gap-4 max-w-lg w-full"
-              initial={{ opacity: 0, y: 16 }}
-              animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-            >
-              {/* Icon container */}
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm">
-                <Image
-                  src={IMAGES.Energy}
-                  alt="Yoga Nidra icon"
-                  width={24}
-                  height={24}
-                  className="w-5 h-5 sm:w-10 sm:h-10 object-contain"
-                />
-              </div>
-
-              {/* Text content */}
-              <div className="flex flex-col gap-0.5">
-                <p
-                  className="font-bold text-xs sm:text-sm"
-                  style={{ color: dark ? "#f3f4f6" : "#0F0F0F" }}
-                >
-                  This is a preview library
-                </p>
-                <p
-                  className="text-xs leading-relaxed"
-                  style={{ color: dark ? "#9ca3af" : "#0F0F0F" }}
-                >
-                  For the full experience with complete sessions, guided
-                  variations and personalization, try the Mudras App
-                </p>
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* RIGHT COLUMN — Lotus illustration */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : { opacity: 0 }}
-            transition={{ duration: 0.6 }}
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              width: "100%",
-            }}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={
-                isInView
-                  ? { opacity: 1, scale: 1 }
-                  : { opacity: 0, scale: 0.95 }
-              }
-              transition={{ duration: 0.7, delay: 0.2 }}
+            <motion.h2
+              className={`${typography.MainHeading} w-full mb-0`}
               style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                width: "100%",
+                color: dark ? "#B5A5FF" : "#9A85FE",
               }}
             >
-              <div className="relative w-full max-w-[440px] lg:max-w-[600px]">
+              Yoga Nidra Library
+            </motion.h2>
+
+            {/* HEADING UNDERLINE */}
+
+            <motion.div
+              initial={{ width: 0 }}
+              animate={isInView ? { width: "68px" } : { width: 0 }}
+              transition={t({ duration: 0.6, delay: 0.3 })}
+              className="h-[3px] rounded-full mt-2"
+              style={{
+                backgroundColor: "#9A85FE",
+              }}
+            />
+
+            {/* DESCRIPTION */}
+
+            <p
+              className={`${typography.heroBody} ${spacing.maxWHeroBody} mt-3 sm:mt-4 mb-0`}
+              style={{
+                color: dark ? "#EDEFF3" : "#0F0F0F",
+                lineHeight: 1.5,
+              }}
+            >
+              Rest deeply. Reset completely.
+              <br />Explore guided Yoga Nidra sessions
+              <br/>for every need and moment
+            </p>
+
+            {/* INFO CARD */}
+
+            <motion.div
+              className={`
+                w-full
+                ${maxW.yogaNidraCardW}
+                mt-4 sm:mt-5
+                flex flex-row items-center
+                gap-3 sm:gap-5
+                px-3 sm:px-5
+                py-4
+                rounded-md
+                relative overflow-hidden
+              `}
+              style={{
+                backgroundColor: dark ? "#374151" : "#E3DEFF",
+                minHeight: "108px",
+              }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={
+                isInView
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: 20 }
+              }
+              transition={t({ duration: 0.6, delay: 0.4 })}
+            >
+              {/* LOTUS ICON */}
+
+              <motion.div
+                className="shrink-0 flex items-center justify-center relative z-10"
+                variants={iconVariants}
+                initial="hidden"
+                animate={isInView ? "visible" : "hidden"}
+              >
                 <Image
-                  src={IMAGES.hero}
-                  alt="Mudra Lotus Hand"
-                  width={800}
-                  height={800}
-                  priority
-                  sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 800px"
-                  className="w-full h-auto object-contain"
+                  src={IMAGES.Energy}
+                  alt="Lotus icon"
+                  width={56}
+                  height={48}
+                  className="w-10 h-10 sm:w-12 sm:h-12 lg:w-15 lg:h-15 object-contain"
+                  style={{
+                    filter: dark ? "brightness(0) invert(1)" : "none",
+                  }}
                 />
+              </motion.div>
+
+              {/* CARD TEXT */}
+
+              <div className="flex flex-col flex-1 min-w-0 gap-2 relative z-10">
+                {cardLines.map((line, i) => (
+                  <motion.p
+                    key={i}
+                    className={typography.yogaNidraCard}
+                    style={{
+                      color: dark ? "#EDEFF3" : "#0F0F0F",
+                    }}
+                    custom={i}
+                    variants={lineVariants}
+                    initial="hidden"
+                    animate={isInView ? "visible" : "hidden"}
+                  >
+                    {line}
+                  </motion.p>
+                ))}
               </div>
             </motion.div>
           </motion.div>
-        </div>
-      </SiteContainer>
-    </section>
+
+          {/* ================================= */}
+          {/* RIGHT COLUMN - LOTUS BLOOM */}
+          {/* ================================= */}
+
+          <div className="col-span-1 flex justify-center items-center w-full min-w-0">
+            <LotusBloom />
+          </div>
+
+        </SiteContainer>
+      </motion.section>
+    </Section>
   );
 }

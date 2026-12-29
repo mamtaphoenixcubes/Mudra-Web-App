@@ -102,6 +102,12 @@ export default function FullPowerOfMudras() {
   const headingText = "Unlock the Full Power of Mudras";
   const headingWords = headingText.split(" ");
 
+  // ── Theme-driven colors ──────────────────────────────────
+  const headingColor = dark ? "#EDEFF3" : "#0F0F0F";
+  const bodyColor = dark ? "rgba(237,239,243,0.75)" : "rgba(15,15,15,0.6)";
+  const featureTitleColor = dark ? "#EDEFF3" : "#0F0F0F";
+  const featureDescColor = dark ? "#9ca3af" : "#6b7280";
+
   return (
     <motion.section
       ref={sectionRef}
@@ -180,7 +186,7 @@ export default function FullPowerOfMudras() {
             <motion.h2
               aria-label={headingText}
               className={`font-bold leading-tight mb-2 ${typography.textfull} md:mb-3`}
-              style={{ color: textColor }}
+              style={{ color: headingColor }}
             >
               {headingWords.map((word, i) => (
                 <motion.span
@@ -199,7 +205,7 @@ export default function FullPowerOfMudras() {
 
             <motion.p
               className="text-[11px] sm:text-xs md:text-sm lg:text-[15px] leading-relaxed mb-4 md:mb-5 lg:mb-6"
-              style={{ color: dark ? "#d1d5db" : "#4b5563" }}
+              style={{ color: bodyColor }}
               initial={{ opacity: 0, y: 10 }}
               animate={
                 isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }
@@ -214,20 +220,25 @@ export default function FullPowerOfMudras() {
               <motion.button
                 type="button"
                 className={`
-                  ${typography.btnText}
-                  rounded-lg
-                  px-4 sm:px-5
-                  h-10 sm:h-11
-                  transition-colors
-                  cursor-pointer
-                  whitespace-nowrap
-                  shadow-[7.19px_8.13px_2.65px_0px_rgba(0,0,0,0.06)]
-                `}
-                style={{ backgroundColor: primaryBg, color: "#ffffff" }}
+      ${typography.btnText}
+      rounded-lg
+      px-4 sm:px-5
+      h-10 sm:h-11
+      transition-colors
+      cursor-pointer
+      whitespace-nowrap
+      shadow-[7.19px_8.13px_2.65px_0px_rgba(0,0,0,0.06)]
+    `}
+                style={{
+                  backgroundColor: dark ? "#ffffff" : "#0F0F0F",
+                  color: dark ? "#0F0F0F" : "#ffffff",
+                }}
                 whileHover={{
                   scale: 1.05,
                   opacity: 0.9,
-                  boxShadow: `0 8px 30px ${primaryBg}40`,
+                  boxShadow: dark
+                    ? "0 8px 30px rgba(255,255,255,0.25)"
+                    : "0 8px 30px rgba(15,15,15,0.25)",
                   transition: { duration: 0.2 },
                 }}
                 whileTap={{ scale: 0.95 }}
@@ -341,10 +352,10 @@ export default function FullPowerOfMudras() {
                   )}
                 </motion.div>
 
-                <div>
+                <div className="min-w-0 flex-1 text-left">
                   <motion.p
-                    className="text-[11px] sm:text-xs md:text-[11px] lg:text-xs xl:text-sm font-semibold leading-tight"
-                    style={{ color: textColor }}
+                    className={`${typography.benefitBody} font-semibold leading-tight text-left`}
+                    style={{ color: featureTitleColor }}
                     whileHover={{
                       scale: 1.02,
                       transition: { duration: 0.2 },
@@ -353,8 +364,8 @@ export default function FullPowerOfMudras() {
                     {f.title}
                   </motion.p>
                   <p
-                    className="text-[10px] sm:text-[10px] md:text-[10px] lg:text-[11px] leading-snug mt-0.5"
-                    style={{ color: dark ? "#9ca3af" : "#6b7280" }}
+                    className={`${typography.benefitBody} leading-snug mt-0.5 text-left`}
+                    style={{ color: featureDescColor }}
                   >
                     {f.desc}
                   </p>

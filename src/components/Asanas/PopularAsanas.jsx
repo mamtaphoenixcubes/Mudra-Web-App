@@ -3,10 +3,15 @@
 import { useRouter } from "next/navigation";
 import { IMAGES } from "../../assets/assets";
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { asanaService } from "../../services/apiService";
 import useAuthStore from "../../store/useAuthStore";
+import { typography } from "../../theme";
+import { useTheme } from "../../context/ThemeContext";
+import SiteContainer from "../../common/SiteContainer";
 
-const IMAGE_BASE_URL = process.env.NEXT_PUBLIC_IMAGE_BASE_URL || "http://192.168.1.14:1337";
+const IMAGE_BASE_URL =
+  process.env.NEXT_PUBLIC_IMAGE_BASE_URL || "http://192.168.1.14:1337";
 
 const pastelPalette = [
   "bg-[#FEF9C3]",
@@ -39,17 +44,16 @@ function AsanaCard({ asana }) {
     tag: asana.type || asana.element || "Wellbeing",
     imgAlt: asana.name || asana.title || "Asana",
     bg: pastelPalette[(Number(asana.id || 1) - 1) % pastelPalette.length],
-    imgSrc:
-      getApiImageUrl(
-        asana.introCard?.introCardImage?.url ||
-          asana.thumbnail?.url ||
-          asana.image?.[0]?.url ||
-          asana.bannerImage?.url
-      ),
+    imgSrc: getApiImageUrl(
+      asana.introCard?.introCardImage?.url ||
+        asana.thumbnail?.url ||
+        asana.image?.[0]?.url ||
+        asana.bannerImage?.url
+    ),
   };
 
   const handleCardClick = () => {
-     if (!isLoggedIn) {
+    if (!isLoggedIn) {
       router.push("/Login");
       return;
     }
@@ -78,13 +82,19 @@ function AsanaCard({ asana }) {
 
       <div className="flex flex-col justify-between flex-1 min-w-0 py-0.5">
         <div>
-          <h3 className="font-bold text-base sm:text-lg text-gray-900 mb-0.5 truncate">
+          <h3
+            className={`${typography.benefitTitle} text-gray-900 mb-2 truncate text-left`}
+          >
             {cardData.title}
           </h3>
-          <p className="text-xs text-gray-500 font-medium mb-1.5">
+          <p
+            className={`${typography.benefitBody} max-w-[200px] text-gray-500 mb-1.5 text-left`}
+          >
             {cardData.duration} • {cardData.level}
           </p>
-          <p className="text-xs text-gray-600 leading-relaxed line-clamp-2">
+          <p
+            className={`${typography.benefitBody} max-w-[200px] text-gray-600 line-clamp-2 text-left`}
+          >
             {cardData.description}
           </p>
         </div>
@@ -98,10 +108,16 @@ function AsanaCard({ asana }) {
 }
 
 export default function PopularAsanas() {
+  const router = useRouter();
+  const { textColor, dark, isLoaded } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const [asanaList, setAsanaList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-const { user } = useAuthStore();
+  const { user } = useAuthStore();
   const authId = user?.id;
+
   useEffect(() => {
     const fetchAsanas = async () => {
       try {
@@ -127,19 +143,47 @@ const { user } = useAuthStore();
     };
 
     fetchAsanas();
-  }, []);
+  }, [authId]);
+
+  const handleViewMore = () => {
+    router.push("/Asanas");
+  };
+
+  const headingStyle = mounted
+    ? { color: textColor, fontWeight: 500, fontStyle: "normal" }
+    : { color: "#1f2937", fontWeight: 500, fontStyle: "normal" };
+
+  const subStyle =
+    mounted && dark
+      ? { color: "#e5e7eb", fontWeight: 500, fontStyle: "normal" }
+      : { color: "#0F0F0FCC", fontWeight: 500, fontStyle: "normal" };
 
   return (
-    <section className="w-full bg-white py-12 md:py-16 px-6 sm:px-10 lg:px-16">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#9A85FE] mb-2">
+    <section className="w-full bg-white">
+      <SiteContainer> 
+        <motion.div
+          className="text-center mb-12"
+          initial={{ opacity: 0, y: -20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+        >
+          {/* Main Heading */}
+          <h2
+            className={`${typography.solutionSectionHeading} mb-3`}
+            style={headingStyle}
+          >
             Popular Asanas
           </h2>
-          <p className="text-sm sm:text-base text-gray-600">
-            Explore the asanas our community practices most — find your flow.
+
+          {/* Subtitle */}
+          <p
+            className={`${typography.sectionMb} max-w-2xl mx-auto`}
+            style={subStyle}
+          >
+            Browse a selection of commonly used and effective asanas.
           </p>
-        </div>
+        </motion.div>
 
         {isLoading ? (
           <div className="flex justify-center items-center py-12">
@@ -151,8 +195,12 @@ const { user } = useAuthStore();
         ) : asanaList.length === 0 ? (
           <div className="flex justify-center items-center py-16">
             <div className="rounded-2xl border border-dashed border-gray-300 bg-gray-50 px-8 py-10 text-center max-w-md">
-              <p className="text-lg font-semibold text-gray-800">No asana found</p>
-              <p className="mt-2 text-sm text-gray-500">Try again later or check the backend response.</p>
+              <p className="text-lg font-semibold text-gray-800">
+                No asana found
+              </p>
+              <p className="mt-2 text-sm text-gray-500">
+                Try again later or check the backend response.
+              </p>
             </div>
           </div>
         ) : (
@@ -165,12 +213,15 @@ const { user } = useAuthStore();
 
         {!isLoading && asanaList.length > 0 && (
           <div className="flex justify-center">
-            <button className="bg-[#9A85FE] text-white font-semibold text-sm px-8 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-xs cursor-pointer">
-              View More Asanas
+            <button
+              onClick={handleViewMore}
+              className={`bg-[#9A85FE] text-white px-8 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-sm cursor-pointer ${typography.btnText}`}
+            >
+              View More Previews
             </button>
           </div>
         )}
-      </div>
+      </SiteContainer>
     </section>
   );
 }

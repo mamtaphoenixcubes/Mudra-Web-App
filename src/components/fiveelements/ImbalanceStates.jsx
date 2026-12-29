@@ -7,6 +7,8 @@ import { motion, useInView } from "framer-motion";
 import { IMAGES } from "../../assets/assets";
 import { useTheme } from "../../context/ThemeContext";
 import { spacing } from "../../theme/spacing";
+import { typography } from "../../theme/typography";
+import { FeatureCard } from "../../common/Card";
 
 const PROBLEMS = [
   {
@@ -46,23 +48,13 @@ const PROBLEMS = [
     title: "Air Imbalance",
     icon: IMAGES.AirIcon,
     bg: "#FAD5E3",
-    bullets: [
-      "Anxiety",
-      "Restlessness",
-      "Dry skin",
-      "Poor digestion",
-    ],
+    bullets: ["Anxiety", "Restlessness", "Dry skin", "Poor digestion"],
   },
   {
     title: "Space Imbalance",
     icon: IMAGES.SpaceIcon,
     bg: "#E4FBD9",
-    bullets: [
-      "Disconnection",
-      "Lack of purpose",
-      "Mental fog",
-      "Insomnia",
-    ],
+    bullets: ["Disconnection", "Lack of purpose", "Mental fog", "Insomnia"],
   },
 ];
 
@@ -92,63 +84,66 @@ function Card({ item, index, isInView, dark }) {
       initial={{ opacity: 0, y: 35 }}
       animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 35 }}
       transition={{ duration: 0.6, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -6, transition: { duration: 0.25 } }}
-      className="flex h-full w-full cursor-pointer flex-col items-center rounded-[9.74px] border-[0.29px] px-3 pt-4 pb-5 text-center min-h-[290px] md:min-h-[320px]"
-      style={{
-        backgroundColor: item.bg,
-        borderColor: dark ? "#374151" : "#0000001F",
-      }}
+      className="h-full w-full"
     >
-      {/* White icon circle */}
-      <div className="flex h-[78px] w-[78px] shrink-0 items-center justify-center rounded-full bg-white">
-        <Image
-          src={item.icon}
-          alt={item.title}
-          width={34}
-          height={34}
-          className="h-[34px] w-[34px] object-contain"
-        />
-      </div>
-
-      {/* Title */}
-      <motion.h3
-        className="mt-3 text-[15px] font-medium leading-5"
-        style={{ color: dark ? "#ffffff" : "#0F0F0F" }}
+      <FeatureCard
+        bg={item.bg}
+        sx={{
+          borderColor: dark ? "#374151" : "#0000001F",
+          cursor: "pointer",
+        }}
       >
-        {titleChars.map((char, i) => (
-          <motion.span
-            key={i}
-            custom={i}
-            variants={titleCharVariants}
-            initial="hidden"
-            animate={isInView ? "visible" : "hidden"}
-            style={{ display: "inline-block" }}
-          >
-            {char === " " ? "\u00A0" : char}
-          </motion.span>
-        ))}
-      </motion.h3>
+        {/* White icon circle */}
+        <div className="flex h-[78px] w-[78px] shrink-0 items-center justify-center rounded-full bg-white">
+          <Image
+            src={item.icon}
+            alt={item.title}
+            width={34}
+            height={34}
+            className="h-[34px] w-[34px] object-contain"
+          />
+        </div>
 
-      {/* Bullets */}
-      <ul className="mt-3 w-full text-left text-[13px] leading-[22px]">
-        {item.bullets.map((bullet, i) => (
-          <motion.li
-            key={i}
-            custom={i}
-            variants={bulletVariants}
-            initial="hidden"
-            animate={isInView ? "visible" : "hidden"}
-            className="flex items-start gap-1.5"
-            style={{ color: dark ? "#D1D5DB" : "#0F0F0F99" }}
-          >
-            <span
-              className="mt-[7px] inline-block h-[4px] w-[4px] shrink-0 rounded-full"
-              style={{ backgroundColor: dark ? "#D1D5DB" : "#0F0F0F80" }}
-            />
-            <span>{bullet}</span>
-          </motion.li>
-        ))}
-      </ul>
+        {/* Title */}
+        <motion.h3
+          className={`${typography.benefitTitle} mt-3 mb-2`}
+          style={{ color: dark ? "#ffffff" : "#0F0F0F" }}
+        >
+          {titleChars.map((char, i) => (
+            <motion.span
+              key={i}
+              custom={i}
+              variants={titleCharVariants}
+              initial="hidden"
+              animate={isInView ? "visible" : "hidden"}
+              style={{ display: "inline-block" }}
+            >
+              {char === " " ? "\u00A0" : char}
+            </motion.span>
+          ))}
+        </motion.h3>
+
+        {/* Bullets */}
+        <ul className={`${typography.benefitBody} mx-auto w-full max-w-[200px]`}>
+          {item.bullets.map((bullet, i) => (
+            <motion.li
+              key={i}
+              custom={i}
+              variants={bulletVariants}
+              initial="hidden"
+              animate={isInView ? "visible" : "hidden"}
+              className="flex items-start gap-1.5 text-left"
+              style={{ color: dark ? "#D1D5DB" : "#0F0F0F99" }}
+            >
+              <span
+                className="mt-[7px] inline-block h-[4px] w-[4px] shrink-0 rounded-full"
+                style={{ backgroundColor: dark ? "#D1D5DB" : "#0F0F0F80" }}
+              />
+              <span>{bullet}</span>
+            </motion.li>
+          ))}
+        </ul>
+      </FeatureCard>
     </motion.div>
   );
 }
@@ -184,7 +179,6 @@ export default function ImbalanceStates() {
 
   const labelChars = "IMBALANCE STATES".split("");
   const headingChars = "Signs of Elemental Imbalance".split("");
-  
 
   return (
     <motion.section
@@ -197,19 +191,6 @@ export default function ImbalanceStates() {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6 }}
     >
-      <motion.div
-        className="absolute -top-40 -left-40 w-80 h-80 rounded-full blur-3xl opacity-5"
-        style={{ backgroundColor: textColor }}
-        animate={{ scale: [1, 1.5, 1], opacity: [0.05, 0.08, 0.05] }}
-        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        className="absolute -bottom-40 -right-40 w-80 h-80 rounded-full blur-3xl opacity-5"
-        style={{ backgroundColor: textColor }}
-        animate={{ scale: [1, 1.3, 1], opacity: [0.05, 0.08, 0.05] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-      />
-
       <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {/* Heading */}
         <div className="text-center mb-10">

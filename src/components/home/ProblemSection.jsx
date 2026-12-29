@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { Box, Typography } from "@mui/material";
 import { IMAGES } from "../../assets/assets";
 import { mudraService } from "../../services/apiService";
@@ -11,6 +10,7 @@ import { motion } from "framer-motion";
 import Section from "../../common/Section";
 import SiteContainer from "../../common/SiteContainer";
 import SectionHeader from "../../common/SectionHeader";
+import { FeatureCard } from "../../common/Card";
 import { typography } from "../../theme/typography";
 
 const FIGMA_CARDS = [
@@ -46,7 +46,7 @@ const FIGMA_CARDS = [
     key: "disconnected",
     title: "Disconnected Self",
     description: "You feel out of balance and far from your true self.",
-    bg: "#DCFCE7",
+    bg: "#E9FFDB",
     image: IMAGES.PeacefulSleep || IMAGES.MeditationBeach,
   },
 ];
@@ -204,7 +204,7 @@ export default function ProblemSection() {
                 md: "repeat(5, 1fr)",
                 lg: "repeat(5, 1fr)",
               },
-              gap: { xs: 2, sm: 2.5, md: 3, lg: 4 },
+              gap: { xs: 2, sm: 2.5, md: 3, lg: 8 },
               // Removed the large side paddings to let the grid fill the container width
             }}
           >
@@ -272,8 +272,7 @@ export default function ProblemSection() {
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(2, 1fr)",
-              gap: "20px", // slightly increased gap for wider cards
-              // Removed horizontal padding so cards span the container
+              gap: "16px",
             }}
             className="problem-cards-grid"
           >
@@ -282,132 +281,86 @@ export default function ProblemSection() {
                 key={card.documentId || card.key || i}
                 variants={cardVariants}
               >
-                <ProblemCard card={card} dark={dark} />
+                <FeatureCard
+                  bg={card.bg}
+                  width="100%"
+                  href={
+                    card.documentId
+                      ? `/AilmentDetailTemplate?id=${card.documentId}`
+                      : undefined
+                  }
+                >
+                  {/* White image box */}
+                  <Box
+                    sx={{
+                      width: 82,
+                      height: 82,
+                      borderRadius: "6px",
+                      mb: "22px",
+                      flexShrink: 0,
+                      backgroundColor: "#ffffff",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {typeof card.image === "string" ? (
+                      <img
+                        src={card.image}
+                        alt={card.title}
+                        style={{ width: 44, height: 44, objectFit: "contain" }}
+                      />
+                    ) : (
+                      card.image && (
+                        <Image
+                          src={card.image}
+                          alt={card.title}
+                          width={44}
+                          height={44}
+                          style={{ objectFit: "contain" }}
+                        />
+                      )
+                    )}
+                  </Box>
+
+                  <Typography
+                    component="h3"
+                    sx={{
+                      fontWeight: 500,
+                      fontSize: { xs: "15px", sm: "17px", md: "18px" },
+                      lineHeight: 1.3,
+                      color: "#0F0F0F",
+                      mb: 1.5,
+                    }}
+                  >
+                    {card.title}
+                  </Typography>
+
+                  <Typography
+                    sx={{
+                      fontSize: { xs: "12px", sm: "14px" },
+                      color: "#0F0F0F80",
+                      maxWidth: 170,
+                      lineHeight: 1.55,
+                    }}
+                  >
+                    {card.description}
+                  </Typography>
+                </FeatureCard>
               </motion.div>
             ))}
           </motion.div>
         )}
       </SiteContainer>
 
-      {/* Responsive grid override: 5 columns on md+, no extra side padding */}
+      {/* Responsive grid override: 5 columns on md+ */}
       <style jsx global>{`
         @media (min-width: 900px) {
           .problem-cards-grid {
             grid-template-columns: repeat(5, 1fr) !important;
-            gap: 28px !important;
-            /* removed padding-left/right to increase card width */
-          }
-        }
-        @media (min-width: 1200px) {
-          .problem-cards-grid {
-            gap: 36px !important;
-            /* removed padding-left/right to increase card width */
           }
         }
       `}</style>
     </Section>
   );
-}
-
-function ProblemCard({ card, dark }) {
-  const content = (
-    <motion.div
-      className="problem-card"
-      whileHover={{ y: -8, scale: 1.02, transition: { duration: 0.3 } }}
-      whileTap={{ scale: 0.98 }}
-      style={{
-        height: "100%",
-        borderRadius: "24px",
-        padding: "16px",
-        textAlign: "center",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        minHeight: 180,
-        backgroundColor: card.bg,
-        color: "#111827",
-      }}
-    >
-      {/* Thumbnail */}
-      <motion.div
-        whileHover={{
-          scale: 1.1,
-          rotate: [0, -5, 5, 0],
-          transition: { duration: 0.4 },
-        }}
-        style={{
-          width: 56,
-          height: 56,
-          borderRadius: 16,
-          overflow: "hidden",
-          marginBottom: 12,
-          flexShrink: 0,
-          backgroundColor: "rgba(255,255,255,0.4)",
-          boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
-        }}
-      >
-        {typeof card.image === "string" ? (
-          <img
-            src={card.image}
-            alt={card.title}
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
-          />
-        ) : (
-          <Image
-            src={card.image}
-            alt={card.title}
-            width={56}
-            height={56}
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
-          />
-        )}
-      </motion.div>
-
-      {/* Title */}
-      <Typography
-        component="h3"
-        sx={{
-          fontFamily:
-            '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif',
-          fontWeight: 600,
-          fontSize: { xs: "14px", sm: "15px", md: "16px" },
-          color: "#0F0F0F",
-          mb: 0.75,
-          textAlign: "center",
-        }}
-      >
-        {card.title}
-      </Typography>
-
-      {/* Description */}
-      <Typography
-        sx={{
-          fontFamily:
-            '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif',
-          fontWeight: 400,
-          fontSize: { xs: "12px", sm: "13px" },
-          color: "#0F0F0F80",
-          maxWidth: 180,
-          textAlign: "center",
-          lineHeight: 1.5,
-        }}
-      >
-        {card.description}
-      </Typography>
-    </motion.div>
-  );
-
-  if (card.documentId) {
-    return (
-      <Link
-        href={`/AilmentDetailTemplate?id=${card.documentId}`}
-        style={{ display: "block", height: "100%", textDecoration: "none" }}
-      >
-        {content}
-      </Link>
-    );
-  }
-
-  return content;
 }

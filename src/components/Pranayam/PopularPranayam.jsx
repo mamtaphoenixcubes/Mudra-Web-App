@@ -1,8 +1,12 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { IMAGES } from "../../assets/assets";
 import useAuthStore from "../../store/useAuthStore";
+import SiteContainer from "../../common/SiteContainer";
+import { typography } from "../../theme";
+import { useTheme } from "../../context/ThemeContext";
 
 const pastelPalette = [
   "bg-[#FEF9C3]",
@@ -22,7 +26,10 @@ const normalizePranayama = (item, index) => {
     item?.imgSrc ||
     IMAGES.YogaNidraImage;
 
-  const imageUrl = typeof imageValue === "string" ? imageValue : imageValue?.src || imageValue?.url || null;
+  const imageUrl =
+    typeof imageValue === "string"
+      ? imageValue
+      : imageValue?.src || imageValue?.url || null;
 
   const resolvedImage = imageUrl
     ? imageUrl.startsWith("http")
@@ -130,7 +137,6 @@ function PranayamCard({ pranayama }) {
   const router = useRouter();
   const { isLoggedIn } = useAuthStore();
 
-  // ✅ Navigate to PranayamSessionDetail with the pranayama id
   const handleCardClick = () => {
     if (!isLoggedIn) {
       router.push("/Login");
@@ -165,13 +171,19 @@ function PranayamCard({ pranayama }) {
       {/* Right Content */}
       <div className="flex flex-col justify-between flex-1 min-w-0 py-0.5">
         <div>
-          <h3 className="font-bold text-base sm:text-lg text-gray-900 mb-0.5 truncate">
+          <h3
+            className={`${typography.benefitTitle} text-gray-900 mb-2 truncate text-left`}
+          >
             {pranayama.title}
           </h3>
-          <p className="text-xs text-gray-500 font-medium mb-1.5">
+          <p
+            className={`${typography.benefitBody} max-w-[200px] text-gray-500 mb-1.5 text-left`}
+          >
             {pranayama.duration} • {pranayama.level}
           </p>
-          <p className="text-xs text-gray-600 leading-relaxed line-clamp-2">
+          <p
+            className={`${typography.benefitBody} max-w-[200px] text-gray-600 line-clamp-2 text-left`}
+          >
             {pranayama.description}
           </p>
         </div>
@@ -187,24 +199,45 @@ function PranayamCard({ pranayama }) {
 
 export default function PopularPranayam({ pranayams = [] }) {
   const router = useRouter();
-  const displayedPranayams = (Array.isArray(pranayams) && pranayams.length > 0 ? pranayams : PRANAYAMAS).map(normalizePranayama);
+  const { textColor, dark, isLoaded } = useTheme();
 
-  // ✅ Navigate to the full pranayama list
+  // ✅ Avoid hydration mismatch: only apply theme colors after mount
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  const headingStyle = mounted
+    ? { color: textColor, fontWeight: 500, fontStyle: "normal" }
+    : { color: "#1f2937", fontWeight: 500, fontStyle: "normal" };
+
+  const subStyle = mounted && dark
+    ? { color: "#e5e7eb", fontWeight: 500, fontStyle: "normal" }
+    : { color: "#0F0F0FCC", fontWeight: 500, fontStyle: "normal" };
+
+  const displayedPranayams = (
+    Array.isArray(pranayams) && pranayams.length > 0 ? pranayams : PRANAYAMAS
+  ).map(normalizePranayama);
+
   const handleViewMore = () => {
     router.push("/Pranayam");
   };
 
   return (
-    <section className="w-full bg-white py-12 md:py-16 px-6 sm:px-10 lg:px-16">
-      <div className="max-w-7xl mx-auto">
-
+    <section className="w-full bg-white">
+        <SiteContainer>
         {/* Section Heading */}
         <div className="text-center mb-10">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#9A85FE] mb-2">
+          <h2
+            className={`${typography.solutionSectionHeading} mb-3`}
+            style={headingStyle}
+          >
             Popular Pranayama
           </h2>
-          <p className="text-sm sm:text-base text-gray-600">
-            Explore the pranayama techniques our community practices most — find your breath.
+          <p
+            className={`${typography.sectionMb} max-w-2xl mx-auto`}
+            style={subStyle}
+          >
+            Explore the pranayama techniques our community practices most — find
+            your breath.
           </p>
         </div>
 
@@ -219,13 +252,12 @@ export default function PopularPranayam({ pranayams = [] }) {
         <div className="flex justify-center">
           <button
             onClick={handleViewMore}
-            className="bg-[#9A85FE] text-white font-semibold text-sm px-8 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-xs cursor-pointer"
+            className={`bg-[#9A85FE] text-white px-8 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-sm cursor-pointer ${typography.btnText}`}
           >
             View More Pranayama
           </button>
         </div>
-
-      </div>
+      </SiteContainer>
     </section>
   );
 }
