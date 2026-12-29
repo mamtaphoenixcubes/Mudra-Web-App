@@ -1,10 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import { motion } from "framer-motion";
 import { IMAGES } from "../../assets/assets";
-import { card, spacing, typography } from "../../theme";
+import { typography } from "../../theme";
 import { useTheme } from "../../context/ThemeContext";
 
 const benefits = [
@@ -52,174 +51,124 @@ const benefits = [
   },
 ];
 
-function Card({ item, dark, textColor, index }) {
-  const cardVariants = {
-    hidden: { opacity: 0, y: 30, scale: 0.95 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        duration: 0.5,
-        delay: index * 0.08,
-        ease: [0.22, 1, 0.36, 1],
-      },
-    },
-  };
-
+/* ---------- Card (same sizing as ImbalanceStates Card) ---------- */
+function Card({ item, index, dark }) {
   return (
     <motion.div
-      className={`
-        ${item.bg} ${card.radius} ${card.hover}
-        ${spacing.cardPadding} ${spacing.benefitsCardMinH}
-        flex flex-col items-center text-center
-        w-full h-full
-      `}
-      variants={cardVariants}
-      initial="hidden"
-      whileInView="visible"
+      initial={{ opacity: 0, y: 35 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      whileHover={{
-        y: -6,
-        transition: { duration: 0.2, ease: "easeOut" },
-      }}
+      transition={{ duration: 0.6, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+      className="h-full w-full"
     >
-      {/* Icon circle */}
-      <motion.div
+      <div
         className={`
-          rounded-full flex items-center justify-center shrink-0
-          ${card.benefitsIconBox} ${spacing.benefitsIconBoxMb}
+          ${item.bg}
+          rounded-2xl
+          p-4
+          flex flex-col items-center text-center
+          w-full h-full
+          border
         `}
         style={{
-          backgroundColor: dark ? "#ffffff" : "#ffffff",
-        }}
-        whileHover={{
-          scale: 1.1,
-          rotate: 5,
-          transition: { duration: 0.2 },
+          borderColor: dark ? "#374151" : "#0000001F",
         }}
       >
-        <Image
-          src={item.image}
-          alt={item.title}
-          width={40}
-          height={40}
-          className={`${card.benefitsIconInner} object-contain`}
-        />
-      </motion.div>
+        {/* White icon circle — same 78px as ImbalanceStates */}
+        <div className="flex h-[78px] w-[78px] shrink-0 items-center justify-center rounded-full bg-white">
+          <Image
+            src={item.image}
+            alt={item.title}
+            width={34}
+            height={34}
+            className="h-[34px] w-[34px] object-contain"
+          />
+        </div>
 
-      <motion.h3 
-        className={`${typography.benefitsCardTitle} ${spacing.cardTitleMb}`} 
-        style={{ color: dark ? "#ffffff" : "#0F0F0F" }}
-        whileHover={{
-          scale: 1.05,
-          transition: { duration: 0.2 },
-        }}
-      >
-        {item.title}
-      </motion.h3>
-      <p className={`${typography.benefitsCardBody}`} style={{ color: dark ? "#000000" : "#0F0F0F80" }}>
-        {item.description}
-      </p>
+        {/* Title — same typography.benefitTitle + mt-3 mb-2 */}
+        <h3
+          className={`${typography.benefitTitle} mt-3 mb-2`}
+          style={{ color: dark ? "#ffffff" : "#0F0F0F" }}
+        >
+          {item.title}
+        </h3>
+
+        {/* Body — same typography.benefitBody + max-w-[200px] */}
+        <p
+          className={`${typography.benefitBody} mx-auto w-full max-w-[200px]`}
+          style={{ color: dark ? "#D1D5DB" : "#0F0F0F99" }}
+        >
+          {item.description}
+        </p>
+      </div>
     </motion.div>
   );
 }
 
+/* ---------- Section ---------- */
 export default function KeyBenefits() {
   const { dark, textColor } = useTheme();
-  const sectionRef = useRef(null);
-  const isInView = useInView(sectionRef, { 
-    once: true, 
-    amount: 0.1,
-    margin: "-50px"
-  });
-
-  const pairs = benefits.slice(0, 6);
-  const last = benefits[6];
-
-  // Fade up variants for header
-  const fadeUp = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { 
-      opacity: 1, 
-      y: 0, 
-      transition: { duration: 0.6, ease: "easeOut" } 
-    }
-  };
-
-  // Container variants for stagger
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.08,
-        delayChildren: 0.2,
-      },
-    },
-  };
 
   return (
-    <motion.section 
-      ref={sectionRef}
-      className={`w-full ${spacing.sectionPadding}`} 
-      style={{
-        backgroundColor: dark ? "#111827" : "#ffffff",
-      }}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.6 }}
+    <section
+      className="w-full py-12 md:py-16 px-6 sm:px-10 lg:px-16"
+      style={{ backgroundColor: dark ? "#111827" : "#ffffff" }}
     >
-      <div className="w-full max-w-[1400px] lg:max-w-[1600px] xl:max-w-[1800px] 2xl:max-w-[2100px] mx-auto px-4 sm:px-6 md:px-8">
-        {/* Heading */}
-        <motion.div 
-          className={`text-center ${spacing.headingBlockMb}`}
-          variants={fadeUp}
-          initial="hidden"
-          animate={isInView ? "visible" : "hidden"}
+      <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
+        {/* ===== Heading block — identical structure to ImbalanceStates ===== */}
+        <motion.div
+          className="text-center mb-10"
+          initial={{ opacity: 0, y: -20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
         >
-          <p className={`${typography.benefitsSectionLabel}`} style={{ color: dark ? "#ffffff" : "#0F0F0F99" }}>
+          {/* Small label */}
+          <p
+            className="text-[13px] sm:text-[14px] font-semibold uppercase tracking-[0.12em] mb-3"
+            style={{ color: dark ? "#ffffff" : "#707070" }}
+          >
             KEY BENEFITS
           </p>
-          <h2 className={`${typography.benefitsSectionHeading} ${spacing.labelMt}`} style={{ color: textColor }}>
+
+          {/* Main heading */}
+          <h2
+            className="text-[26px] sm:text-[32px] md:text-[38px] lg:text-[42px] font-medium leading-tight"
+            style={{ color: textColor }}
+          >
             How Mudras Can Support You
           </h2>
-          <p className={`${typography.sectionMbBody} mt-2`} style={{ color: dark ? "#ffffff" : "#0F0F0FCC" }}>
+
+          {/* Paragraph */}
+          <p
+            className="text-[14px] sm:text-[15px] leading-relaxed max-w-2xl mx-auto mt-3"
+            style={{ color: dark ? "#e5e7eb" : "#0F0F0FCC" }}
+          >
             Experience the potential benefits of consistent mudra practice.
           </p>
         </motion.div>
 
-        {/* MOBILE (< sm): 2-col grid + centred 7th card */}
-        <motion.div 
-          className="sm:hidden"
-          variants={containerVariants}
-          initial="hidden"
-          animate={isInView ? "visible" : "hidden"}
-        >
-          <div className={`grid grid-cols-2 ${spacing.cardGapSm}`}>
-            {pairs.map((item, i) => (
-              <Card key={i} item={item} dark={dark} textColor={textColor} index={i} />
+        {/* ===== Desktop: 7 cards in one row ===== */}
+        <div className="hidden md:grid md:grid-cols-7 gap-5 lg:gap-[32px] items-stretch">
+          {benefits.map((item, i) => (
+            <Card key={item.title} item={item} index={i} dark={dark} />
+          ))}
+        </div>
+
+        {/* ===== Mobile: 2 columns + centered last card ===== */}
+        <div className="md:hidden">
+          <div className="grid grid-cols-2 gap-5">
+            {benefits.slice(0, 6).map((item, i) => (
+              <Card key={item.title} item={item} index={i} dark={dark} />
             ))}
           </div>
-          <div className="flex justify-center mt-3">
-            <div className="w-[calc(50%-6px)]">
-              <Card item={last} dark={dark} textColor={textColor} index={6} />
+          <div className="flex justify-center mt-5">
+            <div className="w-[calc(50%-10px)]">
+              <Card item={benefits[6]} index={6} dark={dark} />
             </div>
           </div>
-        </motion.div>
-
-        {/* TABLET / DESKTOP (sm+): 7 columns in one row */}
-        <motion.div 
-          className={`hidden ${spacing.mubraclaims}`}
-          variants={containerVariants}
-          initial="hidden"
-          animate={isInView ? "visible" : "hidden"}
-        >
-          {benefits.map((item, i) => (
-            <Card key={i} item={item} dark={dark} textColor={textColor} index={i} />
-          ))}
-        </motion.div>
+        </div>
       </div>
-    </motion.section>
+    </section>
   );
 }
