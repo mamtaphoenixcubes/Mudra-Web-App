@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useRef } from "react";
+import Link from "next/link";
+import { useMemo, useState, useRef } from "react";
 import { motion, useInView } from "framer-motion";
 
 import { typography, spacing, maxW } from "../../theme";
@@ -12,132 +13,112 @@ import Container from "../../common/Container";
 import Section from "../../common/Section";
 import SiteContainer from "../../common/SiteContainer";
 
-// Mock data
-const CATEGORIES = ["All", "Mudras", "Yoga Nidra", "Blog", "Library", "Pages"];
-
-const RESULTS = {
-    Mudras: {
-        icon: IMAGES.HastaMudras || null,
-        iconBg: "var(--journey-card)",
-        total: 6,
-        items: [
-            {
-                title: "Dhyana Mudra",
-                desc: "Enhances focus and deepens meditation. Helps calm the mind and improves concentration.",
-                href: "#",
-                linkLabel: "View Mudra",
-            },
-            {
-                title: "Anjali Mudra",
-                desc: "A gesture of prayer and meditation. Brings balance, gratitude, and inner peace.",
-                href: "#",
-                linkLabel: "View Mudra",
-            },
-            {
-                title: "Chin Mudra",
-                desc: "Boosts mental clarity and supports a deeper meditative state.",
-                href: "#",
-                linkLabel: "View Mudra",
-            },
-        ],
-        viewAllLabel: "View all Mudras results",
-    },
-
-    "Yoga Nidra": {
-        icon: IMAGES.HastaMudras || null,
-        iconBg: "var(--about-card)",
-        total: 5,
-        items: [
-            {
-                title: "Yoga Nidra for Meditation & Relaxation",
-                desc: "A guided practice to calm the mind and enter a state of deep relaxation.",
-                href: "#",
-                linkLabel: "View Practice",
-            },
-            {
-                title: "7 Mudras to Improve Focus During Meditation",
-                desc: "Simple yet powerful mudras to help you stay focused and present.",
-                href: "#",
-                linkLabel: "View Practice",
-            },
-            {
-                title: "The Connection Between Mudras and Meditation",
-                desc: "Explore the ancient connection and its benefits for mind and body.",
-                href: "#",
-                linkLabel: "View Practice",
-            },
-        ],
-        viewAllLabel: "View all Yoga Nidra results",
-    },
-
-    Blog: {
-        icon: IMAGES.Blog || null,
-        iconBg: "var(--balance-the-elements-card)",
-        total: 4,
-        items: [
-            {
-                title: "The Science Behind Mudras",
-                desc: "Research-backed insights into how hand gestures influence the nervous system.",
-                href: "#",
-                linkLabel: "Read Article",
-            },
-            {
-                title: "Morning Mudra Routine for Beginners",
-                desc: "Start your day with five simple mudras that take less than ten minutes.",
-                href: "#",
-                linkLabel: "Read Article",
-            },
-        ],
-        viewAllLabel: "View all Blog results",
-    },
-
-    Library: {
-        icon: IMAGES.IconPractice || null,
-        iconBg: "var(--holistic-bg)",
-        total: 5,
-        items: [
-            {
-                title: "Pranayama Fundamentals",
-                desc: "A deep reference guide to breath work and its elemental correspondences.",
-                href: "#",
-                linkLabel: "View Resource",
-            },
-            {
-                title: "Elemental Yoga Nidra Scripts",
-                desc: "Guided scripts aligned to earth, water, fire, air, and ether elements.",
-                href: "#",
-                linkLabel: "View Resource",
-            },
-        ],
-        viewAllLabel: "View all Library results",
-    },
-
-    Pages: {
-        icon: IMAGES.OngoingStudies || null,
-        iconBg: "var(--problem-3)",
-        total: 3,
-        items: [
-            {
-                title: "About Mudras",
-                desc: "Learn about the history, philosophy, and practice of hand mudras.",
-                href: "#",
-                linkLabel: "View Page",
-            },
-            {
-                title: "Finger Mapping",
-                desc: "Understand which elements and organs each finger connects to.",
-                href: "#",
-                linkLabel: "View Page",
-            },
-        ],
-        viewAllLabel: "View all Pages results",
-    },
+const CATEGORY_META = {
+    mudra: { icon: IMAGES.HastaMudras, iconBg: "var(--journey-card)" },
+    yoga: { icon: IMAGES.HastaMudras, iconBg: "var(--about-card)" },
+    blog: { icon: IMAGES.Blog, iconBg: "var(--balance-the-elements-card)" },
+    library: { icon: IMAGES.IconPractice, iconBg: "var(--holistic-bg)" },
+    page: { icon: IMAGES.OngoingStudies, iconBg: "var(--problem-3)" },
 };
 
-const TOTAL = Object.values(RESULTS).reduce(
-    (sum, category) => sum + category.total,
-    0
-);
+const IMAGE_BASE_URL = (process.env.NEXT_PUBLIC_IMAGE_BASE_URL || "").replace(/\/+$/, "");
+const DETAIL_ROUTES = {
+    mudra: "/MudraDetailTemplate",
+    "yoga nidra": "/YogaNidraSessionDetail",
+    yoganidra: "/YogaNidraSessionDetail",
+    nidra: "/YogaNidraSessionDetail",
+    asana: "/AsanasSessionDetail",
+    asanas: "/AsanasSessionDetail",
+    pranayama: "/PranaymSessionDetail",
+    pranayam: "/PranaymSessionDetail",
+    meditation: "/MeditationDetail",
+    blog: "/BlogDetailPage",
+};
+
+function normalizeSearchResponse(response) {
+    let payload = response?.data ?? response;
+    if (payload?.data !== undefined && !Array.isArray(payload)) payload = payload.data;
+
+    let groupedItems = [];
+    if (Array.isArray(payload)) {
+        groupedItems = payload.map((item) => [item?.category || item?.type || item?.contentType || "Pages", item]);
+    } else if (payload && typeof payload === "object") {
+        const collection = payload.results || payload.items || payload.searchResults || payload.documents || payload.hits;
+        if (Array.isArray(collection)) {
+            groupedItems = collection.map((entry) => {
+                const item = entry?._source || entry;
+                return [item.category || item.type || item.contentType || "Pages", item];
+            });
+        } else {
+            Object.entries(payload).forEach(([category, entries]) => {
+                if (Array.isArray(entries)) entries.forEach((entry) => groupedItems.push([category, entry?._source || entry]));
+                else if (Array.isArray(entries?.items)) entries.items.forEach((entry) => groupedItems.push([category, entry?._source || entry]));
+            });
+        }
+    }
+
+    const groups = {};
+    groupedItems.forEach(([rawCategory, rawItem]) => {
+        if (!rawItem || typeof rawItem !== "object") return;
+        const item = rawItem.attributes || rawItem;
+        const categoryValue = rawCategory?.name || rawCategory?.title || rawCategory?.slug || rawCategory;
+        const category = String(categoryValue || "Pages").replace(/[_-]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+        const title = item.title || item.name || item.heading || item.label || "Untitled result";
+        const rawImage = (typeof item.image === "string" ? item.image : "")
+            || item.image?.data?.attributes?.formats?.thumbnail?.url
+            || item.image?.data?.attributes?.url
+            || item.image?.formats?.thumbnail?.url
+            || item.image?.url
+            || item.imageUrl
+            || item.image_url
+            || item.thumbnail?.url
+            || item.thumbnail
+            || item.cover?.url
+            || "";
+        const image = typeof rawImage === "string"
+            ? (/^(https?:)?\/\//i.test(rawImage) ? rawImage : `${IMAGE_BASE_URL}${rawImage.startsWith("/") ? "" : "/"}${rawImage}`)
+            : "";
+        const type = String(item.type || categoryValue || "").trim().toLowerCase().replace(/[_-]/g, " ");
+        const detailRoute = DETAIL_ROUTES[type];
+        const detailId = item.documentId || item.id;
+        const href = detailRoute && detailId
+            ? `${detailRoute}?id=${encodeURIComponent(detailId)}`
+            : item.url || item.href || item.link || item.permalink || (item.slug ? `/${item.slug}` : "#");
+        const rawDescription = item.description || item.summary || item.excerpt || item.content || "";
+        const description = typeof rawDescription === "string"
+            ? rawDescription
+            : Array.isArray(rawDescription)
+                ? rawDescription.map((block) => (block.children || []).map((child) => child.text || "").join(" ")).join(" ")
+                : rawDescription.text || "";
+        const meta = Object.entries(CATEGORY_META).find(([key]) => category.toLowerCase().includes(key))?.[1];
+
+        if (!groups[category]) {
+            groups[category] = {
+                icon: meta?.icon || null,
+                iconBg: meta?.iconBg || "var(--journey-card)",
+                total: 0,
+                items: [],
+                viewAllLabel: `View all ${category} results`,
+            };
+        }
+        groups[category].total += 1;
+        groups[category].items.push({
+            title,
+            desc: description,
+            href,
+            image,
+            imageAlt: item.image?.alternativeText || title,
+            type,
+            documentId: item.documentId,
+            id: item.id,
+            relevance: item.relevance,
+            updatedAt: item.updatedAt,
+            linkLabel: item.linkLabel || "View result",
+        });
+    });
+
+    return { groups, total: groupedItems.length };
+}
 
 function ArrowRight({ className = "w-3.5 h-3.5", color }) {
     return (
@@ -160,8 +141,9 @@ function ArrowRight({ className = "w-3.5 h-3.5", color }) {
     );
 }
 
-export default function SearchResultsPage() {
+export default function SearchResultsPage({ response, query, loading, error }) {
     const { dark, textColor } = useTheme();
+console.log(response,"response");
 
     const sectionRef = useRef(null);
 
@@ -172,11 +154,16 @@ export default function SearchResultsPage() {
     });
 
     const [activeTab, setActiveTab] = useState("All");
+    const { groups: results, total } = useMemo(
+        () => normalizeSearchResponse(response),
+        [response]
+    );
+    const categories = ["All", ...Object.keys(results)];
 
     const visibleCategories =
         activeTab === "All"
-            ? Object.entries(RESULTS)
-            : Object.entries(RESULTS).filter(
+            ? Object.entries(results)
+            : Object.entries(results).filter(
                 ([key]) => key === activeTab
             );
 
@@ -317,14 +304,14 @@ export default function SearchResultsPage() {
                                     whileHover={{ scale: 1.02 }}
                                     transition={{ duration: 0.2 }}
                                 >
-                                    About {TOTAL} results found
+                                    {loading ? "Searching…" : `About ${total} results found`}
                                 </motion.p>
 
                                 {/* Tab bar */}
                                 <div
                                     className={`flex items-center justify-start sm:justify-center ${spacing.searchGaps.tabBar} overflow-x-auto scrollbar-hide w-full sm:w-auto`}
                                 >
-                                    {CATEGORIES.map((cat, index) => (
+                                    {categories.map((cat, index) => (
                                         <motion.button
                                             key={cat}
                                             type="button"
@@ -377,10 +364,19 @@ export default function SearchResultsPage() {
                                     maxWidth: "80%",
                                 }}
                                 variants={containerVariants}
-                                initial="hidden"
-                                whileInView="visible"
-                                viewport={{ once: true }}
+                                initial={false}
+                                animate="visible"
                             >
+                                {loading && (
+                                    <p className="py-8 text-center" style={{ color: dark ? "#e5e7eb" : "#4b5563" }}>
+                                        Loading results for “{query}”…
+                                    </p>
+                                )}
+                                {!loading && query && (error || total === 0) && (
+                                    <p className="py-8 text-center" style={{ color: dark ? "#e5e7eb" : "#4b5563" }}>
+                                        No results found for “{query}”.
+                                    </p>
+                                )}
                                 {visibleCategories.map(
                                     ([catKey, cat], catIdx) => (
                                         <motion.section
@@ -390,6 +386,8 @@ export default function SearchResultsPage() {
                                                 width: "100%",
                                             }}
                                             variants={categoryVariants}
+                                            initial="visible"
+                                            animate="visible"
                                         >
                                             {/* Two-column layout */}
                                             <div
@@ -489,14 +487,11 @@ export default function SearchResultsPage() {
                                                                     key={`${catKey}-${item.title}`}
                                                                     custom={itemIdx}
                                                                     variants={itemVariants}
-                                                                    initial="hidden"
-                                                                    whileInView="visible"
-                                                                    viewport={{
-                                                                        once: true,
-                                                                    }}
+                                                                    initial="visible"
+                                                                    animate="visible"
                                                                 >
                                                                     <motion.div
-                                                                        className={`flex flex-col sm:flex-row sm:items-start ${spacing.searchGaps.resultRowInner} ${spacing.searchPage.resultRow} text-left`}
+                                                                        className="w-full"
                                                                         whileHover={{
                                                                             x: 3,
                                                                             transition: {
@@ -504,6 +499,7 @@ export default function SearchResultsPage() {
                                                                             },
                                                                         }}
                                                                     >
+                                                                        <Link href={item.href} className={`flex w-full flex-col sm:flex-row sm:items-start ${spacing.searchGaps.resultRowInner} ${spacing.searchPage.resultRow} text-left`}>
                                                                         {/* Result title */}
                                                                         <motion.p
                                                                             className={`${typography.searchPage.resultTitle} ${spacing.searchWidths.titleColumn} shrink-0`}
@@ -526,6 +522,16 @@ export default function SearchResultsPage() {
                                                                         <div
                                                                             className={`${spacing.searchWidths.resultContent} min-w-0 flex-1`}
                                                                         >
+                                                                            {item.image && (
+                                                                                <Image
+                                                                                    src={item.image}
+                                                                                    alt={item.imageAlt}
+                                                                                    width={80}
+                                                                                    height={60}
+                                                                                    unoptimized
+                                                                                    className="mb-2 h-14 w-20 rounded object-cover"
+                                                                                />
+                                                                            )}
                                                                             <p
                                                                                 className={typography.searchPage.resultDescription}
                                                                                 style={{
@@ -536,9 +542,15 @@ export default function SearchResultsPage() {
                                                                             >
                                                                                 {item.desc}
                                                                             </p>
+                                                                            {(item.relevance != null || item.updatedAt) && (
+                                                                                <p className="mt-1 text-xs" style={{ color: dark ? "#9ca3af" : "#6b7280" }}>
+                                                                                    {item.relevance != null && `Relevance: ${item.relevance}`}
+                                                                                    {item.relevance != null && item.updatedAt && " · "}
+                                                                                    {item.updatedAt && `Updated ${new Date(item.updatedAt).toLocaleDateString()}`}
+                                                                                </p>
+                                                                            )}
 
-                                                                            <motion.a
-                                                                                href={item.href}
+                                                                            <motion.span
                                                                                 className={`inline-flex items-center ${spacing.searchGaps.viewAllLink} ${typography.searchPage.resultLink} justify-start`}
                                                                                 style={{
                                                                                     color: dark
@@ -557,8 +569,9 @@ export default function SearchResultsPage() {
                                                                                     className={spacing.searchIcons.arrowIcon}
                                                                                     color="#0F0F0F"
                                                                                 />
-                                                                            </motion.a>
+                                                                            </motion.span>
                                                                         </div>
+                                                                        </Link>
                                                                     </motion.div>
 
                                                                     {/* Result divider */}

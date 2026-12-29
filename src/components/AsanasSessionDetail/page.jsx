@@ -16,7 +16,7 @@ export default function AsanasSessionDetail() {
   const { user } = useAuthStore();
   const id = searchParams.get("id");
   const [asana, setAsana] = useState(null);
-  const [isLiked, setIsLiked] = useState(false);
+  const [likeOverride, setLikeOverride] = useState(null);
   const [isLoading, setIsLoading] = useState(Boolean(id));
 
   const profileDocId =
@@ -24,6 +24,32 @@ export default function AsanasSessionDetail() {
     user?.profileDocId ||
     (typeof user?.id === "string" && user.id.length > 5 ? user.id : null) ||
     "nh0p1vtynpr7mge2orest5mt";
+
+  const asanaData = asana?.data ?? asana;
+  const activities = asanaData?.userAsanaActivities;
+  const authIds = [user?.id, user?.documentId, user?.FirebaseUid, user?.firebaseUid]
+    .filter((value) => value !== null && value !== undefined)
+    .map(String);
+  const userActivity = Array.isArray(activities)
+    ? activities.find((activity) => {
+        const activityUser = activity?.user;
+        const activityUserIds = [
+          activityUser?.id,
+          activityUser?.documentId,
+          activityUser?.FirebaseUid,
+          activityUser?.firebaseUid,
+        ]
+          .filter((value) => value !== null && value !== undefined)
+          .map(String);
+
+        return authIds.some((authId) => activityUserIds.includes(authId));
+      })
+    : null;
+  const likeKey = `${asanaData?.documentId ?? id}:${authIds.join(":")}`;
+  const isLiked =
+    likeOverride?.key === likeKey
+      ? likeOverride.value
+      : Boolean(userActivity?.isLiked);
 
   useEffect(() => {
     if (!id) {
@@ -65,7 +91,7 @@ export default function AsanasSessionDetail() {
     if (!docId) return;
 
     const nextState = !isLiked;
-    setIsLiked(nextState);
+    setLikeOverride({ key: likeKey, value: nextState });
 
     try {
       const response = await asanaService.likeAsana(docId, profileDocId);
@@ -76,11 +102,11 @@ export default function AsanasSessionDetail() {
         responseData?.isliked;
 
       if (typeof serverIsLiked === "boolean") {
-        setIsLiked(serverIsLiked);
+        setLikeOverride({ key: likeKey, value: serverIsLiked });
       }
     } catch (error) {
       console.error("Failed to toggle asana like:", error);
-      setIsLiked(!nextState);
+      setLikeOverride({ key: likeKey, value: !nextState });
     }
   };
 

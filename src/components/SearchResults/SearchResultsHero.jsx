@@ -1,15 +1,26 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import Image from "next/image";
 import { IMAGES } from "../../assets/assets";
 import { spacing, typography, heroImage, maxW } from "../../theme";
 import { useTheme } from "../../context/ThemeContext";
 
-export default function SearchResultsHero() {
+export default function SearchResultsHero({ query = "", onSearch }) {
     const { dark, textColor } = useTheme();
+    const [searchDraft, setSearchDraft] = useState({ query, text: query });
+    const searchText = searchDraft.query === query ? searchDraft.text : query;
     const sectionRef = useRef(null);
+
+    useEffect(() => {
+        const nextQuery = searchText.trim();
+        if (nextQuery === query.trim()) return undefined;
+
+        const timeoutId = window.setTimeout(() => onSearch?.(nextQuery), 400);
+        return () => window.clearTimeout(timeoutId);
+    }, [searchText, query, onSearch]);
+
     const isInView = useInView(sectionRef, {
         once: true,
         amount: 0.2,
@@ -195,9 +206,11 @@ export default function SearchResultsHero() {
 
                                 <motion.input
                                     type="text"
-                                    defaultValue="meditation"
+                                    value={searchText}
+                                    onChange={(event) => setSearchDraft({ query, text: event.target.value })}
                                     className="w-full py-2 text-sm sm:text-base focus:outline-none"
                                     placeholder="Search..."
+                                    aria-label="Search content"
                                     style={{
                                         backgroundColor: dark ? "#1f2937" : "#ffffff",
                                         color: dark ? "#e5e7eb" : "#374151",
@@ -208,24 +221,29 @@ export default function SearchResultsHero() {
                                     }}
                                 />
                             </div>
-
-                            {/* Button */}
-                            <motion.button
-                                className="hover:opacity-85 text-black px-1 md:px-8 py-2 text-sm sm:text-base transition-colors"
-                                style={{
-                                    backgroundColor: textColor,
-                                    color: "#ffffff",
-                                }}
-                                whileHover={{
-                                    scale: 1.05,
-                                    opacity: 0.85,
-                                    boxShadow: `0 4px 20px ${textColor}40`,
-                                    transition: { duration: 0.2 }
-                                }}
-                                whileTap={{ scale: 0.95 }}
-                            >
-                                Search
-                            </motion.button>
+                            {searchText && (
+                                <motion.button
+                                    type="button"
+                                    onClick={() => setSearchDraft({ query, text: "" })}
+                                    className="mr-3 flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                                    style={{ color: dark ? "#d1d5db" : "#6b7280" }}
+                                    aria-label="Clear search"
+                                    title="Clear search"
+                                    whileHover={{ scale: 1.1 }}
+                                    whileTap={{ scale: 0.9 }}
+                                >
+                                    <svg
+                                        className="h-4 w-4"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        aria-hidden="true"
+                                    >
+                                        <path strokeLinecap="round" d="m6 6 12 12M18 6 6 18" />
+                                    </svg>
+                                </motion.button>
+                            )}
                         </motion.div>
                     </motion.div>
 
@@ -237,14 +255,14 @@ export default function SearchResultsHero() {
                         animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
                         transition={{ duration: 0.5, delay: 0.5 }}
                     >
-                        Showing results for <motion.span
+                        {query ? <>Showing results for <motion.span
                             className="font-medium"
                             style={{ color: dark ? "#ffffff" : "#0f0f0ffd" }}
                             whileHover={{
                                 scale: 1.05,
                                 transition: { duration: 0.2 }
                             }}
-                        >"meditation"</motion.span>
+                        >&quot;{query}&quot;</motion.span></> : "Enter a search term to find content."}
                     </motion.p>
                 </motion.div>
 

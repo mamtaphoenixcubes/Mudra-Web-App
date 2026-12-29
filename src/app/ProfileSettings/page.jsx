@@ -292,7 +292,6 @@ const PREF_ITEMS = [
   { id: "savedFavorites",   icon: "heart",    title: "Saved / Favorites",   subtitle: "Your bookmarked practices", type: "nav", modal: "savedFavorites" },
   { id: "progressInsights", icon: "chart",    title: "Progress Insights",   subtitle: "Track your wellness journey",type: "nav",modal: "progressInsights",},
   { id: "language",         icon: "globe",    title: "Language",            subtitle: "English",               type: "nav",    modal: "language" },
-  { id: "sessionReminders", icon: "clock",    title: "Session Reminders",   subtitle: "Remind before session", type: "toggle", defaultEnabled: true  },
   { id: "autoNext",         icon: "play",     title: "Auto Next Session",   subtitle: "Automatically play next", type: "toggle", defaultEnabled: false },
   { id: "wifiOnly",         icon: "download", title: "Download over Wi-Fi", subtitle: "Save mobile data",      type: "toggle", defaultEnabled: true  },
 ];
